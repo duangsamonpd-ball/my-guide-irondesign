@@ -781,9 +781,9 @@ Where a page sits, root first: an `<ol>` inside a `<nav>` landmark, each crumb b
 />
 ```
 
-Props: `items` (required — `{ label, href? }[]`, root first; the last crumb never links), `variant` (`'default' | 'footer'`, default `'default'`), `label` (the landmark's name, default `"Breadcrumb"`), `backToTop` (the strip's link text, default `"Back to top"`), `class`.
+Props: `items` (required — `{ label, href? }[]`, root first; the last crumb never links), `variant` (`'default' | 'footer'`, default `'default'`), `dark` (the trail on a dark band of a light page; `footer` ignores it), `label` (the landmark's name, default `"Breadcrumb"`), `backToTop` (the strip's link text, default `"Back to top"`), `class`.
 
-From Figma's `breadcrumb menu` section (`1647:2505`), which draws two frames rather than a variant set, and promoted from page-experiments' `shared/Breadcrumb.astro`. A linked crumb is SemiBold `--color-text-link`; the separator is drawn by CSS, so a screen reader reads crumbs and not "slash", in the body colour at 50% on a page and 75% on the strip; the current page is the heading colour. A linked crumb hovers to `--color-text-link-hover` on both variants — the `link-hover` token, by Ball's ruling, although it is 3.8:1 on `--color-bg-footer`.
+From Figma's `breadcrumb menu` section (`1647:2505`), which draws two frames rather than a variant set, and promoted from page-experiments' `shared/Breadcrumb.astro`. A linked crumb is SemiBold `--color-text-link`; the separator is drawn by CSS, so a screen reader reads crumbs and not "slash", in the body colour at 50% on a page and 75% on the strip; the current page is the heading colour. A linked crumb hovers to `--color-text-link-hover` on both variants — the `link-hover` token, by Ball's ruling, although it is 3.8:1 on `--color-bg-footer`. With `dark` (2026-11-23), the default trail uses TextLink `dark`'s colours instead: `--color-text-dark-link` #67B3F2, hovering to `--color-text-dark-link-hover` #F08DAC, with a white current page and the strip's 75% separator. These pass AA on `bg-dark`, `bg-dark-card` and `bg-footer`.
 
 ### `Logo.astro`
 

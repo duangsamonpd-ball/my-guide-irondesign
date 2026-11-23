@@ -72,7 +72,8 @@
         "1647:2501",
         "1647:2491",
         "1649:17",
-        "1651:17"
+        "1651:17",
+        "1770:162"
       ],
       "props": [
         {
@@ -89,6 +90,14 @@
           "default": "'default'",
           "description": "`default` is the trail alone, in the page's own colours; `footer` is the full-width dark strip with the trail on the left and \"Back to top\" on the right.",
           "figma": "`variant` on the `Breadcrumb` set — same two values, same default"
+        },
+        {
+          "name": "dark",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Light text for the trail on a dark band of a light page, such as a hero. In dark mode the default trail already uses dark colours, and `footer` is always dark, so `footer` ignores this.",
+          "figma": "`variant=dark` on the `Breadcrumb` set (and on `Breadcrumb item`) — one boolean in code, a third variant value in Figma"
         },
         {
           "name": "label",

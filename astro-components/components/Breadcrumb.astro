@@ -46,6 +46,30 @@
  *     auto layout said 32 + 16 + 32 with the height locked to 78; Ball picked
  *     the padding.
  *
+ * ── `dark`: the trail on a dark band ──────────────────────────────────────
+ *
+ * Added 2026-11-23 (Ball): the top trail on a dark band of a LIGHT page, such
+ * as a hero on `--color-bg-dark`. Dark MODE needed nothing, because the
+ * default's tokens already flip under `.dark`. Ball chose TextLink `dark`'s
+ * colours, not the strip's: link `--color-text-dark-link` #67B3F2, hover
+ * `--color-text-dark-link-hover` #F08DAC, current page
+ * `--color-text-on-dark-heading`. On `bg-dark`, `bg-dark-card` and `bg-footer`
+ * the link is 7.89, 5.19 and 7.95:1 and the hover is 7.72, 5.08 and 7.78:1.
+ * The strip's #2693EC and #E01A59 measure 3.61 and 2.49:1 on the card.
+ * The separator copies the strip, `--color-text-on-dark-body` at
+ * `opacity-75`, because the strip is the one dark trail Figma draws. It is
+ * a boolean beside `variant`, as on TextLink and Prose, so `dark` means the
+ * same thing on every component. `footer` ignores it: the strip is always dark.
+ *
+ * Figma draws it as a third `variant` value, `dark`, on both sets: `Breadcrumb`
+ * node 1770:162 and `Breadcrumb item` nodes 1770:156 (link) and 1770:159
+ * (current), from 2026-11-23. A boolean axis would add a `footer` + dark
+ * combination that does not exist. Figma has no dark-link variable: these
+ * variants are pinned to the `color/ui` collection's Dark Purple mode, where
+ * `text/default/link` is #67B3F2 and `link-hover` is #F08DAC, the values
+ * code's `--color-text-dark-link*` hold. The pin is on the component, so a
+ * frame left on Default still renders it dark (checked on temp instances).
+ *
  * ── Why the crumbs are not TextLink ───────────────────────────────────────
  *
  * TextLink's `plain` matches the light crumb exactly, but its `dark` is
@@ -87,6 +111,11 @@ interface Props {
    * @figma `variant` on the `Breadcrumb` set — same two values, same default
    */
   variant?: 'default' | 'footer';
+  /**
+   * Light text for the trail on a dark band of a light page, such as a hero. In dark mode the default trail already uses dark colours, and `footer` is always dark, so `footer` ignores this.
+   * @figma `variant=dark` on the `Breadcrumb` set (and on `Breadcrumb item`) — one boolean in code, a third variant value in Figma
+   */
+  dark?: boolean;
   /** What a screen reader calls the landmark. Change it for a page in another language, or when a page has a second trail. */
   label?: string;
   /**
@@ -98,9 +127,12 @@ interface Props {
   class?: string;
 }
 
-const { items, variant = 'default', label = 'Breadcrumb', backToTop = 'Back to top', class: className } = Astro.props;
+const { items, variant = 'default', dark = false, label = 'Breadcrumb', backToTop = 'Back to top', class: className } = Astro.props;
 
 const footer = variant === 'footer';
+/* The default trail on a dark band. The strip is dark already and keeps its
+   own link colours (see the header), so it never reads this. */
+const onDark = dark && !footer;
 const last = items.length - 1;
 
 /* One string per role, both variants side by side, so a change to one is read
@@ -111,16 +143,18 @@ const ol = [
   /* The two frames bind different opacities to the separator — `opacity-50` on
      the light trail (1647:2503), `opacity-75` on the strip (1647:2495) — read
      off the nodes, since `get_variable_defs` on the section lists only the 75. */
-  footer ? '[&>li+li]:before:text-text-on-dark-body [&>li+li]:before:opacity-75' : '[&>li+li]:before:text-text-body [&>li+li]:before:opacity-50',
+  footer || onDark ? '[&>li+li]:before:text-text-on-dark-body [&>li+li]:before:opacity-75' : '[&>li+li]:before:text-text-body [&>li+li]:before:opacity-50',
 ];
 const link = [
-  'rounded-[2px] font-semibold text-text-link no-underline transition-colors duration-[var(--duration-fast)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-text-link focus-visible:outline-solid',
-  'hover:text-text-link-hover',
+  'rounded-[2px] font-semibold no-underline transition-colors duration-[var(--duration-fast)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-solid',
+  onDark
+    ? 'text-text-dark-link hover:text-text-dark-link-hover focus-visible:outline-text-dark-link'
+    : 'text-text-link hover:text-text-link-hover focus-visible:outline-text-link',
 ];
-const current = footer ? 'text-text-on-dark-heading' : 'text-text-heading';
+const current = footer || onDark ? 'text-text-on-dark-heading' : 'text-text-heading';
 /* A crumb before the last with no `href` — a section with no page of its own.
    Body colour, so it reads as neither a link nor the page you are on. */
-const plain = footer ? 'text-text-on-dark-body' : 'text-text-body';
+const plain = footer || onDark ? 'text-text-on-dark-body' : 'text-text-body';
 const tone = (crumb: { href?: string }, i: number) => (i === last ? current : crumb.href ? undefined : plain);
 ---
 
