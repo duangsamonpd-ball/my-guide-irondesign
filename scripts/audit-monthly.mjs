@@ -27,9 +27,10 @@
  *   github     open issues, open PRs (with their age) and the last CI
  *              conclusion per workflow on main,
  *              both repos
- *   mirror     the org mirror named by origin's second push URL: main
- *              matching the primary's, its push-only settings (private,
- *              issues off, Actions off), and everything that reaches it and
+ *   mirror     the org mirror named by origin's second push URL: every
+ *              branch and tag matching the primary's, its push-only
+ *              settings (private; issues, wiki, discussions, Pages, forking
+ *              and Actions off), and everything that reaches it and
  *              not the primary — open PRs, Dependabot alerts, commit comments
  *              of the last 35 days, ball-phornphot's unread notifications
  *
@@ -203,8 +204,13 @@ export function treeDiff(a, b) {
  * Null when there is no second push URL, which the pass reports as an error.
  */
 export function mirrorFromPushUrls(text, primary) {
-  const slugs = text.split('\n').map((l) => l.trim().match(/[:/]([^/:\s]+\/[^/\s]+?)(?:\.git)?$/)?.[1]).filter(Boolean);
-  return slugs.find((s) => s !== primary) ?? null;
+  return pushTargets(text).find((t) => t.slug !== primary)?.slug ?? null;
+}
+
+/** Each push URL with the `owner/repo` it names. */
+export function pushTargets(text) {
+  return text.split('\n').map((l) => l.trim()).filter(Boolean)
+    .map((url) => ({ url, slug: url.match(/[:/]([^/:\s]+\/[^/\s]+?)(?:\.git)?$/)?.[1] ?? null }));
 }
 
 /**
@@ -215,21 +221,46 @@ export function mirrorFromPushUrls(text, primary) {
  */
 export function mirrorSettingsDrift(repo, actions) {
   const out = [];
-  if (repo.private !== true) out.push({ id: 'public', text: 'the mirror is not private' });
+  // `visibility`, not `private`: an INTERNAL repo answers private: true and is
+  // readable by every member of the enterprise.
+  if (repo.visibility !== 'private') out.push({ id: 'public', text: `the mirror is ${repo.visibility ?? 'of unknown visibility'}, not private` });
   if (repo.has_issues !== false) out.push({ id: 'issues', text: 'issues are on' });
+  // The other ways in, all off since 2026-11-20 — a wiki page or a discussion
+  // reaches nobody, as an issue would.
+  if (repo.has_wiki !== false) out.push({ id: 'wiki', text: 'the wiki is on' });
+  if (repo.has_discussions !== false) out.push({ id: 'discussions', text: 'discussions are on' });
+  // And the ways out: Pages would publish a second site from the same push,
+  // and a fork of a private repo is a copy this audit cannot see.
+  if (repo.has_pages !== false) out.push({ id: 'pages', text: 'Pages is on — a second site would deploy' });
+  if (repo.allow_forking !== false) out.push({ id: 'forking', text: 'forking is allowed' });
   if (repo.archived === true) out.push({ id: 'archived', text: 'the mirror is archived — pushes to it fail' });
   if (actions.enabled !== false) out.push({ id: 'actions', text: 'Actions are on — every workflow would run twice' });
   return out;
 }
 
 /**
- * The SHA `git ls-remote <url> refs/heads/main` printed, or null. Read from
- * STDOUT only and required to be 40 hex: a remote with no such branch exits 0
- * with nothing printed, and an ssh warning on stderr is not a SHA either.
+ * `git ls-remote --heads --tags <url>` stdout as ref → SHA, or null when it is
+ * not a remote with a main. Every ref, not main alone: a tag pushed to one
+ * remote only (the release tags the package plan adds) and a branch someone
+ * else pushed to the mirror both leave main equal. Null — never an empty map —
+ * on output with no main or a line that is not `<40 hex>\t<ref>`, because an
+ * ssh warning or an empty answer must not compare as "no refs, both equal".
  */
-export function lsRemoteSha(stdout) {
-  const sha = stdout.trim().split(/\s/)[0] ?? '';
-  return /^[0-9a-f]{40}$/.test(sha) ? sha : null;
+export function lsRemoteRefs(stdout) {
+  const refs = new Map();
+  for (const line of stdout.split('\n').map((l) => l.trim()).filter(Boolean)) {
+    const m = line.match(/^([0-9a-f]{40})\s+(refs\/\S+)$/);
+    if (!m) return null;
+    refs.set(m[2], m[1]);
+  }
+  return refs.has('refs/heads/main') ? refs : null;
+}
+
+/** Refs whose SHA differs, or that only one side has, as { ref, a, b }. */
+export function refsDiff(a, b) {
+  return [...new Set([...a.keys(), ...b.keys()])].sort()
+    .filter((r) => a.get(r) !== b.get(r))
+    .map((ref) => ({ ref, a: a.get(ref) ?? null, b: b.get(ref) ?? null }));
 }
 
 /**
@@ -248,7 +279,9 @@ export function slurpedList(json) {
  * run a few days late still overlaps the one before it.
  */
 export function recentComments(list, now, days = 35) {
-  return list.filter((c) => now - new Date(c.created_at) <= days * 864e5);
+  // A date that will not parse counts as recent: NaN compares false, and a
+  // comment dropped for that reason would read exactly like no comment.
+  return list.filter((c) => { const t = new Date(c.created_at).getTime(); return Number.isNaN(t) || now - t <= days * 864e5; });
 }
 
 /* ── self-test ────────────────────────────────────────────────────────────── */
@@ -303,17 +336,25 @@ if (process.argv.includes('--self-test')) {
   expect('the mirror is read off the push URLs, by SSH alias too', mirrorFromPushUrls(urls, REPOS.ds), 'iron-software/irondesign-system');
   expect('an https push URL parses the same way', mirrorFromPushUrls('https://github.com/a/b.git\nhttps://github.com/org/mirror', 'a/b'), 'org/mirror');
   expect('one push URL means no mirror, not the primary audited twice', mirrorFromPushUrls(urls.split('\n')[0], REPOS.ds), null);
-  const good = { private: true, has_issues: false, archived: false };
+  const good = { visibility: 'private', private: true, has_issues: false, archived: false, has_wiki: false, has_discussions: false, has_pages: false, allow_forking: false };
   expect('the mirror as set up 2026-11-20 has no drift', mirrorSettingsDrift(good, { enabled: false }).length, 0);
   expect('Actions switched back on is caught', mirrorSettingsDrift(good, { enabled: true }).map((d) => d.id).join(), 'actions');
-  expect('a mirror made public is caught', mirrorSettingsDrift({ ...good, private: false }, { enabled: false }).length, 1);
-  expect('a missing field is drift, not a pass', mirrorSettingsDrift({}, {}).length, 3);
-  const allBad = mirrorSettingsDrift({ private: false, has_issues: true, archived: true }, { enabled: true }).map((d) => d.id);
-  expect('every drift has its own finding id, so none hides another', new Set(allBad).size, 4);
-  const sha = 'd018e03' + '0'.repeat(33);
-  expect('ls-remote: a SHA is read', lsRemoteSha(`${sha}\trefs/heads/main\n`), sha);
-  expect('ls-remote: no such branch (exit 0, empty) is no SHA, not a match', lsRemoteSha(''), null);
-  expect('ls-remote: a warning line is not a SHA', lsRemoteSha('Warning: Permanently added github.com\n'), null);
+  expect('a mirror made public is caught', mirrorSettingsDrift({ ...good, visibility: 'public', private: false }, { enabled: false }).map((d) => d.id).join(), 'public');
+  expect('an INTERNAL mirror is caught though it answers private: true', mirrorSettingsDrift({ ...good, visibility: 'internal' }, { enabled: false }).map((d) => d.id).join(), 'public');
+  expect('a wiki or discussions switched on is caught', mirrorSettingsDrift({ ...good, has_wiki: true, has_discussions: true }, { enabled: false }).length, 2);
+  expect('a missing field is drift, not a pass', mirrorSettingsDrift({}, {}).length, 7);
+  const allBad = mirrorSettingsDrift({ visibility: 'public', has_issues: true, archived: true, has_wiki: true, has_discussions: true, has_pages: true, allow_forking: true }, { enabled: true }).map((d) => d.id);
+  expect('every drift has its own finding id, so none hides another', new Set(allBad).size, 8);
+  const h = (c) => c.repeat(40);
+  const both = `${h('a')}\trefs/heads/main\n${h('b')}\trefs/tags/v0.2.0\n`;
+  expect('ls-remote: every ref is read', lsRemoteRefs(both)?.size, 2);
+  expect('ls-remote: no answer (exit 0, empty) is null, not an empty match', lsRemoteRefs(''), null);
+  expect('ls-remote: a warning line is not a ref', lsRemoteRefs(`Warning: Permanently added github.com\n${h('a')}\trefs/heads/main`), null);
+  expect('ls-remote: a remote with no main is null', lsRemoteRefs(`${h('b')}\trefs/tags/v0.2.0`), null);
+  expect('refs: identical remotes differ nowhere', refsDiff(lsRemoteRefs(both), lsRemoteRefs(both)).length, 0);
+  expect('refs: a tag pushed to one remote only is caught though main matches', refsDiff(lsRemoteRefs(both), lsRemoteRefs(`${h('a')}\trefs/heads/main`)).map((d) => d.ref).join(), 'refs/tags/v0.2.0');
+  expect('refs: a branch someone pushed to the mirror only is caught', refsDiff(lsRemoteRefs(both), lsRemoteRefs(`${both}${h('c')}\trefs/heads/theirs`)).map((d) => d.ref).join(), 'refs/heads/theirs');
+  expect('a comment whose date will not parse counts, not drops', recentComments([{ created_at: 'garbage' }], new Date()).length, 1);
   expect('slurped pages are flattened — page 2 is not dropped', slurpedList([[1, 2], [3]]).length, 3);
   let threw2 = false; try { slurpedList({ message: 'Not Found' }); } catch { threw2 = true; }
   expect('an object where pages were expected is refused, not read as empty', threw2, true);
@@ -473,16 +514,23 @@ mirror: {
   const M = urls.status === 'ok' ? mirrorFromPushUrls(urls.out, REPOS.ds) : null;
   if (!M) { row('mirror', 'mirror:none', 'error', 'origin has no second push URL — no mirror to read', tail(urls.out)); break mirror; }
 
-  // Both remotes' main, compared with each other rather than with local HEAD:
-  // local may be ahead with unpushed work, which is not the mirror's fault.
-  const heads = urls.out.split('\n').map((l) => l.trim()).filter(Boolean).map((u) => {
-    const r = run('git', ['ls-remote', u, 'refs/heads/main'], { timeoutMs: 60_000 });
-    return { u, sha: r.status === 'ok' ? lsRemoteSha(r.stdout) : null, out: r.out || 'printed nothing — no main there' };
+  // Every branch and tag on the two remotes, compared with each other rather
+  // than with local HEAD: local may be ahead with unpushed work, which is not
+  // the mirror's fault. refs/pull/* is GitHub's, not pushed, so --heads --tags.
+  const sides = pushTargets(urls.out).filter((t) => t.slug === REPOS.ds || t.slug === M).map((t) => {
+    const r = run('git', ['ls-remote', '--heads', '--tags', t.url], { timeoutMs: 60_000 });
+    return { ...t, refs: r.status === 'ok' ? lsRemoteRefs(r.stdout) : null, out: r.out || 'printed nothing' };
   });
-  const dead = heads.find((h) => !h.sha);
-  if (dead) row('mirror', 'mirror:sync', 'error', `ls-remote did not answer for ${dead.u}`, tail(dead.out));
-  else if (new Set(heads.map((h) => h.sha)).size > 1) row('mirror', 'mirror:sync', 'finding', `${M}: main is not the primary's main — a push reached only one`, heads.map((h) => h.sha.slice(0, 7)).join(' ≠ '));
-  else row('mirror', 'mirror:sync', 'ok', `${M}: main matches the primary`, dim(heads[0].sha.slice(0, 7)));
+  const primary = sides.find((x) => x.slug === REPOS.ds), mir = sides.find((x) => x.slug === M);
+  const dead = sides.find((x) => !x.refs);
+  if (!primary) row('mirror', 'mirror:sync', 'error', `origin has no push URL for the primary ${REPOS.ds}`);
+  else if (dead) row('mirror', 'mirror:sync', 'error', `ls-remote did not answer for ${dead.url}`, tail(dead.out));
+  else {
+    const diff = refsDiff(primary.refs, mir.refs);
+    if (!diff.length) row('mirror', 'mirror:sync', 'ok', `${M}: all ${primary.refs.size} branches and tags match the primary`, dim(primary.refs.get('refs/heads/main').slice(0, 7)));
+    const short = (x) => x?.slice(0, 7) ?? 'absent';
+    for (const d of diff) row('mirror', `mirror:ref:${d.ref}`, 'finding', `${M}: ${d.ref} is not the same on both — ${!d.b ? 'missing on the mirror' : !d.a ? 'only on the mirror' : 'at different commits'}`, `primary ${short(d.a)} · mirror ${short(d.b)}`);
+  }
 
   const tok = run('gh', ['auth', 'token', '-u', 'ball-phornphot'], { timeoutMs: 30_000 });
   if (tok.status !== 'ok') { row('mirror', 'mirror:token', 'error', 'no gh token for ball-phornphot — the mirror cannot be read', tail(tok.out)); break mirror; }
@@ -502,7 +550,7 @@ mirror: {
   if (repo.err || act.err) row('mirror', 'mirror:settings', 'error', `${M}: settings did not answer`, repo.err ?? act.err);
   else {
     const drift = mirrorSettingsDrift(repo.json, act.json);
-    if (!drift.length) row('mirror', 'mirror:settings', 'ok', `${M}: private, issues off, Actions off`);
+    if (!drift.length) row('mirror', 'mirror:settings', 'ok', `${M}: still push-only — private; issues, wiki, discussions, Pages, forking and Actions off`);
     for (const d of drift) row('mirror', `mirror:settings:${d.id}`, 'finding', `${M}: ${d.text}`);
   }
 
