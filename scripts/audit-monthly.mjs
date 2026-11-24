@@ -27,6 +27,11 @@
  *   github     open issues, open PRs (with their age) and the last CI
  *              conclusion per workflow on main,
  *              both repos
+ *   mirror     the org mirror named by origin's second push URL: main
+ *              matching the primary's, its push-only settings (private,
+ *              issues off, Actions off), and everything that reaches it and
+ *              not the primary — open PRs, Dependabot alerts, commit comments
+ *              of the last 35 days, ball-phornphot's unread notifications
  *
  * Every row is decided by EXIT CODE, never by grepping output (CLAUDE.md, "Verify
  * with the exit code"). A row is `ok`, a `finding` (the instrument ran and said
@@ -191,6 +196,41 @@ export function treeDiff(a, b) {
   return [...new Set([...fa.keys(), ...fb.keys()])].filter((k) => !fa.has(k) || !fb.has(k) || !fa.get(k).equals(fb.get(k))).sort();
 }
 
+/**
+ * The org mirror's `owner/repo`, read off `origin`'s push URLs — the one that is
+ * not the primary. Read, not restated: the mirror was renamed once already
+ * (2026-11-20), and a constant here would have kept auditing the old name.
+ * Null when there is no second push URL, which the pass reports as an error.
+ */
+export function mirrorFromPushUrls(text, primary) {
+  const slugs = text.split('\n').map((l) => l.trim().match(/[:/]([^/:\s]+\/[^/\s]+?)(?:\.git)?$/)?.[1]).filter(Boolean);
+  return slugs.find((s) => s !== primary) ?? null;
+}
+
+/**
+ * What makes the mirror a push-only mirror, as findings. Each property is one
+ * that would quietly change what a push does: Actions on runs every workflow and
+ * the Pages deploy a second time, issues on opens a channel nothing reads, and a
+ * public mirror publishes the repo.
+ */
+export function mirrorSettingsDrift(repo, actions) {
+  const out = [];
+  if (repo.private !== true) out.push('the mirror is not private');
+  if (repo.has_issues !== false) out.push('issues are on');
+  if (repo.archived === true) out.push('the mirror is archived — pushes to it fail');
+  if (actions.enabled !== false) out.push('Actions are on — every workflow would run twice');
+  return out;
+}
+
+/**
+ * Commit comments are permanent, so "any comment" would stay a finding forever.
+ * A month's audit asks about the last month: the window is 35 days so a pass
+ * run a few days late still overlaps the one before it.
+ */
+export function recentComments(list, now, days = 35) {
+  return list.filter((c) => now - new Date(c.created_at) <= days * 864e5);
+}
+
 /* ── self-test ────────────────────────────────────────────────────────────── */
 
 if (process.argv.includes('--self-test')) {
@@ -238,6 +278,18 @@ if (process.argv.includes('--self-test')) {
     rmSync(join(td, 'copy', 'references'), { recursive: true });
     expect('a copy missing a reference file the repo has is named too (design-to-code-workflow, 2026-11-17)', treeDiff(join(td, 'copy'), join(td, 'repo')).join(), 'SKILL.md,references/a.md');
   } finally { rmSync(td, { recursive: true, force: true }); }
+
+  const urls = 'git@github.com:duangsamonpd-ball/my-guide-irondesign.git\ngit@github-iron:iron-software/irondesign-system.git\n';
+  expect('the mirror is read off the push URLs, by SSH alias too', mirrorFromPushUrls(urls, REPOS.ds), 'iron-software/irondesign-system');
+  expect('an https push URL parses the same way', mirrorFromPushUrls('https://github.com/a/b.git\nhttps://github.com/org/mirror', 'a/b'), 'org/mirror');
+  expect('one push URL means no mirror, not the primary audited twice', mirrorFromPushUrls(urls.split('\n')[0], REPOS.ds), null);
+  const good = { private: true, has_issues: false, archived: false };
+  expect('the mirror as set up 2026-11-20 has no drift', mirrorSettingsDrift(good, { enabled: false }).length, 0);
+  expect('Actions switched back on is caught', mirrorSettingsDrift(good, { enabled: true }).join(), 'Actions are on — every workflow would run twice');
+  expect('a mirror made public is caught', mirrorSettingsDrift({ ...good, private: false }, { enabled: false }).length, 1);
+  expect('a missing field is drift, not a pass', mirrorSettingsDrift({}, {}).length, 3);
+  const cm = [{ created_at: '2026-11-20T00:00:00Z' }, { created_at: '2026-09-01T00:00:00Z' }];
+  expect('a comment from this month counts, one from September does not', recentComments(cm, new Date('2026-11-24T00:00:00Z')).length, 1);
 
   const c = compare(['a', 'b'], ['b', 'c']);
   expect('compare: new / resolved / still', `${c.added}|${c.resolved}|${c.still}`, 'c|a|b');
@@ -379,6 +431,71 @@ for (const [key, repo] of Object.entries(REPOS)) {
   for (const x of JSON.parse(r.out || '[]')) if (x.status === 'completed' && !latest.has(x.workflowName)) latest.set(x.workflowName, x);
   if (!latest.size) row('github', `gh:${key}:ci`, 'error', `${repo}: no completed run on main to read`);
   for (const [wf, x] of latest) row('github', `gh:${key}:ci:${wf}`, x.conclusion === 'success' ? 'ok' : 'finding', `${repo} · ${wf}: ${x.conclusion}`, x.headSha.slice(0, 7));
+}
+
+/* The org mirror (CLAUDE.md, Git). Its issues and Actions are off, so nobody in
+   the org can reach this repo except through what is read here — and after
+   every push only PRs, comments, alerts and notifications are read, so a
+   month without pushes would otherwise go unread. Read as ball-phornphot, the
+   account with org access, without switching the active gh account. */
+console.log('\nmirror');
+mirror: {
+  const urls = run('git', ['remote', 'get-url', '--push', '--all', 'origin'], { timeoutMs: 30_000 });
+  const M = urls.status === 'ok' ? mirrorFromPushUrls(urls.out, REPOS.ds) : null;
+  if (!M) { row('mirror', 'mirror:none', 'error', 'origin has no second push URL — no mirror to read', tail(urls.out)); break mirror; }
+
+  // Both remotes' main, compared with each other rather than with local HEAD:
+  // local may be ahead with unpushed work, which is not the mirror's fault.
+  const heads = urls.out.split('\n').map((l) => l.trim()).filter(Boolean).map((u) => {
+    const r = run('git', ['ls-remote', u, 'refs/heads/main'], { timeoutMs: 60_000 });
+    return { u, sha: r.status === 'ok' ? r.out.split(/\s/)[0] : null, out: r.out };
+  });
+  const dead = heads.find((h) => !h.sha);
+  if (dead) row('mirror', 'mirror:sync', 'error', `ls-remote did not answer for ${dead.u}`, tail(dead.out));
+  else if (new Set(heads.map((h) => h.sha)).size > 1) row('mirror', 'mirror:sync', 'finding', `${M}: main is not the primary's main — a push reached only one`, heads.map((h) => h.sha.slice(0, 7)).join(' ≠ '));
+  else row('mirror', 'mirror:sync', 'ok', `${M}: main matches the primary`, dim(heads[0].sha.slice(0, 7)));
+
+  const tok = run('gh', ['auth', 'token', '-u', 'ball-phornphot'], { timeoutMs: 30_000 });
+  if (tok.status !== 'ok') { row('mirror', 'mirror:token', 'error', 'no gh token for ball-phornphot — the mirror cannot be read', tail(tok.out)); break mirror; }
+  const api = (path) => {
+    const r = run('gh', ['api', path], { timeoutMs: 60_000, env: { GH_TOKEN: tok.out.trim() } });
+    if (r.status !== 'ok') return { err: tail(r.out) };
+    try { return { json: JSON.parse(r.out) }; } catch { return { err: `not JSON: ${tail(r.out)}` }; }
+  };
+
+  const repo = api(`repos/${M}`), act = api(`repos/${M}/actions/permissions`);
+  if (repo.err || act.err) row('mirror', 'mirror:settings', 'error', `${M}: settings did not answer`, repo.err ?? act.err);
+  else {
+    const drift = mirrorSettingsDrift(repo.json, act.json);
+    if (!drift.length) row('mirror', 'mirror:settings', 'ok', `${M}: private, issues off, Actions off`);
+    for (const d of drift) row('mirror', `mirror:settings:${d.split(' ')[0]}`, 'finding', `${M}: ${d}`);
+  }
+
+  const pulls = api(`repos/${M}/pulls?state=open`);
+  if (pulls.err) row('mirror', 'mirror:prs', 'error', `${M}: PRs did not answer`, pulls.err);
+  else if (!pulls.json.length) row('mirror', 'mirror:prs', 'ok', `${M}: no open PRs`);
+  else for (const x of pulls.json) row('mirror', `mirror:pr#${x.number}`, 'finding', `${M} PR #${x.number} (${x.user?.login}) — ${x.title}`, 'the primary never sees it');
+
+  const alerts = api(`repos/${M}/dependabot/alerts?state=open`);
+  if (alerts.err) row('mirror', 'mirror:dependabot', 'error', `${M}: Dependabot did not answer`, alerts.err);
+  else if (!alerts.json.length) row('mirror', 'mirror:dependabot', 'ok', `${M}: no open Dependabot alerts`);
+  else for (const x of alerts.json) row('mirror', `mirror:dependabot#${x.number}`, 'finding', `${M} Dependabot #${x.number}: ${x.dependency?.package?.name} — ${x.security_advisory?.summary}`);
+
+  const comments = api(`repos/${M}/comments`);
+  if (comments.err) row('mirror', 'mirror:comments', 'error', `${M}: commit comments did not answer`, comments.err);
+  else {
+    const recent = recentComments(comments.json, started);
+    if (!recent.length) row('mirror', 'mirror:comments', 'ok', `${M}: no commit comments in the last 35 days`);
+    for (const x of recent) row('mirror', `mirror:comment:${x.id}`, 'finding', `${M}: ${x.user?.login} commented on ${x.commit_id?.slice(0, 7)}`, x.html_url);
+  }
+
+  const notes = api('notifications');
+  if (notes.err) row('mirror', 'mirror:notifications', 'error', 'ball-phornphot notifications did not answer', notes.err);
+  else {
+    const mine = notes.json.filter((n) => n.repository?.full_name === M);
+    if (!mine.length) row('mirror', 'mirror:notifications', 'ok', `${M}: no unread notifications`);
+    for (const n of mine) row('mirror', `mirror:notification:${n.id}`, 'finding', `${M}: ${n.subject?.type} — ${n.subject?.title}`, n.reason);
+  }
 }
 
 /* ── record, compare, exit ────────────────────────────────────────────────── */
