@@ -82,7 +82,7 @@ export function classify(r, { timeoutMs } = {}) {
 function run(cmd, args, { cwd = ROOT, timeoutMs = 20 * 60_000, env = {} } = {}) {
   const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 1 << 28, env: { ...process.env, ...env } });
   const out = (r.stdout ?? '') + (r.stderr ?? '');
-  return { ...classify(r, { timeoutMs }), out, code: r.status };
+  return { ...classify(r, { timeoutMs }), out, stdout: r.stdout ?? '', code: r.status };
 }
 
 /* ── the report ───────────────────────────────────────────────────────────── */
@@ -215,11 +215,31 @@ export function mirrorFromPushUrls(text, primary) {
  */
 export function mirrorSettingsDrift(repo, actions) {
   const out = [];
-  if (repo.private !== true) out.push('the mirror is not private');
-  if (repo.has_issues !== false) out.push('issues are on');
-  if (repo.archived === true) out.push('the mirror is archived — pushes to it fail');
-  if (actions.enabled !== false) out.push('Actions are on — every workflow would run twice');
+  if (repo.private !== true) out.push({ id: 'public', text: 'the mirror is not private' });
+  if (repo.has_issues !== false) out.push({ id: 'issues', text: 'issues are on' });
+  if (repo.archived === true) out.push({ id: 'archived', text: 'the mirror is archived — pushes to it fail' });
+  if (actions.enabled !== false) out.push({ id: 'actions', text: 'Actions are on — every workflow would run twice' });
   return out;
+}
+
+/**
+ * The SHA `git ls-remote <url> refs/heads/main` printed, or null. Read from
+ * STDOUT only and required to be 40 hex: a remote with no such branch exits 0
+ * with nothing printed, and an ssh warning on stderr is not a SHA either.
+ */
+export function lsRemoteSha(stdout) {
+  const sha = stdout.trim().split(/\s/)[0] ?? '';
+  return /^[0-9a-f]{40}$/.test(sha) ? sha : null;
+}
+
+/**
+ * `gh api --paginate --slurp` wraps every page in an outer array. A list
+ * endpoint returns one array per page; flatten them. Anything else is not a
+ * list this pass knows how to read, so it throws rather than reading as empty.
+ */
+export function slurpedList(json) {
+  if (!Array.isArray(json) || !json.every(Array.isArray)) throw new Error('not a slurped list of pages');
+  return json.flat();
 }
 
 /**
@@ -285,9 +305,18 @@ if (process.argv.includes('--self-test')) {
   expect('one push URL means no mirror, not the primary audited twice', mirrorFromPushUrls(urls.split('\n')[0], REPOS.ds), null);
   const good = { private: true, has_issues: false, archived: false };
   expect('the mirror as set up 2026-11-20 has no drift', mirrorSettingsDrift(good, { enabled: false }).length, 0);
-  expect('Actions switched back on is caught', mirrorSettingsDrift(good, { enabled: true }).join(), 'Actions are on — every workflow would run twice');
+  expect('Actions switched back on is caught', mirrorSettingsDrift(good, { enabled: true }).map((d) => d.id).join(), 'actions');
   expect('a mirror made public is caught', mirrorSettingsDrift({ ...good, private: false }, { enabled: false }).length, 1);
   expect('a missing field is drift, not a pass', mirrorSettingsDrift({}, {}).length, 3);
+  const allBad = mirrorSettingsDrift({ private: false, has_issues: true, archived: true }, { enabled: true }).map((d) => d.id);
+  expect('every drift has its own finding id, so none hides another', new Set(allBad).size, 4);
+  const sha = 'd018e03' + '0'.repeat(33);
+  expect('ls-remote: a SHA is read', lsRemoteSha(`${sha}\trefs/heads/main\n`), sha);
+  expect('ls-remote: no such branch (exit 0, empty) is no SHA, not a match', lsRemoteSha(''), null);
+  expect('ls-remote: a warning line is not a SHA', lsRemoteSha('Warning: Permanently added github.com\n'), null);
+  expect('slurped pages are flattened — page 2 is not dropped', slurpedList([[1, 2], [3]]).length, 3);
+  let threw2 = false; try { slurpedList({ message: 'Not Found' }); } catch { threw2 = true; }
+  expect('an object where pages were expected is refused, not read as empty', threw2, true);
   const cm = [{ created_at: '2026-11-20T00:00:00Z' }, { created_at: '2026-09-01T00:00:00Z' }];
   expect('a comment from this month counts, one from September does not', recentComments(cm, new Date('2026-11-24T00:00:00Z')).length, 1);
 
@@ -448,7 +477,7 @@ mirror: {
   // local may be ahead with unpushed work, which is not the mirror's fault.
   const heads = urls.out.split('\n').map((l) => l.trim()).filter(Boolean).map((u) => {
     const r = run('git', ['ls-remote', u, 'refs/heads/main'], { timeoutMs: 60_000 });
-    return { u, sha: r.status === 'ok' ? r.out.split(/\s/)[0] : null, out: r.out };
+    return { u, sha: r.status === 'ok' ? lsRemoteSha(r.stdout) : null, out: r.out || 'printed nothing — no main there' };
   });
   const dead = heads.find((h) => !h.sha);
   if (dead) row('mirror', 'mirror:sync', 'error', `ls-remote did not answer for ${dead.u}`, tail(dead.out));
@@ -457,10 +486,16 @@ mirror: {
 
   const tok = run('gh', ['auth', 'token', '-u', 'ball-phornphot'], { timeoutMs: 30_000 });
   if (tok.status !== 'ok') { row('mirror', 'mirror:token', 'error', 'no gh token for ball-phornphot — the mirror cannot be read', tail(tok.out)); break mirror; }
-  const api = (path) => {
-    const r = run('gh', ['api', path], { timeoutMs: 60_000, env: { GH_TOKEN: tok.out.trim() } });
+  // stdout only: anything gh prints to stderr would otherwise become part of
+  // the token, or of the JSON.
+  const token = tok.stdout.trim();
+  // A list endpoint is read to its last page. Without that, one page of 30 (50
+  // for notifications) is all there is — and commit comments come OLDEST first,
+  // so the recent ones would be the ones cut.
+  const api = (path, { list = false } = {}) => {
+    const r = run('gh', ['api', ...(list ? ['--paginate', '--slurp'] : []), path], { timeoutMs: 120_000, env: { GH_TOKEN: token } });
     if (r.status !== 'ok') return { err: tail(r.out) };
-    try { return { json: JSON.parse(r.out) }; } catch { return { err: `not JSON: ${tail(r.out)}` }; }
+    try { const j = JSON.parse(r.stdout); return { json: list ? slurpedList(j) : j }; } catch (e) { return { err: `${e.message}: ${tail(r.out)}` }; }
   };
 
   const repo = api(`repos/${M}`), act = api(`repos/${M}/actions/permissions`);
@@ -468,20 +503,20 @@ mirror: {
   else {
     const drift = mirrorSettingsDrift(repo.json, act.json);
     if (!drift.length) row('mirror', 'mirror:settings', 'ok', `${M}: private, issues off, Actions off`);
-    for (const d of drift) row('mirror', `mirror:settings:${d.split(' ')[0]}`, 'finding', `${M}: ${d}`);
+    for (const d of drift) row('mirror', `mirror:settings:${d.id}`, 'finding', `${M}: ${d.text}`);
   }
 
-  const pulls = api(`repos/${M}/pulls?state=open`);
+  const pulls = api(`repos/${M}/pulls?state=open&per_page=100`, { list: true });
   if (pulls.err) row('mirror', 'mirror:prs', 'error', `${M}: PRs did not answer`, pulls.err);
   else if (!pulls.json.length) row('mirror', 'mirror:prs', 'ok', `${M}: no open PRs`);
   else for (const x of pulls.json) row('mirror', `mirror:pr#${x.number}`, 'finding', `${M} PR #${x.number} (${x.user?.login}) — ${x.title}`, 'the primary never sees it');
 
-  const alerts = api(`repos/${M}/dependabot/alerts?state=open`);
+  const alerts = api(`repos/${M}/dependabot/alerts?state=open&per_page=100`, { list: true });
   if (alerts.err) row('mirror', 'mirror:dependabot', 'error', `${M}: Dependabot did not answer`, alerts.err);
   else if (!alerts.json.length) row('mirror', 'mirror:dependabot', 'ok', `${M}: no open Dependabot alerts`);
   else for (const x of alerts.json) row('mirror', `mirror:dependabot#${x.number}`, 'finding', `${M} Dependabot #${x.number}: ${x.dependency?.package?.name} — ${x.security_advisory?.summary}`);
 
-  const comments = api(`repos/${M}/comments`);
+  const comments = api(`repos/${M}/comments?per_page=100`, { list: true });
   if (comments.err) row('mirror', 'mirror:comments', 'error', `${M}: commit comments did not answer`, comments.err);
   else {
     const recent = recentComments(comments.json, started);
@@ -489,10 +524,12 @@ mirror: {
     for (const x of recent) row('mirror', `mirror:comment:${x.id}`, 'finding', `${M}: ${x.user?.login} commented on ${x.commit_id?.slice(0, 7)}`, x.html_url);
   }
 
-  const notes = api('notifications');
-  if (notes.err) row('mirror', 'mirror:notifications', 'error', 'ball-phornphot notifications did not answer', notes.err);
+  // The repo's own endpoint, not the account's inbox filtered here: the inbox
+  // is every repo ball-phornphot watches, so this one's could sit past page 1.
+  const notes = api(`repos/${M}/notifications?per_page=100`, { list: true });
+  if (notes.err) row('mirror', 'mirror:notifications', 'error', `${M}: ball-phornphot's notifications did not answer`, notes.err);
   else {
-    const mine = notes.json.filter((n) => n.repository?.full_name === M);
+    const mine = notes.json;
     if (!mine.length) row('mirror', 'mirror:notifications', 'ok', `${M}: no unread notifications`);
     for (const n of mine) row('mirror', `mirror:notification:${n.id}`, 'finding', `${M}: ${n.subject?.type} — ${n.subject?.title}`, n.reason);
   }
