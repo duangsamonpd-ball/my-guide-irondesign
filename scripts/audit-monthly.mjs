@@ -152,9 +152,32 @@ export function tooNew(publishedIso, now) {
   const ageDays = (now - new Date(publishedIso)) / 864e5;
   if (!(ageDays >= 0)) return null;
   return ageDays < MIN_AGE_DAYS
-    ? { ageDays, revisit: new Date(new Date(publishedIso).getTime() + MIN_AGE_DAYS * 864e5).toISOString().slice(0, 10) }
+    ? { ageDays, revisit: revisitLabel(new Date(publishedIso).getTime() + MIN_AGE_DAYS * 864e5) }
     : null;
 }
+
+/**
+ * The moment a release becomes takeable, to the minute, in UTC and in Bangkok
+ * (UTC+7 all year, no DST — Ball works there). It used to be the UTC DATE
+ * alone, which rounds DOWN: astro 7.4.13 (published 2026-11-18 17:35 UTC)
+ * read "take it from 2026-11-25", and on the morning of the 25th in Bangkok it
+ * was still 16 hours short — the date was the 26th, 00:35. A date without the
+ * hour is early by up to a day, in the one direction the rule exists to stop.
+ */
+export function revisitLabel(ms) {
+  // Rounded UP to the minute: cutting the seconds off named 17:35 for a
+  // release that turns seven days old at 17:35:55 — the same early error at
+  // a smaller scale. Every rounding in this rule goes the late way.
+  const up = Math.ceil(ms / 6e4) * 6e4;
+  const fmt = (d) => d.toISOString().slice(0, 16).replace('T', ' ');
+  return `${fmt(new Date(up))} UTC (${fmt(new Date(up + 7 * 36e5))} Bangkok)`;
+}
+
+/**
+ * How old a release is, in whole hours, rounded DOWN — 167.6h must not print
+ * as "168h old" on a row that says it is too new.
+ */
+export const ageHours = (ageDays) => Math.floor(ageDays * 24);
 
 /** Direct dependencies whose installed version is not the one the lockfile pins. */
 export function installedDrift(pkg, lock, installedVersion) {
@@ -313,7 +336,11 @@ if (process.argv.includes('--self-test')) {
   const now = new Date('2026-11-06T03:00:00Z');
   expect('a release 7 hours old is too new to recommend', !!tooNew('2026-11-05T20:00:00Z', now), true);
   expect('a release 8 days old is not', tooNew('2026-10-29T00:00:00Z', now), null);
-  expect('the revisit date is publish + 7 days', tooNew('2026-11-05T20:00:00Z', now)?.revisit, '2026-11-12');
+  expect('the revisit is publish + 7 days, to the minute', tooNew('2026-11-05T20:00:00Z', now)?.revisit, '2026-11-12 20:00 UTC (2026-11-13 03:00 Bangkok)');
+  // The case that misled on 2026-11-25: the UTC date alone said the 25th.
+  expect('a late-UTC release names the NEXT Bangkok day, seconds rounded UP (astro 7.4.13)', tooNew('2026-11-18T17:35:55Z', new Date('2026-11-25T01:45:00Z'))?.revisit, '2026-11-25 17:36 UTC (2026-11-26 00:36 Bangkok)');
+  expect('a release on the exact minute is not pushed a minute later', tooNew('2026-11-18T17:35:00Z', new Date('2026-11-25T01:45:00Z'))?.revisit, '2026-11-25 17:35 UTC (2026-11-26 00:35 Bangkok)');
+  expect('167.6h old prints as 167h, never 168h on a too-new row', ageHours(167.6 / 24), 167);
   const od = outdatedRows(JSON.stringify({ tailwindcss: { current: '4.3.3', wanted: '4.3.4', latest: '4.3.4' }, typescript: { current: '6.0.3', wanted: '6.0.3', latest: '7.0.2' } }));
   expect('an in-range update is a finding', od.filter((r) => r.status === 'finding').length, 1);
   expect('a new major is a note, not a finding', od.filter((r) => r.status === 'note').length, 1);
@@ -418,7 +445,7 @@ console.log('\ndeps');
       try { published = JSON.parse(t.out)[r.wanted]; } catch {}
       if (!published) { row('deps', r.id, 'finding', r.label, 'publish date unknown — check its age by hand before taking it'); continue; }
       const young = tooNew(published, started);
-      if (young) row('deps', `deps:too-new:${r.name}`, 'note', `${r.label} — but ${r.wanted} is ${Math.round(young.ageDays * 24)}h old; take it from ${young.revisit}`);
+      if (young) row('deps', `deps:too-new:${r.name}`, 'note', `${r.label} — but ${r.wanted} is ${ageHours(young.ageDays)}h old; take it from ${young.revisit}`);
       else row('deps', r.id, 'finding', r.label);
     }
   } catch (e) { row('deps', 'deps:outdated', 'error', 'npm outdated did not answer', `${e.message} — ${tail(o.out)}`); }
