@@ -517,7 +517,7 @@
     .tn--has-menu .tn-lang { display: none; }
   }
   .tn [data-part='trigger'] {
-    padding: 0; border: 0; border-radius: 0; gap: var(--spacing-micro);
+    padding: 0; border: 0; border-radius: 0; gap: 0;
     font-size: var(--font-size-xs); font-weight: var(--fw-nav-label);
     line-height: var(--leading-4); letter-spacing: var(--letter-spacing-nav-label);
     color: var(--color-text-on-dark-heading); text-transform: uppercase;
@@ -531,6 +531,8 @@
   .tn .tn-login [data-part='trigger'] { gap: 0; }
   .tn .tn-login [data-part='panel'] { top: calc(100% + var(--spacing-sm)); width: auto; max-width: none; }
   .tn .tn-login [data-part='panel'] { --fm-notch-bg: var(--color-bg-nav); }
+  .tn .tn-lang-fm[data-part='flyout'] { position: relative; }
+  .tn .tn-lang-fm [data-part='panel'] { top: calc(100% + var(--spacing-sm)); right: -6px; width: auto; max-width: none; }
   @media (max-width: 459.98px) {
     .tn--has-menu .tn-login { display: none; }
   }

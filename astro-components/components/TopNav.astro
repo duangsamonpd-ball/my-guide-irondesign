@@ -166,9 +166,9 @@ interface Props {
   addressHref?: string;
   /** Overrides the derived `tel:` link; `''` renders the number as plain text. */
   phoneHref?: string;
-  /** The Contact Us link on the right of the strip; pass `null` to drop it. */
-  contact?: NavItem;
-  /** The locale link, drawn after the globe icon. */
+  /** The Contact Us link on the right of the strip; pass `null` to drop it — the nav-menus frame (`2981:8396`) does, and puts Contact Us in `items` instead. */
+  contact?: NavItem | null;
+  /** The locale link, drawn after the globe icon. Its `flyout` makes it a trigger, as an item's does: the panel hangs from the right edge, like the login one. */
   language?: NavItem;
   /**
    * Shows the globe and locale group.
@@ -356,10 +356,20 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
       {showLanguage && language && (
         <span class="tn-lang">
           <svg class="tn-globe" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.9375 13.125C10.5312 11.9375 10.9375 10.2812 11 8.5H5C5.0625 10.2812 5.5 11.9375 6.09375 13.125C6.78125 14.5312 7.53125 15 8 15C8.5 15 9.21875 14.5312 9.9375 13.125ZM11 7.5C10.9375 5.71875 10.5312 4.09375 9.9375 2.875C9.21875 1.46875 8.5 1 8 1C7.53125 1 6.78125 1.46875 6.09375 2.875C5.5 4.09375 5.0625 5.71875 5 7.5H11ZM12 8.5C11.9062 10.9688 11.1875 13.2812 10.1562 14.6562C12.8125 13.8125 14.7812 11.4062 14.9688 8.5H12ZM14.9688 7.5C14.7812 4.625 12.8125 2.21875 10.1562 1.34375C11.1875 2.71875 11.9062 5.03125 12 7.5H14.9688ZM4 7.5C4.09375 5.03125 4.8125 2.71875 5.84375 1.34375C3.1875 2.21875 1.21875 4.625 1.03125 7.5H4ZM1.03125 8.5C1.21875 11.4062 3.1875 13.8125 5.84375 14.6562C4.8125 13.2812 4.09375 10.9688 4 8.5H1.03125ZM8 16C3.59375 16 0 12.4062 0 8C0 3.59375 3.59375 0 8 0C12.4062 0 16 3.59375 16 8C16 12.4062 12.4062 16 8 16Z"/></svg>
-          <a class="tn-item" href={language.href ?? '#'}>
-            {language.label}
-            {(language.caret ?? true) && <svg class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
-          </a>
+          {/* `language.flyout` turns the locale link into a trigger fed by the
+              slot of that name — the contract `items[].flyout` already has.
+              Figma `2981:8844` hangs the panel off the right edge, so `end`,
+              like the login trigger beside it. */}
+          {language.flyout ? (
+            <FlyoutMenu class="tn-lang-fm" label={language.label} align="end" openOnHover notch bare={language.flyoutBare ?? false} open={language.flyoutOpen ?? false}>
+              <slot name={language.flyout} />
+            </FlyoutMenu>
+          ) : (
+            <a class="tn-item" href={language.href ?? '#'}>
+              {language.label}
+              {(language.caret ?? true) && <svg class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
+            </a>
+          )}
         </span>
       )}
 
@@ -664,7 +674,10 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
      button carries UA font, padding, border and background that a class list
      does not clear. */
   .tn [data-part='trigger'] {
-    padding: 0; border: 0; border-radius: 0; gap: var(--spacing-micro);
+    /* gap 0: `_Menu Item` (`507:5171`) sets its label and 16px caret on
+       `spacing-0`, as `.tn-item` does. The 4px put every item after PRODUCTS 4px
+       further right than the last (CONTACT US 618 against the frame's 602). */
+    padding: 0; border: 0; border-radius: 0; gap: 0;
     font-size: var(--font-size-xs); font-weight: var(--fw-nav-label);
     line-height: var(--leading-4); letter-spacing: var(--letter-spacing-nav-label);
     color: var(--color-text-on-dark-heading); text-transform: uppercase;
@@ -720,6 +733,12 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
   /* LoginFlyout has no border since 2026-12-02 (issue #12), so the notch is
      its face, not its edge: `arrow-flyoutmenu` is filled `surface/nav` there. */
   .tn .tn-login [data-part='panel'] { --fm-notch-bg: var(--color-bg-nav); }
+
+  /* The language panel hangs from its own trigger, as the login one does.
+     `2981:8844` puts the panel's right edge 6px past the EN trigger's (1422
+     against 1416) — the frame's own placement, kept. */
+  .tn .tn-lang-fm[data-part='flyout'] { position: relative; }
+  .tn .tn-lang-fm [data-part='panel'] { top: calc(100% + var(--spacing-sm)); right: -6px; width: auto; max-width: none; }
 
   /* With the burger's panel to carry them, contact and the language picker move
      into it below 460 (see the scoped sheet). The login panel cannot ride in a

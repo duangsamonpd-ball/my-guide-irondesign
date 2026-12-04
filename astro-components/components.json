@@ -1820,17 +1820,17 @@
         },
         {
           "name": "contact",
-          "type": "NavItem",
+          "type": "NavItem | null",
           "required": false,
           "default": "{ label: 'Contact Us' }",
-          "description": "The Contact Us link on the right of the strip; pass `null` to drop it."
+          "description": "The Contact Us link on the right of the strip; pass `null` to drop it — the nav-menus frame (`2981:8396`) does, and puts Contact Us in `items` instead."
         },
         {
           "name": "language",
           "type": "NavItem",
           "required": false,
           "default": "{ label: 'EN' }",
-          "description": "The locale link, drawn after the globe icon."
+          "description": "The locale link, drawn after the globe icon. Its `flyout` makes it a trigger, as an item's does: the panel hangs from the right edge, like the login one."
         },
         {
           "name": "showLanguage",
