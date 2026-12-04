@@ -10,17 +10,28 @@
  * the reveal and the ARIA; this owns what is inside, and brings its own
  * surface, so TopNav opens it `bare`.
  *
- * ## Read off the node, 2026-09-30
+ * ## Read off the node, 2026-12-04 (issue #12)
  *
- * 297 wide, hugging its height (196). One `border/default` 1px box on
- * `surface/card`, `rounded-lg`, effect style `shadow/modal`, then 20
- * (`spacing-lg`) of padding round a 255 column: the `Typography/overline`
- * title at `opacity-75` in `text/default/support`, 16 (`spacing-md`) down to a
- * row of two tiles on a 16 gap. Each tile is FILL, so 119.5 — the same card
- * box again with 12/16 padding (`spacing-sm` / `spacing-md`) and an 8 gap,
- * holding a 48 circle over a `Typography/UI/nav-sub` label in
- * `text/default/link-menu-alt`. 12 + 48 + 8 + 40 + 12 + the border's 2 = 122,
- * which is why each label is two lines: 119.5 - 32 - 2 leaves 85.5 for it.
+ * 297 wide, hugging its height (202). A borderless `surface/card` box,
+ * `rounded-2xl`, effect style `shadow/float` — the surface every other TopNav
+ * flyout has (Ball, 2026-12-02 and 12-04: "consistency"). Then 24
+ * (`spacing-xl`) of padding round a 249 column: the `Typography/UI/nav-label`
+ * title in `text/default/support` at 100%, LEFT-aligned like every other
+ * panel heading, 16 (`spacing-md`) down to a row of two tiles on a 16 gap.
+ * Each tile is FILL, so 116.5 — (297 - 48 - 16) / 2 — a 1px `border/default`
+ * card, `rounded-xl`, with 12/16 padding (`spacing-sm` / `spacing-md`) and an 8
+ * gap, holding a 48 circle (1px `border/default` ring) over a
+ * `Typography/UI/nav-sub` label in `text/default/link-menu-alt`.
+ * 12 + 48 + 8 + 40 + 12 + the border's 2 = 122, which is why each label is two
+ * lines: 116.5 - 32 - 2 leaves 82.5 for it.
+ *
+ * Until 2026-12-02 it was the odd one out: a 1px `border/default` box,
+ * `rounded-lg` panel and tiles, `shadow/modal`, 20 padding, a centred
+ * `overline` title at `opacity-75`, a 0.75px ring — 196 tall.
+ *
+ * The notch is FlyoutMenu's; TopNav paints it `--color-bg-nav` for this panel
+ * (`arrow-flyoutmenu` is filled `surface/nav` here since 2026-12-02), so with no
+ * border left it reads as part of the panel's face.
  *
  * The set is `1252:1507` since 2026-09-30, `Variant=Default | Hover`: the
  * Default above keeps the id `1245:2088`, Hover is `1252:1488`. A 1px LINE that
@@ -41,7 +52,9 @@
  *   as the fixed token or primitive its LIGHT value resolves to, and they move
  *   together, as ProductMenu's bar did: a pinned surface under type that had
  *   turned white would be white on white. `--color-text-on-light-heading` is
- *   `link-menu-alt`'s light #171717; `--iron-blue-800` is `support`'s. The pink
+ *   `link-menu-alt`'s light #171717. `support`'s light value is `iron-blue/700`
+ *   at 90% (#1D629BE6), written below as a `color-mix()` over the primitive:
+ *   the token itself turns pink under `.dark`, which Ball saw on 2026-12-04. The pink
  *   hover never flipped. That leaves `--color-text-link-menu-alt` with no
  *   consumer in code — its dark value is the one thing this panel must not do.
  *
@@ -59,8 +72,8 @@
  *   region login
  *   select .lf
  *   at     1440
- *   height 196
- *   why    20 + the 16 title + 16 + a 122 tile + 20, plus the 1px border twice
+ *   height 202
+ *   why    24 + the 16 title + 16 + a 122 tile + 24; no border since 2026-12-02
  *
  * @figma-size tile
  *   node   1245:2054
@@ -134,29 +147,30 @@ const tiles = [
 </div>
 
 <style>
-  /* border-box, so 297 is the node's outer width: 1 + 20 + 255 + 20 + 1. */
+  /* border-box, so 297 is the node's outer width: 24 + 249 + 24. */
   .lf {
     box-sizing: border-box; width: 297px; max-width: 100%;
     display: flex; flex-direction: column; gap: var(--spacing-md);
-    padding: var(--spacing-lg);
+    padding: var(--spacing-xl);
     background: var(--color-bg-nav);
-    border: var(--border-width-1) solid var(--slate-200);
-    border-radius: var(--rounded-lg);
-    box-shadow: var(--shadow-modal);
+    border-radius: var(--rounded-2xl);
+    box-shadow: var(--shadow-float);
     font-family: 'Montserrat', sans-serif;
   }
 
-  /* `Typography/overline`, with the node's own `opacity-75` on top of it. */
+  /* `Typography/UI/nav-label` in `text/default/support` — that token's LIGHT
+     value (iron-blue/700 at 90%), because the token itself flips under `.dark`
+     and this panel has one mode. */
   .lf-title {
-    margin: 0; text-align: center; text-transform: uppercase;
-    font-size: var(--font-size-overline); font-weight: var(--fw-overline);
-    line-height: var(--line-height-overline); letter-spacing: var(--letter-spacing-overline);
-    color: var(--iron-blue-800); opacity: var(--opacity-75);
+    margin: 0; text-align: left; text-transform: uppercase;
+    font-size: var(--font-size-nav-label); font-weight: var(--fw-nav-label);
+    line-height: var(--line-height-nav-label); letter-spacing: var(--letter-spacing-nav-label);
+    color: color-mix(in srgb, var(--iron-blue-700) 90%, transparent);
   }
 
   .lf-tiles { display: flex; gap: var(--spacing-md); margin: 0; padding: 0; list-style: none; }
-  /* `flex: 1 1 0` and `min-width: 0` are what make the two tiles split the 255
-     evenly whatever their labels measure — the node's FILL, 119.5 each. */
+  /* `flex: 1 1 0` and `min-width: 0` are what make the two tiles split the 249
+     evenly whatever their labels measure — the node's FILL, 116.5 each. */
   .lf-tile-item { display: flex; flex: 1 1 0; min-width: 0; }
 
   .lf-tile {
@@ -165,21 +179,21 @@ const tiles = [
     padding: var(--spacing-sm) var(--spacing-md);
     background: var(--color-bg-nav);
     border: var(--border-width-1) solid var(--slate-200);
-    border-radius: var(--rounded-lg);
+    border-radius: var(--rounded-xl);
     text-decoration: none;
     transition: border-color var(--duration-base) var(--ease-default);
   }
   .lf-tile:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: 2px; }
 
   /* 48 round on the raw `iron-blue/50` the node binds. The ring is `border/default`
-     at 0.75, drawn INSIDE as the node strokes it — an inset shadow rather than a
+     at 1px (`border-width-1`; 0.75 until 2026-12-04), drawn INSIDE as the node strokes it — an inset shadow rather than a
      border, so the circle stays 48 and the glyph's 48-unit viewBox stays aligned
      with it. */
   .lf-icon {
     display: block; width: 48px; height: 48px; flex-shrink: 0;
     border-radius: var(--rounded-full);
     background: var(--iron-blue-50);
-    box-shadow: inset 0 0 0 0.75px var(--slate-200);
+    box-shadow: inset 0 0 0 var(--border-width-1) var(--slate-200);
   }
   .lf-icon svg { display: block; }
   .lf-glyph { fill: var(--iron-blue-500); }

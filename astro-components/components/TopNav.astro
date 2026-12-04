@@ -717,6 +717,9 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
   .tn .tn-login[data-part='flyout'] { position: relative; }
   .tn .tn-login [data-part='trigger'] { gap: 0; }
   .tn .tn-login [data-part='panel'] { top: calc(100% + var(--spacing-sm)); width: auto; max-width: none; }
+  /* LoginFlyout has no border since 2026-12-02 (issue #12), so the notch is
+     its face, not its edge: `arrow-flyoutmenu` is filled `surface/nav` there. */
+  .tn .tn-login [data-part='panel'] { --fm-notch-bg: var(--color-bg-nav); }
 
   /* With the burger's panel to carry them, contact and the language picker move
      into it below 460 (see the scoped sheet). The login panel cannot ride in a

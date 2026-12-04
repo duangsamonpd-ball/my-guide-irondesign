@@ -233,7 +233,9 @@ const panelId = `fm-${Math.random().toString(16).slice(2, 10)}`;
 
      Figma fills it with `border/default`, not the panel surface — it reads as
      the panel's edge lifting toward the trigger rather than as a tab of the
-     panel's face.
+     panel's face. That is the DEFAULT: `--fm-notch-bg` lets a consumer whose
+     panel has no border paint it the panel's face instead — TopNav does for
+     the login panel (issue #12). Declared on the panel, like `--fm-notch-x`.
 
      Resized to 20x10 by Ball on 2026-08-19, from 19.25 x 8.7966. `top` is the
      full height so the base lands ON the panel's top edge rather than a fraction
@@ -246,9 +248,10 @@ const panelId = `fm-${Math.random().toString(16).slice(2, 10)}`;
      trigger, so it is measured from the trigger here. */
   .fm-notch::before {
     content: ''; position: absolute; top: -10px; width: 20px; height: 10px;
-    background: var(--slate-200);
+    background: var(--fm-notch-bg);
     clip-path: path('M0 10L8.53069 0.665923C9.34217 -0.221975 10.6578 -0.221974 11.4693 0.665924L20 10H0Z');
   }
+  .fm-notch { --fm-notch-bg: var(--slate-200); }
   .fm-start.fm-notch::before  { left: var(--spacing-lg); }
   /* An END panel is aimed too, from its right edge — the script writes
      `--fm-notch-right` when it opens. The first end-aligned flyout with a notch
