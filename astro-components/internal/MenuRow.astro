@@ -1,0 +1,52 @@
+---
+/**
+ * MenuRow — one row of a MenuPanel. Styled by MenuPanel's `mnp-` sheet, which
+ * is where the measurements and the reasoning live. It is split out only
+ * because Astro has no inline components and the row renders in three places:
+ * the list, the nested rail and the tinted strip.
+ *
+ * The NuGet and Windows marks are not Font Awesome glyphs. They are each
+ * node's own export, single-use and carrying a `fill-rule`, which is exactly
+ * what `icons.ts` says stays inline.
+ */
+import { icons } from '../icons';
+import type { MenuRow } from '../nav-content';
+
+interface Props {
+  row: MenuRow;
+  nested?: boolean;
+}
+
+const { row, nested = false } = Astro.props;
+const glyph = row.icon !== 'nuget' && row.icon !== 'windows' ? icons[row.icon] : null;
+---
+
+<a class:list={['mnp-row', { 'mnp-row--nested': nested }]} href={row.href ?? '#'} data-row>
+  <span class="mnp-icon" aria-hidden="true">
+    {glyph && <svg viewBox={glyph.viewBox} fill="currentColor"><path d={glyph.path} /></svg>}
+    {row.icon === 'nuget' && (
+      <svg class="mnp-mark" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M5.39683 6.79363C6.16827 6.79363 6.79365 6.16826 6.79365 5.39682C6.79365 4.62538 6.16827 4 5.39683 4C4.62538 4 4 4.62538 4 5.39682C4 6.16826 4.62538 6.79363 5.39683 6.79363Z" />
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M16.1144 7.04782H10.9333C8.78737 7.04782 7.04773 8.78745 7.04773 10.9334V16.1144C7.04773 18.2604 8.78737 20 10.9333 20H16.1144C18.2604 20 20 18.2604 20 16.1144V10.9334C20 8.78745 18.2604 7.04782 16.1144 7.04782ZM10.6971 12.404C11.6396 12.404 12.4037 11.6399 12.4037 10.6973C12.4037 9.75478 11.6396 8.99068 10.6971 8.99068C9.7545 8.99068 8.9904 9.75478 8.9904 10.6973C8.9904 11.6399 9.7545 12.404 10.6971 12.404ZM18.6165 15.8833C18.6165 17.3928 17.3928 18.6166 15.8832 18.6166C14.3736 18.6166 13.1499 17.3928 13.1499 15.8833C13.1499 14.3737 14.3736 13.1499 15.8832 13.1499C17.3928 13.1499 18.6165 14.3737 18.6165 15.8833Z" />
+      </svg>
+    )}
+    {row.icon === 'windows' && (
+      <svg class="mnp-mark" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M4 7.83914V4.09946C4 4.01124 4 4 4.09946 4H11.5563C11.667 4 11.6774 4 11.6774 4.1107V11.5676C11.6774 11.6783 11.6774 11.6783 11.5563 11.6783H4.09946C4.01124 11.6783 4 11.6783 4 11.5779V7.83914ZM7.83914 20H4.09946C4.01124 20 4 20 4 19.8997V12.5103C4 12.3996 4 12.3996 4.1107 12.3996H11.5788C11.667 12.3996 11.6783 12.3996 11.6783 12.499V19.9109C11.6783 19.9888 11.6783 20 11.5779 20H7.83914ZM20 7.83914V11.5667C20 11.667 20 11.667 19.8997 11.667H12.499C12.4108 11.667 12.3883 11.667 12.3883 11.5676V4.09946C12.3883 4.02162 12.3883 4.01124 12.4878 4.01124H19.8218C20 4.01124 20 4.01124 20 4.18854V7.83914ZM12.4212 16.1946V12.499C12.4212 12.4212 12.4212 12.3996 12.5103 12.4212H19.9663C19.9888 12.4212 19.9663 12.499 19.9663 12.544V19.9109C19.9688 19.9201 19.9688 19.9298 19.9662 19.9389C19.9636 19.9481 19.9585 19.9563 19.9516 19.9628C19.9451 19.9698 19.9368 19.9748 19.9277 19.9774C19.9185 19.98 19.9088 19.9801 19.8997 19.9775H12.467C12.467 19.9775 12.3892 19.9775 12.4004 19.8997V16.1946H12.4212Z" />
+      </svg>
+    )}
+  </span>
+  <span class="mnp-label">{row.label}</span>
+  {row.external && (
+    <span class="mnp-ext" aria-hidden="true">
+      <svg viewBox={icons.squareArrowUpRight.viewBox} fill="currentColor"><path d={icons.squareArrowUpRight.path} /></svg>
+    </span>
+  )}
+</a>
+
+<style is:global>
+  .mnp-icon svg { width: 16px; height: 16px; }
+  .mnp-icon .mnp-mark { width: 24px; height: 24px; }
+  .mnp-ext { display: inline-flex; width: 14px; height: 14px; color: var(--color-text-body); }
+  .mnp-ext svg { width: 14px; height: 14px; }
+</style>

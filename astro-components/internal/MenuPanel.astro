@@ -1,0 +1,201 @@
+---
+/**
+ * MenuPanel — the sheet under a ProductMenu item or its CTA, from the DS Figma
+ * set `Product menu dropdown` (`1852:1179`, `Menu=`): Pricing `1852:1174`,
+ * Features `1852:1175`, Resources `1852:1176`, Docs `1852:1177` and Start for
+ * Free `1852:1178`.
+ *
+ * INTERNAL, as NavPanel is: it is the CONTENT of a FlyoutMenu panel. The
+ * trigger, the reveal, the ARIA, Escape and outside-press all belong to
+ * FlyoutMenu. Ported 2026-12-04 from the page-experiments nav-menus trial
+ * (`DropPanel` + `DropRow`), which stakeholders approved.
+ *
+ * ONE MODE, like every flyout (Ball, 2026-09-30). The sheet sits in the
+ * generated `ds-onemode` pin, so the frame's semantic tokens are named directly
+ * and still read light under `.dark`.
+ *
+ * ## Measured off the nodes
+ *
+ * - **row**: 8 / 12 padding, a 24px icon box with a 16px glyph, 8 gap,
+ *   `nav-sub` 14/20, `rounded-lg`. 36 tall, rows 4 apart.
+ * - **list**: 12 at the sides; 20 at an open edge, 16 against a tinted lead or
+ *   foot.
+ * - **lead / foot**: `surface/section-alt` behind a 2px `border/default` rule,
+ *   12 all round.
+ * - **nested**: 24 in, on a 1px rail, rows 16 left / 8 right (Features).
+ * - **sheet**: its `width` (280 / 250 / 220 / 210), white, `shadow/float`.
+ *   `tab` is square on top where it meets its tab and `rounded-lg` below. `card`
+ *   is rounded all round: the CTA's hangs below a pill, not from a tab.
+ *
+ * @figma-size row
+ *   node   1852:1174
+ *   frame  Product menu dropdown / Menu=Pricing
+ *   page   component-productmenu.html
+ *   region dropdown-pricing
+ *   select .mnp-list > li > .mnp-row
+ *   at     1440
+ *   height 40
+ *   why    8 + the 24 icon box + 8 (Link 1850:3295); the 20px label line sits inside it
+ *   count  5
+ *
+ * @figma-size foot
+ *   node   1852:1174
+ *   frame  Product menu dropdown / Menu=Pricing
+ *   page   component-productmenu.html
+ *   region dropdown-pricing
+ *   select .mnp-tint
+ *   at     1440
+ *   height 64
+ *   why    12 + a 40 row + 12 (frame 1850:3320, Link at y 12)
+ */
+import MenuRow from './MenuRow.astro';
+import type { MenuContent } from '../nav-content';
+
+interface Props {
+  /** The rows, and the sheet's width. Defaults live in `productMenuContent`. */
+  menu: MenuContent;
+  /** `card` for the CTA's detached sheet, rounded on all four corners. */
+  shape?: 'tab' | 'card';
+  /** Names the group for assistive tech — the menu item that opens it. */
+  label: string;
+}
+
+const { menu, shape = 'tab', label } = Astro.props;
+---
+
+<div
+  class:list={['mnp ds-onemode', `mnp--${shape}`, { 'mnp--lead': menu.lead, 'mnp--foot': menu.foot }]}
+  style={`--mnp-w: ${menu.width}px`}
+  role="group"
+  aria-label={label}
+  data-part="menu-panel"
+>
+  {menu.lead && (
+    <div class="mnp-tint mnp-tint--lead"><MenuRow row={menu.lead} /></div>
+  )}
+  <ul class="mnp-list">
+    {menu.rows.map((row, i) => (
+      <li>
+        <MenuRow row={row} />
+        {i === 0 && menu.nested && (
+          <ul class="mnp-nested">
+            {menu.nested.map((n) => <li><MenuRow row={n} nested /></li>)}
+          </ul>
+        )}
+      </li>
+    ))}
+  </ul>
+  {menu.foot && (
+    <div class="mnp-tint mnp-tint--foot"><MenuRow row={menu.foot} /></div>
+  )}
+</div>
+
+<style is:global>
+  .mnp {
+    width: var(--mnp-w);
+    max-width: 100%;
+    box-sizing: border-box;
+    background: var(--color-bg-nav);
+    box-shadow: var(--shadow-float);
+    color: var(--color-text-on-light-heading);
+    border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    overflow: hidden;
+    text-align: left;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .mnp--card { border-radius: var(--rounded-lg); }
+
+  .mnp-list,
+  .mnp-nested {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; flex-direction: column; gap: var(--spacing-micro);
+  }
+  .mnp-list { padding: var(--spacing-lg) var(--spacing-sm); }
+  .mnp--foot .mnp-list { padding-bottom: var(--spacing-md); }
+  .mnp--lead .mnp-list { padding-top: var(--spacing-md); }
+
+  .mnp-nested {
+    margin: var(--spacing-micro) 0 0 var(--spacing-xl);
+    border-left: var(--border-width-1) solid var(--color-border);
+  }
+
+  .mnp-row {
+    position: relative;
+    display: flex; align-items: center; gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--rounded-lg);
+    font-size: var(--font-size-nav-sub); font-weight: var(--fw-nav-sub); line-height: var(--line-height-nav-sub);
+    color: var(--color-text-on-light-heading);
+    text-decoration: none; white-space: nowrap;
+    transition: background-color var(--duration-fast) var(--ease-default), color var(--duration-fast) var(--ease-default);
+  }
+  /* The row starts AFTER the 1px rail and its pink marker reaches back over it.
+     It used to be the row that reached back, by `margin-left: -1px`, which put
+     its box 1px outside its own <li>: `npm run overflow` cut all six. Moving
+     only the `::before` keeps every painted pixel where it was; the padding
+     gives back the 1px so the label stays 16 from the rail's outer edge. */
+  .mnp-row--nested {
+    padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) calc(var(--spacing-md) - var(--border-width-1));
+    border-radius: 0 var(--rounded-lg) var(--rounded-lg) 0;
+  }
+
+  /* HOVER, from the frame's two hovered rows. A list row takes the slate/50
+     wash and goes pink. A NESTED row instead lights its stretch of the rail,
+     2px of brand pink over the 1px rule, growing from the middle, so moving
+     down the list reads as the marker following the pointer. */
+  .mnp-row:hover,
+  .mnp-row:focus-visible { color: var(--color-text-link-menu-alt-hover); }
+  .mnp-row:not(.mnp-row--nested):hover { background: var(--slate-50); }
+  .mnp-row--nested::before {
+    content: ''; position: absolute; left: calc(-1 * var(--border-width-1)); top: 0; bottom: 0;
+    width: var(--border-width-2);
+    background: var(--color-primary);
+    transform: scaleY(0);
+    transition: transform var(--duration-base) var(--ease-emphasized);
+  }
+  .mnp-row--nested:hover::before,
+  .mnp-row--nested:focus-visible::before { transform: scaleY(1); }
+  .mnp-row:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+
+  .mnp-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; flex-shrink: 0;
+    transition: transform var(--duration-base) var(--ease-emphasized);
+  }
+  /* The glyph leans into the hover by 2px: enough to feel the row answer, not
+     enough to read as movement in a list being scanned. */
+  .mnp-row:hover .mnp-icon { transform: translateX(2px); }
+  .mnp-label { flex: 1 1 auto; }
+
+  .mnp-tint { padding: var(--spacing-sm); background: var(--color-bg-section-alt); }
+  /* The 2px rule is an INSIDE stroke in Figma (the foot is 12 + 36 + 12, the
+     rule within the 12), so it is an inset shadow here, not a border that
+     would make the strip 2px taller. */
+  .mnp-tint--foot { box-shadow: inset 0 var(--border-width-2) 0 var(--color-border); }
+  .mnp-tint--lead { box-shadow: inset 0 calc(-1 * var(--border-width-2)) 0 var(--color-border); }
+  .mnp-tint .mnp-row:hover { background: var(--color-bg-nav); }
+
+  /* THE STAGGER. Each row arrives 4px low and settles, 28ms after the one
+     above it, as the sheet unfolds past it, so the list appears to be poured in
+     from the tab rather than switched on. ProductMenu numbers the rows (`--i`).
+     Only on the way IN: on the way out the sheet folds up over the rows faster
+     than any stagger could leave. Outside a FlyoutMenu nothing opens, so the
+     rows are shown as they are. */
+  /* `--i` is declared here and overridden per row by the script, so the
+     variable's contract lives in the stylesheet (FlyoutMenu does the same). */
+  .mnp-row { --i: 0; }
+  .fm .mnp-row { opacity: 0; translate: 0 4px; }
+  .fm.is-open .mnp-row {
+    opacity: 1; translate: 0 0;
+    transition:
+      opacity var(--duration-base) var(--ease-default) calc(var(--i) * 28ms + 60ms),
+      translate var(--duration-slow) var(--ease-emphasized) calc(var(--i) * 28ms + 60ms),
+      background-color var(--duration-fast) var(--ease-default),
+      color var(--duration-fast) var(--ease-default);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mnp-row, .mnp-icon, .mnp-row--nested::before { transition-duration: 1ms !important; transition-delay: 0s !important; }
+    .mnp-row:hover .mnp-icon { transform: none; }
+  }
+</style>

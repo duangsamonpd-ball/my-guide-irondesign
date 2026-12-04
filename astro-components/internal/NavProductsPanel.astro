@@ -45,10 +45,6 @@ const asset = (file: string) => `${basePath}/${file}`;
 <NavPanel label="Products" class="nvpp">
   <div class="nvpp-row">
     <div class="nvpp-suite" data-part="rail">
-      <span class="nvpp-suite-bg" aria-hidden="true">
-        <img src={asset('nav-suite-colours.svg')} alt="" class="nvpp-colours" />
-        <img src={asset('nav-suite-image.svg')} alt="" class="nvpp-image" />
-      </span>
       <Logo kind="mark" product="suite" size={96} label="" basePath={basePath} class="nvpp-suite-mark" />
       <span class="nvpp-suite-text">
         <span class="nvpp-suite-name"><b>IRON</b><span>SUITE</span></span>
@@ -102,18 +98,16 @@ const asset = (file: string) => `${basePath}/${file}`;
 
   .nvpp-row { display: flex; align-items: stretch; gap: var(--spacing-xs); min-width: 0; }
 
-  /* The art card, 265 wide; its height is the collection's. */
+  /* The suite card, 265 wide; its height is the collection's. Plain white
+     (`Product Info` 1850:3644): the stripe artwork behind it came from the
+     approved trial, and Ball took the inner background out of the frame on
+     2026-12-04, so the code dropped it with its two SVGs. */
   .nvpp-suite {
-    position: relative; isolation: isolate; overflow: clip;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-xl);
     width: 265px; flex-shrink: 0; box-sizing: border-box;
     padding: var(--spacing-xl) var(--spacing-lg);
-    border-radius: var(--rounded-lg);
+    border-radius: var(--rounded-lg); background: var(--color-bg-nav);
   }
-  .nvpp-suite-bg { position: absolute; inset: 0; z-index: -1; }
-  .nvpp-suite-bg img { position: absolute; top: 0; bottom: 0; left: 0; height: 100%; max-width: none; }
-  .nvpp-colours { width: 100.18%; }
-  .nvpp-image { width: 273px; }
   .nvpp-suite-mark { transition: rotate var(--duration-slow) var(--ease-emphasized), scale var(--duration-slow) var(--ease-emphasized); }
   .nvpp-suite:hover .nvpp-suite-mark { rotate: -6deg; scale: 1.05; }
   .nvpp-suite-text { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-micro); }
@@ -154,7 +148,7 @@ const asset = (file: string) => `${basePath}/${file}`;
   .nvpp-accent--accent-1 { color: var(--color-accent-1); }
   .nvpp-accent--accent-2 { color: var(--color-accent-2); }
   .nvpp-accent--accent-3 { color: var(--color-accent-3); }
-  .nvpp-desc { font-size: var(--font-size-xs); font-weight: var(--fw-caption-sm); line-height: var(--leading-4); color: var(--color-text-on-light-heading); opacity: 0.75; }
+  .nvpp-desc { font-size: var(--font-size-xs); font-weight: var(--fw-caption-sm); line-height: var(--leading-4); color: var(--color-text-on-light-body); opacity: 0.75; }
 
   /* The footer row: 16 above and below, 32 in. The 32 is MARGIN on the
      children, not padding: closed, the panel is scaled to 0.98, and a child

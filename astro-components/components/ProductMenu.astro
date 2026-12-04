@@ -123,6 +123,7 @@
 import { icons } from '../icons';
 import NugetButton from './NugetButton.astro';
 import Button from './Button.astro';
+import FlyoutMenu from '../internal/FlyoutMenu.astro';
 
 interface MenuItem {
   label: string;
@@ -130,6 +131,15 @@ interface MenuItem {
   active?: boolean;
   /** Figma shows a caret on every top item except the active one. */
   caret?: boolean;
+  /**
+   * Turns this item into the trigger for a dropdown and names the slot the
+   * sheet comes from: `flyout: 'pricing'` renders `<slot name="pricing" />`.
+   * The same contract as TopNav's `items[].flyout`. The sheet is usually an
+   * `internal/MenuPanel` (Figma `Product menu dropdown`, 1852:1179).
+   */
+  flyout?: string;
+  /** Renders this item's dropdown open on first paint — for docs and tests, never a live nav. */
+  flyoutOpen?: boolean;
 }
 
 interface SubItem {
@@ -204,6 +214,15 @@ interface Props {
   /** Where the call-to-action goes — `#` until you pass one. */
   ctaHref?: string;
   /**
+   * Turns the NugetButton CTA into a dropdown trigger and names the slot its
+   * sheet comes from (Figma `Product menu dropdown` Menu=Start for Free,
+   * 1852:1178). The pill stays the DS NugetButton, as a <button>: `ctaHref` is
+   * not used, because a trigger goes nowhere. `cta="button"` takes no dropdown.
+   */
+  ctaFlyout?: string;
+  /** Renders the CTA's dropdown open on first paint — for docs and tests, never a live nav. */
+  ctaFlyoutOpen?: boolean;
+  /**
    * Shows the 36px Search bubble.
    * @figma `Show Search` — on by default in both
    */
@@ -238,6 +257,8 @@ const {
   cta = 'nuget',
   ctaLabel = 'Start for Free',
   ctaHref = '#',
+  ctaFlyout,
+  ctaFlyoutOpen = false,
   showSearch = true,
   showAskAi = true,
   searchLabel = 'Search',
@@ -270,12 +291,21 @@ const menuId = `pmmenu-${Math.random().toString(16).slice(2, 10)}`;
       <ul class="pm-menu">
         {items.map((it) => (
           <li>
-            <a class:list={['pm-item', { 'is-active': it.active }]} href={it.href ?? '#'} aria-current={it.active ? 'page' : undefined}>
-              {it.label}
-              {(it.caret ?? !it.active) && (
-                <svg class="pm-caret" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path}/></svg>
-              )}
-            </a>
+            {it.flyout ? (
+              /* `bare`, because the sheet brings its own surface; no notch, because
+                 the open item and its sheet are drawn as ONE tab-and-sheet shape
+                 rather than a panel pointing at a trigger. See the global sheet. */
+              <FlyoutMenu class="pm-dd" label={it.label} align="start" caret="chevron" openOnHover bare open={it.flyoutOpen ?? false}>
+                <slot name={it.flyout} />
+              </FlyoutMenu>
+            ) : (
+              <a class:list={['pm-item', { 'is-active': it.active }]} href={it.href ?? '#'} aria-current={it.active ? 'page' : undefined}>
+                {it.label}
+                {(it.caret ?? !it.active) && (
+                  <svg class="pm-caret" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path}/></svg>
+                )}
+              </a>
+            )}
           </li>
         ))}
       </ul>
@@ -317,7 +347,14 @@ const menuId = `pmmenu-${Math.random().toString(16).slice(2, 10)}`;
           one in the library, which settles a question that was open. */}
       {cta === 'button'
         ? <Button variant="primary" size="md" href={ctaHref} class="pm-cta-swap">{ctaLabel}</Button>
-        : <NugetButton size="md" href={ctaHref} label={ctaLabel} />}
+        : ctaFlyout
+          ? (
+            <FlyoutMenu class="pm-cta-fm" label={ctaLabel} align="end" openOnHover bare open={ctaFlyoutOpen}>
+              <NugetButton slot="trigger" size="md" label={ctaLabel} class="fm-trigger" />
+              <slot name={ctaFlyout} />
+            </FlyoutMenu>
+          )
+          : <NugetButton size="md" href={ctaHref} label={ctaLabel} />}
 
       {/* The centre group needs 769px of bar to lay out, and below that it was
           simply `display: none` — the whole product menu gone with nothing in
@@ -454,7 +491,10 @@ const menuId = `pmmenu-${Math.random().toString(16).slice(2, 10)}`;
 
   .pm-center { display: flex; align-items: stretch; gap: var(--spacing-sm); min-width: 0; }
   .pm-menu { display: flex; align-items: stretch; list-style: none; margin: 0; padding: 0; min-width: 0; }
-  .pm-menu li { display: flex; }
+  /* `>`, not a descendant: since 2026-12-04 an item can hold a dropdown whose
+     sheet is a list of its own, and `.pm-menu li` laid the Features sheet's
+     nested rows out BESIDE Overview instead of under it. */
+  .pm-menu > li { display: flex; }
   /* Items stretch to the bar instead of carrying their own 72px, so the whole tier
      stays clickable without re-stating the height in two places. */
   .pm-item { display: flex; align-items: center; gap: var(--spacing-xs); padding: 0 var(--spacing-md); font-size: var(--font-size-base); font-weight: var(--fw-btn-lg); line-height: 1; color: var(--color-text-on-light-heading); text-decoration: none; white-space: nowrap; }
@@ -668,10 +708,16 @@ const menuId = `pmmenu-${Math.random().toString(16).slice(2, 10)}`;
        inherit a scroller with nothing to scroll and swallow the horizontal
        gesture. */
     .pm-menu { flex-direction: column; align-items: stretch; overflow-x: visible; }
-    .pm-menu li { display: flex; }
+    .pm-menu > li { display: flex; }
     /* Each row is its own hit target across the panel, so the caret sits at the
        end of the line rather than tight against the label as it does inline. */
-    .pm-item { justify-content: space-between; width: 100%; padding: var(--spacing-sm) 0; }
+    /* `.pm-menu .pm-item`, not `.pm-item`: the narrow bar has always dropped the
+       runtime label by now, and `.pm-drop-runtime .pm-item { padding: 0 sm }`
+       out-specified the bare selector, so the stacked rows never got this
+       padding — they sat 12 in with none above or below. Invisible while every
+       row was a `.pm-item`; the dropdown rows (2026-12-04) take this rule's
+       inset, and Home sat 12px right of Pricing under them. */
+    .pm-menu .pm-item { justify-content: space-between; width: 100%; padding: var(--spacing-sm) 0; }
     /* `is-active` is a 72px tab — a wash down the tier with its side rules.
        Stacked, that reads as a stray box, so the panel keeps only the colour.
        Qualified by `.pm--submenu` to MATCH the rule it is overriding: as a bare
@@ -888,4 +934,165 @@ const menuId = `pmmenu-${Math.random().toString(16).slice(2, 10)}`;
   }
   document.addEventListener('DOMContentLoaded', () => initProductMenu());
   document.addEventListener('astro:page-load', () => initProductMenu());
+</script>
+
+<style is:global>
+  /* ── The dropdowns (Figma `Product menu dropdown`, 1852:1179) ───────────────
+     Global for the reason TopNav's flyout sheet is: FlyoutMenu's markup is its
+     own, so this component's scoped styles cannot reach it. Every selector is
+     qualified by `.pm` and keyed to FlyoutMenu's published `[data-part]` hooks.
+     Ported 2026-12-04 from the stakeholder-approved nav-menus trial.
+
+     THE SHAPE. The open item is a white tab carrying `shadow/float`, and its
+     sheet hangs flush from the tab's bottom edge as one silhouette: each
+     `Menu=` variant draws the `_Product top menu` Hover tab and the sheet in ONE
+     frame under ONE shadow. CSS has no single shadow over two boxes that are not
+     one element, so each box clips its own shadow on the shared edge: the tab
+     at its bottom, the sheet at its top. Where they meet there is no seam. */
+
+  /* `static`, so the panel's containing block is `.pm-bar` rather than the item:
+     below 1058 the menu scrolls sideways, and a scroll container clips an
+     absolute child it contains. The script places the panel under its item. */
+  .pm .pm-dd[data-part='flyout'] { display: flex; position: static; }
+
+  .pm .pm-dd [data-part='trigger'] {
+    position: relative;
+    gap: var(--spacing-xs); padding: 0 var(--spacing-md);
+    border: 0; border-radius: 0; background: transparent;
+    font-size: var(--font-size-base); font-weight: var(--fw-btn-lg); line-height: 1; letter-spacing: 0;
+    color: var(--color-text-on-light-heading); white-space: nowrap;
+    clip-path: inset(-32px -32px 0 -32px);
+    box-shadow: 0 0 0 0 transparent;
+    transition:
+      color var(--duration-fast) var(--ease-default),
+      box-shadow var(--duration-base) var(--ease-default);
+  }
+  .pm .pm-dd [data-part='trigger'] .fm-caret { transition-duration: var(--duration-slow); }
+  .pm .pm-dd [data-part='trigger']:hover { color: var(--color-primary); }
+  .pm .pm-dd [data-part='trigger']:focus-visible { outline-offset: -4px; }
+  /* Only the OPEN item is a surface. A closed item stays transparent and at the
+     bar's own level, so the open tab's and sheet's shadow falls across its
+     neighbours. When every item was white at z 31, the next item along painted
+     out the shadow to its left (Ball caught it, 2026-11-16). */
+  .pm .pm-dd [data-part='trigger'][aria-expanded='true'] {
+    z-index: 31;
+    color: var(--color-primary);
+    background: var(--color-bg-nav);
+    box-shadow: var(--shadow-float);
+  }
+
+  /* The sheet shadows its top edge too, EXCEPT across the tab's own span: that
+     strip is where tab and sheet are one surface. The script measures the span
+     (`--pm-dd-tx` / `--pm-dd-tw`, relative to the sheet), so it holds when the
+     sheet is shifted left at narrow widths. */
+  .pm .pm-dd[data-part='flyout'] [data-part='panel'] {
+    --pm-dd-x: 0px; --pm-dd-tx: 0px; --pm-dd-tw: 0px;
+    top: 100%; left: var(--pm-dd-x); z-index: 30;
+    min-width: 0;
+    transform: none;
+    will-change: opacity;
+    clip-path: polygon(
+      -32px -32px,
+      var(--pm-dd-tx) -32px,
+      var(--pm-dd-tx) 0,
+      calc(var(--pm-dd-tx) + var(--pm-dd-tw)) 0,
+      calc(var(--pm-dd-tx) + var(--pm-dd-tw)) -32px,
+      calc(100% + 32px) -32px,
+      calc(100% + 32px) calc(100% + 32px),
+      -32px calc(100% + 32px)
+    );
+    transition:
+      opacity var(--duration-fast) var(--ease-default),
+      visibility 0s linear var(--duration-slow);
+  }
+  .pm .pm-dd.is-open[data-part='flyout'] [data-part='panel'] { transform: none; transition-delay: 0s; }
+  .pm .pm-dd .fm-panel-inner { padding: 0; }
+
+  /* The sheet UNFOLDS from the tab: a clip on the sheet itself that opens
+     downward, not FlyoutMenu's fade-and-lift, which would tear it off the tab
+     for 200ms. Closed it is a zero-height strip at the tab's foot; open, the
+     clip stands 32px clear on every side so the shadow is whole. */
+  .pm .pm-dd .mnp {
+    clip-path: inset(0 -32px 100% -32px);
+    transition: clip-path var(--duration-slow) var(--ease-emphasized);
+  }
+  .pm .pm-dd.is-open .mnp { clip-path: inset(-32px); }
+
+  /* The CTA's sheet is a detached card under the pill: the frame hangs it 11
+     below and 12 past the pill's right edge. FlyoutMenu's own lift-and-scale
+     from the corner it hangs from is the right movement here. */
+  .pm .pm-cta-fm { display: inline-flex; }
+  .pm .pm-cta-fm > [data-part='panel'] { right: calc(-1 * var(--spacing-sm)); min-width: 0; }
+  .pm .pm-cta-fm .fm-panel-inner { padding: 0; }
+  /* NugetButton's own trailing caret is the span after its published label. */
+  .pm .pm-cta-fm [data-part='label'] + span { transition: transform var(--duration-slow) var(--ease-emphasized); }
+  .pm .pm-cta-fm.is-open [data-part='label'] + span { transform: rotate(180deg); }
+
+  /* Below 769 the centre group is the burger's stacked panel, and a dropdown in
+     a stack is an accordion: the row is the trigger, the sheet opens in flow. */
+  @media (max-width: 768px) {
+    .pm .pm-dd[data-part='flyout'] { flex-direction: column; width: 100%; }
+    .pm .pm-dd [data-part='trigger'],
+    .pm .pm-dd [data-part='trigger'][aria-expanded='true'] {
+      justify-content: space-between; width: 100%; padding: var(--spacing-sm) 0;
+      box-shadow: none; clip-path: none; background: none;
+    }
+    .pm .pm-dd[data-part='flyout'] [data-part='panel'],
+    .pm .pm-dd.is-open[data-part='flyout'] [data-part='panel'] {
+      position: static; clip-path: none; display: none;
+    }
+    .pm .pm-dd.is-open[data-part='flyout'] [data-part='panel'] { display: block; }
+    .pm .pm-dd .mnp, .pm .pm-dd.is-open .mnp { width: auto; clip-path: none; box-shadow: none; border-radius: var(--rounded-lg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pm .pm-dd [data-part='trigger'],
+    .pm .pm-dd [data-part='trigger'] .fm-caret,
+    .pm .pm-dd[data-part='flyout'] [data-part='panel'],
+    .pm .pm-dd .mnp,
+    .pm .pm-cta-fm [data-part='label'] + span { transition-duration: 1ms; }
+  }
+</style>
+
+<script>
+  /* Two small jobs FlyoutMenu cannot do from outside:
+     1. Place each dropdown under its own item (its containing block is the bar;
+        see `position: static` above), on open, on resize and when the menu
+        scrolls sideways.
+     2. Number each sheet's rows (`[data-row]`) for MenuPanel's stagger. */
+  function initDrops() {
+    document.querySelectorAll<HTMLElement>('.pm:not([data-drops-init])').forEach((pm) => {
+      pm.dataset.dropsInit = '1';
+      const bar = pm.querySelector<HTMLElement>('.pm-bar');
+      if (!bar) return;
+      const drops = [...pm.querySelectorAll<HTMLElement>('.pm-dd')];
+      /* Under its item, but never past the bar's right edge: at 792–936 the Docs
+         sheet would otherwise hang 18–104px off the viewport. When it has to
+         shift, it shifts left and stays flush under the tab's right half, so the
+         tab-and-sheet shape still reads as one. */
+      const place = () => {
+        const b = bar.getBoundingClientRect();
+        drops.forEach((fm) => {
+          const t = fm.querySelector<HTMLElement>('[data-part="trigger"]');
+          const p = fm.querySelector<HTMLElement>('[data-part="panel"]');
+          if (!t || !p) return;
+          const tr = t.getBoundingClientRect();
+          const want = tr.left - b.left;
+          const x = Math.max(0, Math.min(want, b.width - p.offsetWidth));
+          p.style.setProperty('--pm-dd-x', `${x}px`);
+          p.style.setProperty('--pm-dd-tx', `${want - x}px`);
+          p.style.setProperty('--pm-dd-tw', `${tr.width}px`);
+        });
+      };
+      place();
+      window.addEventListener('resize', place);
+      pm.querySelector('.pm-menu')?.addEventListener('scroll', place, { passive: true });
+      drops.forEach((fm) => new MutationObserver(place).observe(fm, { attributes: true, attributeFilter: ['class'] }));
+      pm.querySelectorAll<HTMLElement>('[data-part="panel"]').forEach((panel) => {
+        panel.querySelectorAll<HTMLElement>('[data-row]').forEach((row, i) => row.style.setProperty('--i', String(i)));
+      });
+    });
+  }
+  initDrops();
+  document.addEventListener('astro:page-load', initDrops);
 </script>

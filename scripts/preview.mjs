@@ -100,15 +100,16 @@ const KNOWN = new Map([
     'Iron Blue 500 on --color-bg-shade (slate/100) itself, the case the first row has named since ' +
       '2026-08-02 ("2.96:1 on --color-bg-shade") and nothing rendered until 2026-12-04: the Licensing ' +
       'panel\'s "Contact Sales" TextLink, on the shade column of Top nav flyout 1852:1169. Measured ' +
-      '2.96:1. Same ruling: the link carries the comments icon, so colour is not the only cue.',
+      '2.96:1. Same ruling: the link carries the comments icon, so colour is not the only cue. SCOPED to ' +
+      '`[data-part=help]`, the help line, so it reaches no other blue on slate/100.',
   ],
   [
     '#E5242A on #F1F5F9',
     'Iron Red 500 in the IRONSECUREDOC wordmark (16px, 700 and 400) on the Enterprise panel\'s shade ' +
       'column, Top nav flyout 1852:1168. 4.15:1. It is the product\'s name set as its logotype, which ' +
       'WCAG 1.4.3 exempts, and the same call as the IRONSUITE row below — Ball, 2026-08-12: the ' +
-      'wordmark keeps the brand colour. Added 2026-12-04; this key is a colour PAIR, so red text on ' +
-      'slate/100 that is NOT a wordmark would also pass under it — read any new hit against this note.',
+      'wordmark keeps the brand colour. Added 2026-12-04, and SCOPED to `[data-part=wordmark]`: the ' +
+      'same red on slate/100 anywhere else (an error message, say) is still a finding.',
   ],
   [
     '#E5242A on #EEF1F5',
@@ -388,6 +389,25 @@ const SAMPLED = new Set([
   '#E5E5E5 on #3987BF',
 ]);
 
+/**
+ * Keys that excuse their pair only INSIDE a named `[data-part]`.
+ *
+ * A KNOWN key is a colour pair, and a pair is wider than the decision behind
+ * it. Ball ruled that the IRONSECUREDOC wordmark keeps Iron Red on slate/100
+ * because a logotype is exempt (WCAG 1.4.3). As a bare pair, that ruling also
+ * excused red ERROR text on the same grey, anywhere, in silence. Scoped, the
+ * key matches only text whose element or an ancestor publishes the part, so
+ * the same colours outside the wordmark are a finding again.
+ *
+ * Added 2026-12-04 for the two pairs that came in with the TopNav flyouts. The
+ * older keys stay pair-wide: each is already written against its one place,
+ * and scoping one means first proving where every hit of it comes from.
+ */
+const SCOPED = new Map([
+  ['#E5242A on #F1F5F9', 'wordmark'],
+  ['#2693EC on #F1F5F9', 'help'],
+]);
+
 function parsePair(pair) {
   const m = pair.match(/^(#[0-9A-F]{6}) on (#[0-9A-F]{6})$/i);
   if (!m) return null;
@@ -395,7 +415,8 @@ function parsePair(pair) {
   return { fg: m[1].toUpperCase(), bg: rgb(m[2]) };
 }
 
-function knownFor(pair) {
+function knownFor(pair, parts = []) {
+  if (SCOPED.has(pair)) return parts.includes(SCOPED.get(pair)) ? pair : null;
   if (KNOWN.has(pair)) return pair;
   const want = parsePair(pair);
   if (!want) return null;
@@ -752,8 +773,11 @@ function auditContrast(scopeSel) {
       const bar = large ? 3 : 4.5;
       const r = ratio(fg.rgb, bg.rgb);
 
+      const parts = [];
+      for (let n = el; n && n.nodeType === 1; n = n.parentElement) if (n.dataset.part) parts.push(n.dataset.part);
       const row = {
         where: describe(el),
+        parts,
         text: text.length > 40 ? text.slice(0, 39) + '…' : text,
         fg: hex(fg.rgb),
         bg: hex(bg.rgb),
@@ -1127,6 +1151,12 @@ if (opts['self-test']) {
     ['…but does not stretch to a near-identical declared one', knownFor('#E01A59 on #FEFEFE') === null],
     ['every SAMPLED key is a real KNOWN key', [...SAMPLED].every((k) => KNOWN.has(k))],
     ['…and never across different foregrounds', knownFor('#2693EC on #1E0818') === null],
+    /* A SCOPED key is a decision about one element, not a colour pair. */
+    ['a SCOPED pair matches inside its part', knownFor('#E5242A on #F1F5F9', ['wordmark', 'nav-panel']) === '#E5242A on #F1F5F9'],
+    ['…but NOT the same colours outside it', knownFor('#E5242A on #F1F5F9', ['nav-panel']) === null],
+    ['…nor with no part at all', knownFor('#E5242A on #F1F5F9') === null],
+    ['every SCOPED key is a real KNOWN key', [...SCOPED.keys()].every((k) => KNOWN.has(k))],
+    ['…and none of them is SAMPLED, so no tolerance can reach round the scope', [...SCOPED.keys()].every((k) => !SAMPLED.has(k))],
     ['Montserrat renders with every external request blocked', montserratOffline === true],
     ['…and nothing tried to leave the local origin', selfTestEscaped.length === 0],
     ['a white sibling in the same box is NOT counted as the backdrop', (besideWhite?.ratio ?? 0) > 4.5],
@@ -1226,7 +1256,7 @@ if (opts.json) {
 function hasProblem(entry) {
   const brokenImgs = (entry.assets ?? []).filter(isBroken).length;
   const failedText = (entry.contrast?.results ?? []).filter(
-    (r) => r.ratio < r.bar && !knownFor(`${r.fg} on ${r.bg}`)
+    (r) => r.ratio < r.bar && !knownFor(`${r.fg} on ${r.bg}`, r.parts)
   ).length;
   return brokenImgs + failedText + entry.badRequests.length + (entry.escaped?.length ?? 0) > 0;
 }
@@ -1274,12 +1304,12 @@ for (const entry of report) {
   if (entry.contrast) {
     const { results, unmeasured, exempt } = entry.contrast;
     const below = results.filter((r) => r.ratio < r.bar);
-    const failed = below.filter((r) => !knownFor(`${r.fg} on ${r.bg}`));
-    const excused = below.filter((r) => knownFor(`${r.fg} on ${r.bg}`));
+    const failed = below.filter((r) => !knownFor(`${r.fg} on ${r.bg}`, r.parts));
+    const excused = below.filter((r) => knownFor(`${r.fg} on ${r.bg}`, r.parts));
     /* Record the KEY that matched, not the sampled pair — otherwise a tolerated
        match never marks its entry as seen and the anti-rot rule reports a live
        exemption as stale. */
-    for (const r of excused) seenKnown.add(knownFor(`${r.fg} on ${r.bg}`));
+    for (const r of excused) seenKnown.add(knownFor(`${r.fg} on ${r.bg}`, r.parts));
 
     // One colour pair used in forty places is one decision, not forty findings.
     // Printed ungrouped, a single grey caption style buried every real result

@@ -603,6 +603,15 @@ panel in the slot it names.
 The panel is the consumer's content, which is why it is a slot and not a prop — a
 corporate nav bar has no business knowing ten product names.
 
+**Since 2026-12-04 `ProductMenu` uses it too**, the same way: an item's `flyout`
+or the `ctaFlyout` prop names a slot, filled with `internal/MenuPanel` (see
+ProductMenu's Dropdowns). That added two things to FlyoutMenu, both internal:
+`caret` (`triangle`, the default, or `chevron`, the product bar's), and a `trigger`
+slot that replaces the built-in button. The slotted element must carry the
+`fm-trigger` class, which is the script's hook; FlyoutMenu sets its `aria-controls`
+and `aria-expanded`. The built-in button's look sits on a separate class,
+`fm-btn`, so a slotted trigger keeps its own: the CTA stays a pink NugetButton.
+
 ### `Footer.astro`
 
 > **Needs Tailwind.** This component has no `<style>` of its own — every value
@@ -909,10 +918,27 @@ second tier of sub-navigation chips:
 
 Props: `variant` (`default` | `submenu`), `product`, `productName`, `runtime`
 (default `"for .NET"` — pass `""` to hide), `productHref`, `hasTrailingIcon`,
-`items` (`{ label, href?, active?, caret? }[]`), `subLead`, `subItems`,
+`items` (`{ label, href?, active?, caret?, flyout?, flyoutOpen? }[]`), `subLead`, `subItems`,
 `showMenuItems2`, `subItemsTrailing`, `cta` (`nuget` | `button`), `ctaLabel`,
-`ctaHref`, `showSearch`, `showAskAi`, `searchLabel`, `askAiLabel`, `basePath`
+`ctaHref`, `ctaFlyout`, `ctaFlyoutOpen`, `showSearch`, `showAskAi`, `searchLabel`, `askAiLabel`, `basePath`
 (default `assets`), `class`.
+
+**Dropdowns.** An item's `flyout` names a slot and turns the item into a
+dropdown trigger, the same contract as TopNav's `items[].flyout`; `ctaFlyout`
+does it for the NugetButton CTA. Fill the slot with `internal/MenuPanel`, whose
+default rows are `productMenuContent` in `nav-content.ts` (Figma `Product menu
+dropdown`, `1852:1179`):
+
+```astro
+---
+import MenuPanel from '@iron-software/astro-components/internal/MenuPanel.astro';
+import { productMenuContent as menus } from '@iron-software/astro-components/nav-content';
+---
+<ProductMenu items={[{ label: 'Home', active: true }, { label: 'Pricing', flyout: 'pricing' }]} ctaFlyout="cta">
+  <MenuPanel slot="pricing" label="Pricing" menu={menus.pricing} />
+  <MenuPanel slot="cta" label="Start for Free" menu={menus.cta} shape="card" />
+</ProductMenu>
+```
 
 **The bar fits itself to its own content.** It sheds three things in order as
 room runs out — the runtime label, then the Search / Ask AI bubbles (the menu

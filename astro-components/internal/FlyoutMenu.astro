@@ -3,7 +3,9 @@
  * FlyoutMenu — a trigger that reveals a floating panel of navigation links.
  *
  * **INTERNAL as of 2026-08-19, Ball's ruling: this is TopNav's, and nothing
- * else's.** It was exported while it was a general-purpose disclosure looking
+ * else's** — and since 2026-12-04 ProductMenu's too: its dropdowns and its CTA
+ * are FlyoutMenus, from the stakeholder-approved nav-menus trial. Two props
+ * came with that, `caret` and the `trigger` slot, both below. It was exported while it was a general-purpose disclosure looking
  * for a home; the Figma frame that landed (`FlyoutMenu-product`) settled that it
  * is the PRODUCTS mega-menu on the corporate strip, so the public surface it had
  * was promising a component nobody was meant to reach for. `internal/` is the
@@ -118,6 +120,12 @@ interface Props {
    * it points at the trigger, which the content knows nothing about.
    */
   bare?: boolean;
+  /**
+   * The glyph after the label. `triangle` is the corporate strip's caret;
+   * `chevron` is the product bar's, the same `icons.chevronDown` ProductMenu's
+   * plain items draw. Both turn over as the panel opens.
+   */
+  caret?: 'triangle' | 'chevron';
   /** Merged onto the root, as on every component. */
   class?: string;
 }
@@ -130,8 +138,17 @@ const {
   align = 'start',
   notch = false,
   bare = false,
+  caret = 'triangle',
   class: className,
 } = Astro.props;
+
+/* A `trigger` slot replaces the built-in button. The element passed must be a
+   <button> carrying `class="fm-trigger"`, the class the script finds it by; the
+   script gives it `aria-expanded` and `aria-controls`, the same contract the built-in
+   button renders. ProductMenu's CTA passes a NugetButton, so the pill stays the
+   DS one rather than a restyled FlyoutMenu trigger. */
+const customTrigger = Astro.slots.has('trigger');
+const caretIcon = caret === 'chevron' ? icons.chevronDown : icons.caretDown;
 
 /* The `prefix-8hex` shape build-demos.mjs normalises, so generated docs markup
    does not churn on every build. Same approach as FooterBar's panel id. */
@@ -139,12 +156,14 @@ const panelId = `fm-${Math.random().toString(16).slice(2, 10)}`;
 ---
 
 <div class:list={['fm', { 'is-open': open }, className]} data-part="flyout" data-fm data-fm-hover={openOnHover ? '' : undefined}>
-  <button type="button" class="fm-trigger" data-part="trigger" aria-expanded={open ? 'true' : 'false'} aria-controls={panelId} aria-label={icon ? label : undefined}>
+  {customTrigger ? <slot name="trigger" /> : (
+  <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded={open ? 'true' : 'false'} aria-controls={panelId} aria-label={icon ? label : undefined}>
     {icon
       ? <svg class="fm-icon" data-part="label" viewBox={icon.viewBox} fill="currentColor" aria-hidden="true"><path d={icon.path} /></svg>
       : <span data-part="label">{label}</span>}
-    <svg class="fm-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path} /></svg>
+    <svg class:list={['fm-caret', { 'fm-caret--chevron': caret === 'chevron' }]} viewBox={caretIcon.viewBox} fill="currentColor" aria-hidden="true"><path d={caretIcon.path} /></svg>
   </button>
+  )}
 
   <div class:list={['fm-panel', `fm-${align}`, { 'fm-notch': notch, 'is-bare': bare }]} data-part="panel" id={panelId} inert={!open}>
     <div class="fm-panel-inner"><slot /></div>
@@ -162,7 +181,10 @@ const panelId = `fm-${Math.random().toString(16).slice(2, 10)}`;
      trigger's type is the `text-on-light` pair. Every light value is unchanged. */
   .fm { position: relative; display: inline-block; }
 
-  .fm-trigger {
+  /* `.fm-btn` is the built-in button's LOOK; `.fm-trigger` is only the script's
+     hook, which a slotted trigger wears too. Kept apart since 2026-12-04, when
+     ProductMenu slotted a NugetButton and these rules took its pink away. */
+  .fm-btn {
     display: inline-flex; align-items: center; gap: var(--spacing-xs);
     padding: var(--spacing-xs) var(--spacing-sm);
     font-family: inherit; font-size: var(--font-size-btn); font-weight: var(--fw-btn);
@@ -171,8 +193,8 @@ const panelId = `fm-${Math.random().toString(16).slice(2, 10)}`;
     border: var(--border-width-1) solid transparent; border-radius: var(--rounded-md);
     cursor: pointer; transition: color var(--duration-base);
   }
-  .fm-trigger:hover { color: var(--iron-blue-500); }
-  .fm-trigger:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: 2px; }
+  .fm-btn:hover { color: var(--iron-blue-500); }
+  .fm-btn:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: 2px; }
   /* 16, not 12: `caretDown` centres a 6.246x3.765 triangle inside a 16x16 box
      and Figma uses that box AS the gap. Drawing it at 12 shrinks the triangle and
      reintroduces the spacing the box was providing. */
@@ -447,6 +469,11 @@ const panelId = `fm-${Math.random().toString(16).slice(2, 10)}`;
       const trigger = fm.querySelector<HTMLButtonElement>('.fm-trigger');
       if (!trigger) return;
       fm.dataset.fmInit = '1';
+
+      /* A slotted trigger arrives without the ARIA the built-in one renders. */
+      const panelEl = fm.querySelector<HTMLElement>('.fm-panel');
+      if (panelEl && !trigger.hasAttribute('aria-controls')) trigger.setAttribute('aria-controls', panelEl.id);
+      if (!trigger.hasAttribute('aria-expanded')) trigger.setAttribute('aria-expanded', fm.classList.contains(OPEN) ? 'true' : 'false');
 
       /* A panel rendered `open` never went through openFlyout, so nothing has
          aimed its notch. The docs pages do exactly that. */

@@ -8,6 +8,8 @@
  * menu items and the sub tier need stating here.
  */
 import { ProductMenu } from '@iron-software/astro-components';
+import MenuPanel from '@iron-software/astro-components/internal/MenuPanel.astro';
+import { productMenuContent as menus } from '@iron-software/astro-components/nav-content';
 
 const items = [
   { label: 'Home', href: '#', active: true },
@@ -18,6 +20,20 @@ const items = [
 ];
 
 const sub = { label: 'Submenu', href: '#' };
+
+/* The dropdown bar, as the nav-menus frame draws it: Home is the active tab and
+   the other four open a sheet from `Product menu dropdown` (1852:1179), the CTA
+   a fifth. Each demo renders and opens one, because a docs page is static. */
+const drops = ['pricing', 'features', 'resources', 'docs', 'cta'] as const;
+type Drop = (typeof drops)[number];
+const dropItems = (open: Drop) => [
+  { label: 'Home', href: '#', active: true },
+  ...(['pricing', 'features', 'resources', 'docs'] as const).map((k) => ({
+    label: k[0].toUpperCase() + k.slice(1),
+    flyout: k,
+    flyoutOpen: k === open,
+  })),
+];
 ---
 
 <html lang="en">
@@ -51,5 +67,19 @@ const sub = { label: 'Submenu', href: '#' };
         subItemsTrailing={[sub]}
       />
     </div>
+
+    {drops.map((open) => (
+      <div data-demo={`dropdown-${open}`}>
+        <div class={`pmd-stage pmd-stage--${open}`}>
+          <ProductMenu items={dropItems(open)} ctaFlyout="cta" ctaFlyoutOpen={open === 'cta'}>
+            {open === 'pricing' && <MenuPanel slot="pricing" label="Pricing" menu={menus.pricing} />}
+            {open === 'features' && <MenuPanel slot="features" label="Features" menu={menus.features} />}
+            {open === 'resources' && <MenuPanel slot="resources" label="Resources" menu={menus.resources} />}
+            {open === 'docs' && <MenuPanel slot="docs" label="Docs" menu={menus.docs} />}
+            {open === 'cta' && <MenuPanel slot="cta" label="Start for Free" menu={menus.cta} shape="card" />}
+          </ProductMenu>
+        </div>
+      </div>
+    ))}
   </body>
 </html>

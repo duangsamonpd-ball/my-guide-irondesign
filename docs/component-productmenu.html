@@ -83,6 +83,13 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .dd .card .top { padding:10px 16px; font-size:0.72rem; font-weight:800; display:flex; align-items:center; gap:7px; }
 .dd ul { margin:14px 16px 18px; padding-left:18px; font-size:0.74rem; color:#62748E; line-height:1.7; }
 @media (max-width:640px){ header {padding:12px 20px;} .page-title {padding:24px 20px 18px;} .page-title h1 {font-size:1.5rem;} }
+/* The dropdown demos: an open sheet is `position: absolute` and adds no height,
+   and `.frame-scroll` would cut it to the bar. 72 of bar + the sheet + 32 of shadow. */
+.pmd-stage--pricing { min-height: 420px; }
+.pmd-stage--features { min-height: 456px; }
+.pmd-stage--resources { min-height: 380px; }
+.pmd-stage--docs { min-height: 520px; }
+.pmd-stage--cta { min-height: 320px; }
   </style>
 </head>
 <body>
@@ -234,6 +241,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
         layout it is only a part of. Ball's call, 2026-08-19.
         -->
         <script type="module">function e(e=document){e.querySelectorAll(`.pm:not([data-pm-init])`).forEach(e=>{let t=e.querySelector(`.pm-burger`),n=e.querySelector(`.pm-center`);if(!t||!n)return;e.dataset.pmInit=`1`;let r=n=>{e.classList.toggle(`pm-menu-open`,n),t.setAttribute(`aria-expanded`,String(n))},i=n=>{e.classList.contains(`pm-menu-open`)&&(r(!1),n&&t.focus())},a=e.querySelector(`.pm-bar`),o=[`pm-drop-runtime`,`pm-drop-utils`,`pm-drop-label`,`pm-drop-gutter`],s=.5,c=()=>{if(!a)return!1;let e=getComputedStyle(a),t=a.getBoundingClientRect(),n=[[a,t.left+parseFloat(e.paddingLeft)-s,t.right-parseFloat(e.paddingRight)+s]];for(;n.length;){let[e,t,r]=n.pop();for(let i of Array.from(e.children)){let e=getComputedStyle(i);if(e.display===`none`||e.position===`absolute`)continue;let a=i.getBoundingClientRect();if(a.right>r||a.left<t)return!0;e.overflowX!==`auto`&&e.overflowX!==`scroll`&&n.push([i,a.left-s,a.right+s])}}return!1},l=!1,u=()=>{if(a&&!l){l=!0,e.classList.remove(...o);for(let t of o){if(!c())break;e.classList.add(t)}l=!1}};u(),e.classList.add(`pm--fit`),a&&typeof ResizeObserver<`u`&&new ResizeObserver(()=>u()).observe(a),document.fonts?.ready&&document.fonts.ready.then(u),t.addEventListener(`click`,()=>r(!e.classList.contains(`pm-menu-open`))),e.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!0)}),document.addEventListener(`click`,t=>{e.contains(t.target)||i(!1)})})}document.addEventListener(`DOMContentLoaded`,()=>e()),document.addEventListener(`astro:page-load`,()=>e());</script>
+        <script type="module">function e(){document.querySelectorAll(`.pm:not([data-drops-init])`).forEach(e=>{e.dataset.dropsInit=`1`;let t=e.querySelector(`.pm-bar`);if(!t)return;let n=[...e.querySelectorAll(`.pm-dd`)],r=()=>{let e=t.getBoundingClientRect();n.forEach(t=>{let n=t.querySelector(`[data-part="trigger"]`),r=t.querySelector(`[data-part="panel"]`);if(!n||!r)return;let i=n.getBoundingClientRect(),a=i.left-e.left,o=Math.max(0,Math.min(a,e.width-r.offsetWidth));r.style.setProperty(`--pm-dd-x`,`${o}px`),r.style.setProperty(`--pm-dd-tx`,`${a-o}px`),r.style.setProperty(`--pm-dd-tw`,`${i.width}px`)})};r(),window.addEventListener(`resize`,r),e.querySelector(`.pm-menu`)?.addEventListener(`scroll`,r,{passive:!0}),n.forEach(e=>new MutationObserver(r).observe(e,{attributes:!0,attributeFilter:[`class`]})),e.querySelectorAll(`[data-part="panel"]`).forEach(e=>{e.querySelectorAll(`[data-row]`).forEach((e,t)=>e.style.setProperty(`--i`,String(t)))})})}e(),document.addEventListener(`astro:page-load`,e);</script>
         <!-- /demo:default -->
       </div><div class="frame-cap">variant="default"</div></div>
     </div>
@@ -541,6 +549,1131 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
       </div><div class="frame-cap">productName="SUITE" · ctaLabel="Buy License Today"</div></div>
     </div>
 
+    <div class="sect" id="dropdowns"><h2 class="sect-h">Dropdowns</h2>
+      <div class="sect-sub">From Figma <code>Product menu dropdown</code> (<a href="https://www.figma.com/design/Yjom8rPbyL5U1wtwOLkgtU/Iron-Software-Design-System?node-id=1852-1179">1852:1179</a>, <code>Menu=</code>). An item with <code>flyout</code> becomes a FlyoutMenu trigger with the bar's chevron, and the sheet comes from the slot of that name, the same contract TopNav's items have. <code>ctaFlyout</code> does the same for the CTA. Each sheet is an <code>internal/MenuPanel</code> filled from <code>productMenuContent</code> in <code>nav-content.ts</code>. The open item becomes a white tab and its sheet hangs flush from it as one shape under one shadow; the sheet unfolds downward from the tab and its rows settle in turn. Like every flyout here they have <b>one mode</b>, through the <code>ds-onemode</code> pin. Below 769 a dropdown in the burger's stack opens in place as an accordion.</div>
+    </div>
+
+    <div class="sect"><h2 class="sect-h">Pricing dropdown</h2>
+      <div class="sect-sub"><a href="https://www.figma.com/design/Yjom8rPbyL5U1wtwOLkgtU/Iron-Software-Design-System?node-id=1852-1174">1852:1174</a> &mdash; 280 wide. Five rows over a tinted foot, Start Free Trial.</div>
+      <div class="frame"><div class="frame-scroll">
+        <!-- demo:dropdown-pricing -->
+        <div class="pmd-stage pmd-stage--pricing">
+          <nav class="pm" aria-label="Product">
+            <div class="pm-bar">
+              <a class="pm-brand" href="/">
+                <img class="pm-mark" src="assets/mark-pdf.svg" alt="" width="40" height="40">
+                <span class="pm-name"><b>IRON</b><span class="pm-name-hl">PDF</span></span>
+                <span class="pm-runtime">for .NET</span>
+                <svg class="pm-caret" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+              </a>
+              <div class="pm-center" id="pmmenu-demo-5">
+                <ul class="pm-menu">
+                  <li>
+                    <a class="pm-item is-active" href="#" aria-current="page">
+                      Home
+                    </a>
+                  </li><li>
+                    <div class="fm is-open pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="true" aria-controls="fm-demo-1">
+                        <span data-part="label">Pricing</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-1">
+                        <div class="fm-panel-inner">
+                          <div class="mnp ds-onemode mnp--tab mnp--foot" style="--mnp-w: 280px" role="group" aria-label="Pricing" data-part="menu-panel">
+                            <ul class="mnp-list">
+                              <li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 448 512" fill="currentColor"><path d="M136.5 40.4c15.4 .2 30.2-.9 45.6-5S210.8 24.8 224 17c13.2 7.9 26.6 14.4 41.9 18.5s30.2 5.2 45.6 5c7.5 13.4 15.9 25.7 27.1 37s23.5 19.6 37 27.1c-.2 15.4 .9 30.2 5 45.6S391.2 178.8 399 192c-7.9 13.2-14.4 26.6-18.5 41.9s-5.2 30.2-5 45.6c-13.4 7.5-25.7 15.9-37 27.1s-19.6 23.5-27.1 37c-15.4-.2-30.2 .9-45.6 5S237.2 359.2 224 367c-13.2-7.9-26.6-14.4-41.9-18.5s-30.2-5.2-45.6-5c-7.5-13.4-15.9-25.7-27.1-37s-23.5-19.6-37-27.1c.2-15.4-.9-30.2-5-45.6S56.8 205.2 49 192c7.9-13.2 14.4-26.6 18.5-41.9s5.2-30.2 5-45.6c13.4-7.5 25.7-15.9 37-27.1s19.6-23.5 27.1-37zM245.9-25.9c-13.4-8.2-30.3-8.2-43.7 0-24.4 14.9-39.5 18.9-68.1 18.3-15.7-.4-30.3 8.1-37.9 21.9-13.7 25.1-24.8 36.2-49.9 49.9-13.8 7.5-22.2 22.2-21.9 37.9 .7 28.6-3.4 43.7-18.3 68.1-8.2 13.4-8.2 30.3 0 43.7 14.9 24.4 18.9 39.5 18.3 68.1-.4 15.7 8.1 30.3 21.9 37.9 25 13.7 36.1 24.7 49.7 49.6L96 520c0 8.2 4.2 15.8 11.1 20.2s15.6 5 23 1.6l93.9-43.4 93.9 43.4c7.4 3.4 16.1 2.8 23-1.6S352 528.2 352 520l0-150.5c13.6-24.9 24.7-36 49.7-49.6 13.8-7.5 22.2-22.2 21.9-37.9-.7-28.6 3.4-43.7 18.3-68.1 8.2-13.4 8.2-30.3 0-43.7-14.9-24.4-18.9-39.5-18.3-68.1 .4-15.7-8.1-30.3-21.9-37.9-25.1-13.7-36.2-24.8-49.9-49.9-7.5-13.8-22.2-22.2-37.9-21.9-28.6 .7-43.7-3.4-68.1-18.3zM144 482.5l0-90.9c22.5 .5 36.7 5.2 58.1 18.3 13.4 8.2 30.3 8.2 43.7 0 21.4-13 35.7-17.8 58.1-18.3l0 90.9-69.9-32.3c-6.4-2.9-13.7-2.9-20.1 0L144 482.5zM296 192a72 72 0 1 1 -144 0 72 72 0 1 1 144 0zM224 72a120 120 0 1 0 0 240 120 120 0 1 0 0-240z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">License Pricing</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 512 512" fill="currentColor"><path d="M256 0c-35.3 0-64 28.7-64 64l0 32-128 0C28.7 96 0 124.7 0 160L0 448c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-384c0-35.3-28.7-64-64-64L256 0zM194 464L64 464c-8.8 0-16-7.2-16-16l0-288c0-8.8 7.2-16 16-16l128 0 0 304c0 5.5 .7 10.9 2 16zm62 0c-8.8 0-16-7.2-16-16l0-384c0-8.8 7.2-16 16-16l192 0c8.8 0 16 7.2 16 16l0 384c0 8.8-7.2 16-16 16l-192 0zM112 192c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM96 304l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zM368 112l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zM288 96c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zm80 112l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm-80-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM272 304l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm112-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Enterprise</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 512 512" fill="currentColor"><path d="M403.2 108.9c-81.2-81.2-212.9-81.2-294.2 0l-27.1 27.1 78.2 0c13.3 0 24 10.7 24 24s-10.7 24-24 24L24 184c-13.3 0-24-10.7-24-24L0 24C0 10.7 10.7 0 24 0S48 10.7 48 24L48 102.1 75.1 75c100-100 262.1-100 362 0 43.2 43.2 67.8 98.1 73.6 154.5 1.4 13.2-8.2 25-21.4 26.3s-25-8.2-26.3-21.4c-4.7-45.9-24.7-90.4-59.8-125.5zM1.5 282.5c-1.4-13.2 8.2-25 21.4-26.3s25 8.2 26.3 21.4c4.8 45.8 24.7 90.4 59.8 125.5 81.2 81.2 212.9 81.2 294.2 0l27.1-27.1-78.2 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l136.1 0c13.3 0 24 10.7 24 24l0 136c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-78.1-27.1 27.1c-100 100-262.1 100-362 0-43.2-43.2-67.8-98.1-73.6-154.5z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Renewals &amp; Upgrades</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 576 512" fill="currentColor"><path d="M48 112c0-17.7 14.3-32 32-32s32 14.3 32 32l0 48-64 0 0-48zM153.3 80L360 80c22.1 0 40 17.9 40 40l0 184-120 0c-30.9 0-56 25.1-56 56l0 40c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-288c0-11.4-2.4-22.2-6.7-32zM448 304l0-184c0-48.6-39.4-88-88-88L80 32C35.8 32 0 67.8 0 112l0 48c0 26.5 21.5 48 48 48l64 0 0 192c0 44.2 35.8 80 80 80l264 0c48.6 0 88-39.4 88-88l0-32c0-30.9-25.1-56-56-56l-40 0zm8 128l-190.7 0c4.3-9.8 6.7-20.6 6.7-32l0-40c0-4.4 3.6-8 8-8l208 0c4.4 0 8 3.6 8 8l0 32c0 22.1-17.9 40-40 40z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">EULA</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 512 512" fill="currentColor"><path d="M464 256a208 208 0 1 0 -416 0 208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0zm256-80c-17.7 0-32 14.3-32 32 0 13.3-10.7 24-24 24s-24-10.7-24-24c0-44.2 35.8-80 80-80s80 35.8 80 80c0 47.2-36 67.2-56 74.5l0 3.8c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-8.1c0-20.5 14.8-35.2 30.1-40.2 6.4-2.1 13.2-5.5 18.2-10.3 4.3-4.2 7.7-10 7.7-19.6 0-17.7-14.3-32-32-32zM224 368a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">How to Use License Keys</span>
+                                </a>
+                              </li>
+                            </ul>
+                            <div class="mnp-tint mnp-tint--foot"><a class="mnp-row" href="#" data-row>
+                                <span class="mnp-icon" aria-hidden="true">
+                                  <svg viewBox="0 0 512 512" fill="currentColor"><path d="M208 176c0-70.7 57.3-128 128-128s128 57.3 128 128-57.3 128-128 128c-10.4 0-20.5-1.2-30.1-3.6-8.1-2-16.7 .5-22.6 6.4L254.1 336 200 336c-13.3 0-24 10.7-24 24l0 40-40 0c-13.3 0-24 10.7-24 24l0 40-64 0 0-78.1 157.2-157.2c5.9-5.9 8.3-14.5 6.4-22.6-2.3-9.6-3.6-19.7-3.6-30.1zM336 0c-97.2 0-176 78.8-176 176 0 9.5 .7 18.8 2.2 27.9L7 359c-4.5 4.5-7 10.6-7 17L0 488c0 13.3 10.7 24 24 24l112 0c13.3 0 24-10.7 24-24l0-40 40 0c13.3 0 24-10.7 24-24l0-40 40 0c6.4 0 12.5-2.5 17-7l27.2-27.2c9.1 1.4 18.4 2.2 27.9 2.2 97.2 0 176-78.8 176-176S433.2 0 336 0zm32 176a32 32 0 1 0 0-64 32 32 0 1 0 0 64z"></path></svg>
+                                </span>
+                                <span class="mnp-label">Start Free Trial</span>
+                              </a></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                    <script type="module">var e=`is-open`;function t(t,n=!1){if(!t.classList.contains(e))return;t.classList.remove(e);let r=t.querySelector(`.fm-trigger`),i=t.querySelector(`.fm-panel`);r?.setAttribute(`aria-expanded`,`false`),i?.setAttribute(`inert`,``),n&&r?.focus()}function n(n){document.querySelectorAll(`[data-fm].`+e).forEach(e=>{e!==n&&t(e)}),n.classList.add(e),n.querySelector(`.fm-trigger`)?.setAttribute(`aria-expanded`,`true`),n.querySelector(`.fm-panel`)?.removeAttribute(`inert`),r(n)}function r(e){let t=e.querySelector(`.fm-panel`),n=e.querySelector(`[data-part="label"]`)??e.querySelector(`.fm-trigger`);if(!t||!n||!t.classList.contains(`fm-notch`))return;let r=t.classList.contains(`fm-center`),i=t.classList.contains(`fm-end`);if(!r&&!i)return;let a=t.offsetParent;if(!a)return;let o=a.getBoundingClientRect(),s=n.getBoundingClientRect(),c=s.left-o.left+s.width/2;if(i){t.style.setProperty(`--fm-notch-right`,`${o.width-c-10}px`);return}let l=o.width/2-t.offsetWidth/2;t.style.setProperty(`--fm-notch-x`,`${c-l-10}px`)}window.addEventListener(`resize`,()=>{document.querySelectorAll(`[data-fm].`+e).forEach(r)});function i(i=document){i.querySelectorAll(`[data-fm]:not([data-fm-init])`).forEach(i=>{let a=i.querySelector(`.fm-trigger`);if(!a)return;i.dataset.fmInit=`1`;let o=i.querySelector(`.fm-panel`);if(o&&!a.hasAttribute(`aria-controls`)&&a.setAttribute(`aria-controls`,o.id),a.hasAttribute(`aria-expanded`)||a.setAttribute(`aria-expanded`,i.classList.contains(e)?`true`:`false`),i.classList.contains(e)&&r(i),i.querySelectorAll(`.fm-panel-inner > *`).forEach((e,t)=>{e.style.setProperty(`--i`,String(t))}),i.querySelectorAll(`.fm-panel.is-bare [data-part="column"]`).forEach((e,t)=>{e.style.setProperty(`--i`,String(t))}),a.addEventListener(`click`,()=>{i.classList.contains(e)?i.dataset.fmHover!==void 0&&i.matches(`:hover`)||t(i):n(i)}),i.addEventListener(`focusout`,e=>{let n=e.relatedTarget;n&&!i.contains(n)&&t(i)}),i.dataset.fmHover!==void 0){let e,r=()=>{clearTimeout(e),e=void 0};i.addEventListener(`pointerenter`,e=>{e.pointerType!==`touch`&&(r(),n(i))}),i.addEventListener(`pointerleave`,n=>{n.pointerType!==`touch`&&(r(),e=window.setTimeout(()=>t(i),150))}),i.addEventListener(`pointerdown`,r)}})}document.addEventListener(`keydown`,n=>{if(n.key!==`Escape`)return;let r=document.querySelector(`[data-fm].`+e);r&&t(r,!0)}),document.addEventListener(`pointerdown`,n=>{let r=n.target;document.querySelectorAll(`[data-fm].`+e).forEach(e=>{e.contains(r)||t(e)})}),document.addEventListener(`DOMContentLoaded`,()=>i()),document.addEventListener(`astro:page-load`,()=>i());</script>
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-2">
+                        <span data-part="label">Features</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-2" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-3">
+                        <span data-part="label">Resources</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-3" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-4">
+                        <span data-part="label">Docs</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-4" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li>
+                </ul>
+                <div class="pm-utils">
+                  <button class="pm-util" type="button" aria-label="Search">
+                    <svg viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
+                  </button>
+                  <button class="pm-util" type="button" aria-label="Ask AI">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1C8.28125 1 8.53125 1.1875 8.65625 1.4375L10.5312 5.46875L14.5625 7.34375C14.8125 7.46875 15 7.71875 15 8C15 8.3125 14.8125 8.5625 14.5625 8.6875L10.5312 10.5625L8.65625 14.5938C8.53125 14.8438 8.28125 15 8 15C7.6875 15 7.4375 14.8438 7.3125 14.5938L5.4375 10.5625L1.40625 8.6875C1.15625 8.5625 1 8.3125 1 8C1 7.71875 1.15625 7.46875 1.40625 7.34375L5.4375 5.46875L7.3125 1.4375C7.4375 1.1875 7.6875 1 8 1ZM8 3.5625L6.6875 6.34375C6.625 6.5 6.5 6.65625 6.3125 6.71875L3.53125 8L6.3125 9.3125C6.5 9.375 6.625 9.5 6.6875 9.6875L8 12.4688L9.28125 9.6875C9.34375 9.5 9.46875 9.375 9.65625 9.3125L12.4375 8L9.65625 6.71875C9.5 6.65625 9.34375 6.53125 9.28125 6.34375L8 3.5625Z"></path><path d="M2.87109 0.289062L3.57422 1.80078L5.08594 2.50391C5.17969 2.55078 5.25 2.64453 5.25 2.75C5.25 2.86719 5.17969 2.96094 5.08594 3.00781L3.57422 3.71094L2.87109 5.22266C2.82422 5.31641 2.73047 5.375 2.625 5.375C2.50781 5.375 2.41406 5.31641 2.36719 5.22266L1.66406 3.71094L0.152344 3.00781C0.0585938 2.96094 0 2.86719 0 2.75C0 2.64453 0.0585938 2.55078 0.152344 2.50391L1.66406 1.80078L2.36719 0.289062C2.41406 0.195312 2.50781 0.125 2.625 0.125C2.73047 0.125 2.82422 0.195312 2.87109 0.289062Z"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="pm-right">
+                <div class="fm pm-cta-fm" data-part="flyout" data-fm data-fm-hover>
+                  <button type="button" class="cursor-pointer inline-flex flex-col items-center justify-center font-sans no-underline overflow-hidden border-0 outline-none rounded-full bg-button-primary text-primary-on hover:bg-button-primary-hover focus-visible:shadow-focus-magenta transition-[background-color,box-shadow] duration-[var(--duration-fast)] whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none h-[var(--size-btn-md)] px-xl py-xs gap-0 fm-trigger">
+                    <span class="inline-flex items-center gap-xs">
+                      <svg class="size-[16px] shrink-0" viewBox="0 0 16.0002 16.0004" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.1003 16.0004H6.90013C4.74623 16.0004 3.00009 14.2544 3.00009 12.1005V6.90029C3.00009 4.74632 4.74623 3.00031 6.90013 3.00031H12.1003C14.2542 3.00031 16.0002 4.74632 16.0002 6.90029V12.1005C16.0002 14.2544 14.2542 16.0004 12.1003 16.0004ZM6.70218 5.00034C5.76214 5.00034 5.00012 5.76242 5.00012 6.70243C5.00012 7.64249 5.76214 8.40445 6.70218 8.40445C7.64221 8.40445 8.40423 7.64249 8.40423 6.70243C8.40423 5.76242 7.64221 5.00034 6.70218 5.00034ZM11.8743 9.14859C10.3688 9.14859 9.14837 10.369 9.14837 11.8745C9.14837 13.38 10.3688 14.6005 11.8743 14.6005C13.3798 14.6005 14.6002 13.38 14.6002 11.8745C14.6002 10.369 13.3798 9.14859 11.8743 9.14859ZM1.39994 2.80005C0.626816 2.80005 0 2.17326 0 1.40004C0 0.626797 0.626816 0 1.39994 0C2.17314 0 2.79994 0.626797 2.79994 1.40004C2.79994 2.17326 2.17314 2.80005 1.39994 2.80005Z"></path></svg>
+                      <span class="inline-flex items-center gap-micro">
+                        <span data-part="label" class="text-btn font-btn leading-btn tracking-[0]">Start for Free</span>
+                        <span class="inline-flex size-[16px] shrink-0 items-center justify-center">
+                          <svg class="w-[8.745px] h-[5.271px]" viewBox="0 0 8.745 5.27051" fill="currentColor" aria-hidden="true"><path d="M3.75727 5.00391L0.257268 1.50391C0.0111746 1.25781 -0.0708567 0.875 0.065862 0.546875C0.202581 0.21875 0.530706 0 0.886175 0H7.88617C8.24164 0 8.54242 0.21875 8.67914 0.546875C8.81586 0.875 8.73383 1.25781 8.48774 1.50391L4.98774 5.00391C4.65961 5.35938 4.08539 5.35938 3.75727 5.00391Z"></path></svg>
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                  <div class="fm-panel fm-end is-bare" data-part="panel" id="fm-demo-5" inert>
+                    <div class="fm-panel-inner">
+                    </div>
+                  </div>
+                </div>
+                <!--
+                The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                works by stamping a data attribute on the elements this component renders,
+                and slotted content belongs to the caller, so it never gets one.
+                The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                to carry each rule verbatim for check:parity, and `:global()` is not a real
+                pseudo-class, so the browser drops the whole rule there. On FormCard that
+                costs a `max-width`. Here it would cost exactly the thing this block exists to
+                show. `is:global` emits plain CSS instead, which is valid in both places.
+                Kept to one distinctive class so the global scope stays narrow.
+                -->
+                <button type="button" class="pm-burger" aria-expanded="false" aria-controls="pmmenu-demo-5" aria-label="Product menu">
+                  <svg class="pm-burger-icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z"></path></svg>
+                </button>
+              </div>
+            </div>
+          </nav>
+          <!--
+          THE OTHER HALF OF THAT BREAKPOINT, and it has to be global. The label is
+          NugetButton's, and Astro's scoping stamps a different `data-astro-cid` on that
+          component's elements than on this one's — so a scoped `.pm-right
+          [data-part='label']` compiles to a selector requiring THIS component's id on
+          the label and matches nothing. Measured, not guessed: with the rule scoped, the
+          label read `position: static` at 320/375/433 and the bar's content was cut at
+          391px inside 320.
+          `is:global` rather than `:global()`, the same choice FlyoutMenu records: the
+          docs page carries every rule verbatim for check:parity, and `:global()` is not
+          a real pseudo-class, so the browser would drop the whole rule there — costing
+          the docs page exactly the behaviour this rule exists to show.
+          Kept to one selector, under `.pm-right`, inside the media query. The rule stays
+          HERE rather than in NugetButton because 434 is this bar's number — brand + CTA
+          + burger — and a button has no business owning a breakpoint measured from a
+          layout it is only a part of. Ball's call, 2026-08-19.
+          -->
+        </div>
+        <!-- /demo:dropdown-pricing -->
+      </div></div>
+    </div>
+
+    <div class="sect"><h2 class="sect-h">Features dropdown</h2>
+      <div class="sect-sub"><a href="https://www.figma.com/design/Yjom8rPbyL5U1wtwOLkgtU/Iron-Software-Design-System?node-id=1852-1175">1852:1175</a> &mdash; 220 wide. Overview, with six rows nested on a rail beneath it; a nested row lights its stretch of the rail on hover.</div>
+      <div class="frame"><div class="frame-scroll">
+        <!-- demo:dropdown-features -->
+        <div class="pmd-stage pmd-stage--features">
+          <nav class="pm" aria-label="Product">
+            <div class="pm-bar">
+              <a class="pm-brand" href="/">
+                <img class="pm-mark" src="assets/mark-pdf.svg" alt="" width="40" height="40">
+                <span class="pm-name"><b>IRON</b><span class="pm-name-hl">PDF</span></span>
+                <span class="pm-runtime">for .NET</span>
+                <svg class="pm-caret" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+              </a>
+              <div class="pm-center" id="pmmenu-demo-6">
+                <ul class="pm-menu">
+                  <li>
+                    <a class="pm-item is-active" href="#" aria-current="page">
+                      Home
+                    </a>
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-6">
+                        <span data-part="label">Pricing</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-6" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm is-open pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="true" aria-controls="fm-demo-7">
+                        <span data-part="label">Features</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-7">
+                        <div class="fm-panel-inner">
+                          <div class="mnp ds-onemode mnp--tab" style="--mnp-w: 220px" role="group" aria-label="Features" data-part="menu-panel">
+                            <ul class="mnp-list">
+                              <li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 448 512" fill="currentColor"><path d="M48 80l0 96 96 0 0-96-96 0zM0 80C0 53.5 21.5 32 48 32l96 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-96 0c-26.5 0-48-21.5-48-48L0 80zM48 336l0 96 96 0 0-96-96 0zM0 336c0-26.5 21.5-48 48-48l96 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-96 0c-26.5 0-48-21.5-48-48l0-96zM400 80l-96 0 0 96 96 0 0-96zM304 32l96 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-96 0c-26.5 0-48-21.5-48-48l0-96c0-26.5 21.5-48 48-48zm0 304l0 96 96 0 0-96-96 0zm-48 0c0-26.5 21.5-48 48-48l96 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-96 0c-26.5 0-48-21.5-48-48l0-96z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Overview</span>
+                                </a>
+                                <ul class="mnp-nested">
+                                  <li><a class="mnp-row mnp-row--nested" href="#" data-row>
+                                      <span class="mnp-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 384 512" fill="currentColor"><path d="M64 48l112 0 0 88c0 39.8 32.2 72 72 72l88 0 0 240c0 8.8-7.2 16-16 16L64 464c-8.8 0-16-7.2-16-16L48 64c0-8.8 7.2-16 16-16zM224 67.9l92.1 92.1-68.1 0c-13.3 0-24-10.7-24-24l0-68.1zM64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-261.5c0-17-6.7-33.3-18.7-45.3L242.7 18.7C230.7 6.7 214.5 0 197.5 0L64 0zM192 240c-13.3 0-24 10.7-24 24l0 48-48 0c-13.3 0-24 10.7-24 24s10.7 24 24 24l48 0 0 48c0 13.3 10.7 24 24 24s24-10.7 24-24l0-48 48 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-48 0 0-48c0-13.3-10.7-24-24-24z"></path></svg>
+                                      </span>
+                                      <span class="mnp-label">Create</span>
+                                    </a></li><li><a class="mnp-row mnp-row--nested" href="#" data-row>
+                                      <span class="mnp-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 576 512" fill="currentColor"><path d="M463 473c9.4 9.4 24.6 9.4 33.9 0l72-72c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-31 31 0-270.1c0-53-43-96-96-96L280 32c-13.3 0-24 10.7-24 24s10.7 24 24 24l128 0c26.5 0 48 21.5 48 48l0 270.1-31-31c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l72 72zM113 39c-9.4-9.4-24.6-9.4-33.9 0L7 111c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l31-31 0 270.1c0 53 43 96 96 96l128 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-128 0c-26.5 0-48-21.5-48-48l0-270.1 31 31c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9L113 39z"></path></svg>
+                                      </span>
+                                      <span class="mnp-label">Convert</span>
+                                    </a></li><li><a class="mnp-row mnp-row--nested" href="#" data-row>
+                                      <span class="mnp-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 512 512" fill="currentColor"><path d="M441 58.9L453.1 71c9.4 9.4 9.4 24.6 0 33.9L424 134.1 377.9 88 407 58.9c9.4-9.4 24.6-9.4 33.9 0zM209.8 256.2L344 121.9 390.1 168 255.8 302.2c-2.9 2.9-6.5 5-10.4 6.1l-58.5 16.7 16.7-58.5c1.1-3.9 3.2-7.5 6.1-10.4zM373.1 25L175.8 222.2c-8.7 8.7-15 19.4-18.3 31.1l-28.6 100c-2.4 8.4-.1 17.4 6.1 23.6s15.2 8.5 23.6 6.1l100-28.6c11.8-3.4 22.5-9.7 31.1-18.3L487 138.9c28.1-28.1 28.1-73.7 0-101.8L474.9 25C446.8-3.1 401.2-3.1 373.1 25zM88 64C39.4 64 0 103.4 0 152L0 424c0 48.6 39.4 88 88 88l272 0c48.6 0 88-39.4 88-88l0-112c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 112c0 22.1-17.9 40-40 40L88 464c-22.1 0-40-17.9-40-40l0-272c0-22.1 17.9-40 40-40l112 0c13.3 0 24-10.7 24-24s-10.7-24-24-24L88 64z"></path></svg>
+                                      </span>
+                                      <span class="mnp-label">Edit</span>
+                                    </a></li><li><a class="mnp-row mnp-row--nested" href="#" data-row>
+                                      <span class="mnp-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 512 512" fill="currentColor"><path d="M240 80l32 0 0 32-32 0 0-32zM224 32c-17.7 0-32 14.3-32 32l0 64c0 17.7 14.3 32 32 32l8 0 0 64-120 0c-39.8 0-72 32.2-72 72l0 56-8 0c-17.7 0-32 14.3-32 32l0 64c0 17.7 14.3 32 32 32l64 0c17.7 0 32-14.3 32-32l0-64c0-17.7-14.3-32-32-32l-8 0 0-56c0-13.3 10.7-24 24-24l120 0 0 80-8 0c-17.7 0-32 14.3-32 32l0 64c0 17.7 14.3 32 32 32l64 0c17.7 0 32-14.3 32-32l0-64c0-17.7-14.3-32-32-32l-8 0 0-80 120 0c13.3 0 24 10.7 24 24l0 56-8 0c-17.7 0-32 14.3-32 32l0 64c0 17.7 14.3 32 32 32l64 0c17.7 0 32-14.3 32-32l0-64c0-17.7-14.3-32-32-32l-8 0 0-56c0-39.8-32.2-72-72-72l-120 0 0-64 8 0c17.7 0 32-14.3 32-32l0-64c0-17.7-14.3-32-32-32l-64 0zM48 432l0-32 32 0 0 32-32 0zm192 0l0-32 32 0 0 32-32 0zm192 0l0-32 32 0 0 32-32 0z"></path></svg>
+                                      </span>
+                                      <span class="mnp-label">Organize</span>
+                                    </a></li><li><a class="mnp-row mnp-row--nested" href="#" data-row>
+                                      <span class="mnp-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 512 512" fill="currentColor"><path d="M256.1 0c4.6 0 9.2 1 13.3 2.9L457.8 82.8c22 9.3 38.4 31 38.3 57.2-.5 99.2-41.3 280.7-213.6 363.2-16.7 8-36.1 8-52.8 0-172.4-82.5-213.2-263.9-213.7-363.2-.1-26.2 16.3-47.9 38.3-57.2L242.7 2.9C246.8 1 251.4 0 256.1 0zM73.1 127c-5.9 2.5-9.1 7.7-9 12.7 .5 91.4 38.4 249.3 186.4 320.1 3.6 1.7 7.8 1.7 11.3 0 148-70.8 185.9-228.7 186.3-320.1 0-5-3.1-10.2-9-12.7l-183-77.6-183 77.6zm240.3 34.9c7.8-10.7 22.8-13.1 33.5-5.3 10.7 7.8 13.1 22.8 5.3 33.5L249.8 330.9c-4.2 5.7-10.7 9.3-17.8 9.8s-14-2.2-18.9-7.3l-46.4-48c-9.2-9.5-9-24.7 .6-33.9 9.5-9.2 24.7-8.9 33.9 .6l26.5 27.4 85.6-117.7z"></path></svg>
+                                      </span>
+                                      <span class="mnp-label">Secure</span>
+                                    </a></li><li><a class="mnp-row mnp-row--nested" href="#" data-row>
+                                      <span class="mnp-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 512 512" fill="currentColor"><path d="M256 464a208 208 0 1 0 0-416 208 208 0 1 0 0 416zM256 0a256 256 0 1 1 0 512 256 256 0 1 1 0-512zm32 256a32 32 0 1 1 -64 0 32 32 0 1 1 64 0zm64-32a32 32 0 1 1 0 64 32 32 0 1 1 0-64zM192 256a32 32 0 1 1 -64 0 32 32 0 1 1 64 0z"></path></svg>
+                                      </span>
+                                      <span class="mnp-label">Others</span>
+                                    </a></li>
+                                </ul>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-8">
+                        <span data-part="label">Resources</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-8" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-9">
+                        <span data-part="label">Docs</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-9" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li>
+                </ul>
+                <div class="pm-utils">
+                  <button class="pm-util" type="button" aria-label="Search">
+                    <svg viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
+                  </button>
+                  <button class="pm-util" type="button" aria-label="Ask AI">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1C8.28125 1 8.53125 1.1875 8.65625 1.4375L10.5312 5.46875L14.5625 7.34375C14.8125 7.46875 15 7.71875 15 8C15 8.3125 14.8125 8.5625 14.5625 8.6875L10.5312 10.5625L8.65625 14.5938C8.53125 14.8438 8.28125 15 8 15C7.6875 15 7.4375 14.8438 7.3125 14.5938L5.4375 10.5625L1.40625 8.6875C1.15625 8.5625 1 8.3125 1 8C1 7.71875 1.15625 7.46875 1.40625 7.34375L5.4375 5.46875L7.3125 1.4375C7.4375 1.1875 7.6875 1 8 1ZM8 3.5625L6.6875 6.34375C6.625 6.5 6.5 6.65625 6.3125 6.71875L3.53125 8L6.3125 9.3125C6.5 9.375 6.625 9.5 6.6875 9.6875L8 12.4688L9.28125 9.6875C9.34375 9.5 9.46875 9.375 9.65625 9.3125L12.4375 8L9.65625 6.71875C9.5 6.65625 9.34375 6.53125 9.28125 6.34375L8 3.5625Z"></path><path d="M2.87109 0.289062L3.57422 1.80078L5.08594 2.50391C5.17969 2.55078 5.25 2.64453 5.25 2.75C5.25 2.86719 5.17969 2.96094 5.08594 3.00781L3.57422 3.71094L2.87109 5.22266C2.82422 5.31641 2.73047 5.375 2.625 5.375C2.50781 5.375 2.41406 5.31641 2.36719 5.22266L1.66406 3.71094L0.152344 3.00781C0.0585938 2.96094 0 2.86719 0 2.75C0 2.64453 0.0585938 2.55078 0.152344 2.50391L1.66406 1.80078L2.36719 0.289062C2.41406 0.195312 2.50781 0.125 2.625 0.125C2.73047 0.125 2.82422 0.195312 2.87109 0.289062Z"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="pm-right">
+                <div class="fm pm-cta-fm" data-part="flyout" data-fm data-fm-hover>
+                  <button type="button" class="cursor-pointer inline-flex flex-col items-center justify-center font-sans no-underline overflow-hidden border-0 outline-none rounded-full bg-button-primary text-primary-on hover:bg-button-primary-hover focus-visible:shadow-focus-magenta transition-[background-color,box-shadow] duration-[var(--duration-fast)] whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none h-[var(--size-btn-md)] px-xl py-xs gap-0 fm-trigger">
+                    <span class="inline-flex items-center gap-xs">
+                      <svg class="size-[16px] shrink-0" viewBox="0 0 16.0002 16.0004" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.1003 16.0004H6.90013C4.74623 16.0004 3.00009 14.2544 3.00009 12.1005V6.90029C3.00009 4.74632 4.74623 3.00031 6.90013 3.00031H12.1003C14.2542 3.00031 16.0002 4.74632 16.0002 6.90029V12.1005C16.0002 14.2544 14.2542 16.0004 12.1003 16.0004ZM6.70218 5.00034C5.76214 5.00034 5.00012 5.76242 5.00012 6.70243C5.00012 7.64249 5.76214 8.40445 6.70218 8.40445C7.64221 8.40445 8.40423 7.64249 8.40423 6.70243C8.40423 5.76242 7.64221 5.00034 6.70218 5.00034ZM11.8743 9.14859C10.3688 9.14859 9.14837 10.369 9.14837 11.8745C9.14837 13.38 10.3688 14.6005 11.8743 14.6005C13.3798 14.6005 14.6002 13.38 14.6002 11.8745C14.6002 10.369 13.3798 9.14859 11.8743 9.14859ZM1.39994 2.80005C0.626816 2.80005 0 2.17326 0 1.40004C0 0.626797 0.626816 0 1.39994 0C2.17314 0 2.79994 0.626797 2.79994 1.40004C2.79994 2.17326 2.17314 2.80005 1.39994 2.80005Z"></path></svg>
+                      <span class="inline-flex items-center gap-micro">
+                        <span data-part="label" class="text-btn font-btn leading-btn tracking-[0]">Start for Free</span>
+                        <span class="inline-flex size-[16px] shrink-0 items-center justify-center">
+                          <svg class="w-[8.745px] h-[5.271px]" viewBox="0 0 8.745 5.27051" fill="currentColor" aria-hidden="true"><path d="M3.75727 5.00391L0.257268 1.50391C0.0111746 1.25781 -0.0708567 0.875 0.065862 0.546875C0.202581 0.21875 0.530706 0 0.886175 0H7.88617C8.24164 0 8.54242 0.21875 8.67914 0.546875C8.81586 0.875 8.73383 1.25781 8.48774 1.50391L4.98774 5.00391C4.65961 5.35938 4.08539 5.35938 3.75727 5.00391Z"></path></svg>
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                  <div class="fm-panel fm-end is-bare" data-part="panel" id="fm-demo-10" inert>
+                    <div class="fm-panel-inner">
+                    </div>
+                  </div>
+                </div>
+                <!--
+                The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                works by stamping a data attribute on the elements this component renders,
+                and slotted content belongs to the caller, so it never gets one.
+                The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                to carry each rule verbatim for check:parity, and `:global()` is not a real
+                pseudo-class, so the browser drops the whole rule there. On FormCard that
+                costs a `max-width`. Here it would cost exactly the thing this block exists to
+                show. `is:global` emits plain CSS instead, which is valid in both places.
+                Kept to one distinctive class so the global scope stays narrow.
+                -->
+                <button type="button" class="pm-burger" aria-expanded="false" aria-controls="pmmenu-demo-6" aria-label="Product menu">
+                  <svg class="pm-burger-icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z"></path></svg>
+                </button>
+              </div>
+            </div>
+          </nav>
+          <!--
+          THE OTHER HALF OF THAT BREAKPOINT, and it has to be global. The label is
+          NugetButton's, and Astro's scoping stamps a different `data-astro-cid` on that
+          component's elements than on this one's — so a scoped `.pm-right
+          [data-part='label']` compiles to a selector requiring THIS component's id on
+          the label and matches nothing. Measured, not guessed: with the rule scoped, the
+          label read `position: static` at 320/375/433 and the bar's content was cut at
+          391px inside 320.
+          `is:global` rather than `:global()`, the same choice FlyoutMenu records: the
+          docs page carries every rule verbatim for check:parity, and `:global()` is not
+          a real pseudo-class, so the browser would drop the whole rule there — costing
+          the docs page exactly the behaviour this rule exists to show.
+          Kept to one selector, under `.pm-right`, inside the media query. The rule stays
+          HERE rather than in NugetButton because 434 is this bar's number — brand + CTA
+          + burger — and a button has no business owning a breakpoint measured from a
+          layout it is only a part of. Ball's call, 2026-08-19.
+          -->
+        </div>
+        <!-- /demo:dropdown-features -->
+      </div></div>
+    </div>
+
+    <div class="sect"><h2 class="sect-h">Resources dropdown</h2>
+      <div class="sect-sub"><a href="https://www.figma.com/design/Yjom8rPbyL5U1wtwOLkgtU/Iron-Software-Design-System?node-id=1852-1176">1852:1176</a> &mdash; 280 wide. Six rows, no foot.</div>
+      <div class="frame"><div class="frame-scroll">
+        <!-- demo:dropdown-resources -->
+        <div class="pmd-stage pmd-stage--resources">
+          <nav class="pm" aria-label="Product">
+            <div class="pm-bar">
+              <a class="pm-brand" href="/">
+                <img class="pm-mark" src="assets/mark-pdf.svg" alt="" width="40" height="40">
+                <span class="pm-name"><b>IRON</b><span class="pm-name-hl">PDF</span></span>
+                <span class="pm-runtime">for .NET</span>
+                <svg class="pm-caret" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+              </a>
+              <div class="pm-center" id="pmmenu-demo-7">
+                <ul class="pm-menu">
+                  <li>
+                    <a class="pm-item is-active" href="#" aria-current="page">
+                      Home
+                    </a>
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-11">
+                        <span data-part="label">Pricing</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-11" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-12">
+                        <span data-part="label">Features</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-12" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm is-open pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="true" aria-controls="fm-demo-13">
+                        <span data-part="label">Resources</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-13">
+                        <div class="fm-panel-inner">
+                          <div class="mnp ds-onemode mnp--tab" style="--mnp-w: 280px" role="group" aria-label="Resources" data-part="menu-panel">
+                            <ul class="mnp-list">
+                              <li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 512 512" fill="currentColor"><path d="M464 256a208 208 0 1 0 -416 0 208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0zm256-80c-17.7 0-32 14.3-32 32 0 13.3-10.7 24-24 24s-24-10.7-24-24c0-44.2 35.8-80 80-80s80 35.8 80 80c0 47.2-36 67.2-56 74.5l0 3.8c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-8.1c0-20.5 14.8-35.2 30.1-40.2 6.4-2.1 13.2-5.5 18.2-10.3 4.3-4.2 7.7-10 7.7-19.6 0-17.7-14.3-32-32-32zM224 368a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Why IronPDF</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 640 512" fill="currentColor"><path d="M520 48L393.3 48C381 19.7 352.8 0 320 0s-61 19.7-73.3 48L120 48c-13.3 0-24 10.7-24 24s10.7 24 24 24l121.6 0c5.8 28.6 26.9 51.7 54.4 60.3l0 307.7-176 0c-13.3 0-24 10.7-24 24s10.7 24 24 24l400 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-176 0 0-307.7c27.5-8.6 48.6-31.7 54.4-60.3L520 96c13.3 0 24-10.7 24-24s-10.7-24-24-24zm-8 147.8L584.4 320 439.6 320 512 195.8zM386 337.1C396.8 382 449.1 416 512 416s115.2-34 126-78.9c2.6-11-1-22.3-6.7-32.1L536.1 141.8c-5-8.6-14.2-13.8-24.1-13.8s-19.1 5.3-24.1 13.8L392.7 305.1c-5.7 9.8-9.3 21.1-6.7 32.1zM54.4 320l72.4-124.2 72.4 124.2-144.9 0zm72.4 96c62.9 0 115.2-34 126-78.9 2.6-11-1-22.3-6.7-32.1L150.9 141.8c-5-8.6-14.2-13.8-24.1-13.8s-19.1 5.3-24.1 13.8L7.6 305.1C1.9 314.8-1.8 326.1 .9 337.1 11.7 382 64 416 126.8 416zM320 48a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Competitor Comparisons</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 512 512" fill="currentColor"><path d="M48 56c0-13.3-10.7-24-24-24S0 42.7 0 56L0 400c0 44.2 35.8 80 80 80l408 0c13.3 0 24-10.7 24-24s-10.7-24-24-24L80 432c-17.7 0-32-14.3-32-32L48 56zm272 96c0 13.3 10.7 24 24 24l54.1 0-94.1 94.1-79-79c-9.4-9.4-24.6-9.4-33.9 0l-88 88c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l71-71 79 79c9.4 9.4 24.6 9.4 33.9 0l111-111 0 54.1c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24l-112 0c-13.3 0-24 10.7-24 24z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Performance Benchmarks</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 512 512" fill="currentColor"><path d="M367 41l63 63-406.1 0c-13.3 0-24 10.7-24 24s10.7 24 24 24l406.1 0-63 63c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0L505 145c9.4-9.4 9.4-24.6 0-33.9L401 7c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9zM145 297c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0L7 367c-9.4 9.4-9.4 24.6 0 33.9L111 505c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-63-63 406.1 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-406.1 0 63-63z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Migration Guides</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 576 512" fill="currentColor"><path d="M312 114.4l41.5-14.8C389.8 86.6 428 80 466.5 80l61.5 0 0 288-61.5 0c-49.5 0-98.7 8.5-145.3 25.2l-9.2 3.3 0-282.1zM264 396.5l-9.2-3.3C208.2 376.5 159 368 109.5 368l-61.5 0 0-288 61.5 0c38.5 0 76.7 6.6 113 19.6l41.5 14.8 0 282.1zM288 72L238.6 54.4C197.2 39.6 153.5 32 109.5 32L48 32C21.5 32 0 53.5 0 80L0 368c0 26.5 21.5 48 48 48l61.5 0c44 0 87.7 7.6 129.2 22.4l38.6 13.8c7 2.5 14.6 2.5 21.5 0l38.6-13.8c41.5-14.8 85.1-22.4 129.2-22.4l61.5 0c26.5 0 48-21.5 48-48l0-288c0-26.5-21.5-48-48-48l-61.5 0c-44 0-87.7 7.6-129.2 22.4L288 72zM0 488c0 13.3 10.7 24 24 24l67.7 0c32.6 0 65 4.4 96.4 13.1l83.8 23.3c11.1 3.1 22.9 2.7 33.8-1.2L345.4 533c38.9-13.9 79.8-21 121.1-21l85.5 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-85.5 0c-46.8 0-93.2 8-137.2 23.8L289.5 502c-1.6 .6-3.2 .6-4.8 .2l-83.8-23.3C165.3 469 128.6 464 91.7 464L24 464c-13.3 0-24 10.7-24 24z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Case Studies</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 512 512" fill="currentColor"><path d="M168 80c-13.3 0-24 10.7-24 24l0 304c0 8.4-1.4 16.5-4.1 24L440 432c13.3 0 24-10.7 24-24l0-304c0-13.3-10.7-24-24-24L168 80zM72 480c-39.8 0-72-32.2-72-72L0 112C0 98.7 10.7 88 24 88s24 10.7 24 24l0 296c0 13.3 10.7 24 24 24s24-10.7 24-24l0-304c0-39.8 32.2-72 72-72l272 0c39.8 0 72 32.2 72 72l0 304c0 39.8-32.2 72-72 72L72 480zM192 152c0-13.3 10.7-24 24-24l48 0c13.3 0 24 10.7 24 24l0 48c0 13.3-10.7 24-24 24l-48 0c-13.3 0-24-10.7-24-24l0-48zm152 24l48 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-48 0c-13.3 0-24-10.7-24-24s10.7-24 24-24zM216 256l176 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-176 0c-13.3 0-24-10.7-24-24s10.7-24 24-24zm0 80l176 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-176 0c-13.3 0-24-10.7-24-24s10.7-24 24-24z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Blog</span>
+                                </a>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-14">
+                        <span data-part="label">Docs</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-14" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li>
+                </ul>
+                <div class="pm-utils">
+                  <button class="pm-util" type="button" aria-label="Search">
+                    <svg viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
+                  </button>
+                  <button class="pm-util" type="button" aria-label="Ask AI">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1C8.28125 1 8.53125 1.1875 8.65625 1.4375L10.5312 5.46875L14.5625 7.34375C14.8125 7.46875 15 7.71875 15 8C15 8.3125 14.8125 8.5625 14.5625 8.6875L10.5312 10.5625L8.65625 14.5938C8.53125 14.8438 8.28125 15 8 15C7.6875 15 7.4375 14.8438 7.3125 14.5938L5.4375 10.5625L1.40625 8.6875C1.15625 8.5625 1 8.3125 1 8C1 7.71875 1.15625 7.46875 1.40625 7.34375L5.4375 5.46875L7.3125 1.4375C7.4375 1.1875 7.6875 1 8 1ZM8 3.5625L6.6875 6.34375C6.625 6.5 6.5 6.65625 6.3125 6.71875L3.53125 8L6.3125 9.3125C6.5 9.375 6.625 9.5 6.6875 9.6875L8 12.4688L9.28125 9.6875C9.34375 9.5 9.46875 9.375 9.65625 9.3125L12.4375 8L9.65625 6.71875C9.5 6.65625 9.34375 6.53125 9.28125 6.34375L8 3.5625Z"></path><path d="M2.87109 0.289062L3.57422 1.80078L5.08594 2.50391C5.17969 2.55078 5.25 2.64453 5.25 2.75C5.25 2.86719 5.17969 2.96094 5.08594 3.00781L3.57422 3.71094L2.87109 5.22266C2.82422 5.31641 2.73047 5.375 2.625 5.375C2.50781 5.375 2.41406 5.31641 2.36719 5.22266L1.66406 3.71094L0.152344 3.00781C0.0585938 2.96094 0 2.86719 0 2.75C0 2.64453 0.0585938 2.55078 0.152344 2.50391L1.66406 1.80078L2.36719 0.289062C2.41406 0.195312 2.50781 0.125 2.625 0.125C2.73047 0.125 2.82422 0.195312 2.87109 0.289062Z"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="pm-right">
+                <div class="fm pm-cta-fm" data-part="flyout" data-fm data-fm-hover>
+                  <button type="button" class="cursor-pointer inline-flex flex-col items-center justify-center font-sans no-underline overflow-hidden border-0 outline-none rounded-full bg-button-primary text-primary-on hover:bg-button-primary-hover focus-visible:shadow-focus-magenta transition-[background-color,box-shadow] duration-[var(--duration-fast)] whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none h-[var(--size-btn-md)] px-xl py-xs gap-0 fm-trigger">
+                    <span class="inline-flex items-center gap-xs">
+                      <svg class="size-[16px] shrink-0" viewBox="0 0 16.0002 16.0004" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.1003 16.0004H6.90013C4.74623 16.0004 3.00009 14.2544 3.00009 12.1005V6.90029C3.00009 4.74632 4.74623 3.00031 6.90013 3.00031H12.1003C14.2542 3.00031 16.0002 4.74632 16.0002 6.90029V12.1005C16.0002 14.2544 14.2542 16.0004 12.1003 16.0004ZM6.70218 5.00034C5.76214 5.00034 5.00012 5.76242 5.00012 6.70243C5.00012 7.64249 5.76214 8.40445 6.70218 8.40445C7.64221 8.40445 8.40423 7.64249 8.40423 6.70243C8.40423 5.76242 7.64221 5.00034 6.70218 5.00034ZM11.8743 9.14859C10.3688 9.14859 9.14837 10.369 9.14837 11.8745C9.14837 13.38 10.3688 14.6005 11.8743 14.6005C13.3798 14.6005 14.6002 13.38 14.6002 11.8745C14.6002 10.369 13.3798 9.14859 11.8743 9.14859ZM1.39994 2.80005C0.626816 2.80005 0 2.17326 0 1.40004C0 0.626797 0.626816 0 1.39994 0C2.17314 0 2.79994 0.626797 2.79994 1.40004C2.79994 2.17326 2.17314 2.80005 1.39994 2.80005Z"></path></svg>
+                      <span class="inline-flex items-center gap-micro">
+                        <span data-part="label" class="text-btn font-btn leading-btn tracking-[0]">Start for Free</span>
+                        <span class="inline-flex size-[16px] shrink-0 items-center justify-center">
+                          <svg class="w-[8.745px] h-[5.271px]" viewBox="0 0 8.745 5.27051" fill="currentColor" aria-hidden="true"><path d="M3.75727 5.00391L0.257268 1.50391C0.0111746 1.25781 -0.0708567 0.875 0.065862 0.546875C0.202581 0.21875 0.530706 0 0.886175 0H7.88617C8.24164 0 8.54242 0.21875 8.67914 0.546875C8.81586 0.875 8.73383 1.25781 8.48774 1.50391L4.98774 5.00391C4.65961 5.35938 4.08539 5.35938 3.75727 5.00391Z"></path></svg>
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                  <div class="fm-panel fm-end is-bare" data-part="panel" id="fm-demo-15" inert>
+                    <div class="fm-panel-inner">
+                    </div>
+                  </div>
+                </div>
+                <!--
+                The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                works by stamping a data attribute on the elements this component renders,
+                and slotted content belongs to the caller, so it never gets one.
+                The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                to carry each rule verbatim for check:parity, and `:global()` is not a real
+                pseudo-class, so the browser drops the whole rule there. On FormCard that
+                costs a `max-width`. Here it would cost exactly the thing this block exists to
+                show. `is:global` emits plain CSS instead, which is valid in both places.
+                Kept to one distinctive class so the global scope stays narrow.
+                -->
+                <button type="button" class="pm-burger" aria-expanded="false" aria-controls="pmmenu-demo-7" aria-label="Product menu">
+                  <svg class="pm-burger-icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z"></path></svg>
+                </button>
+              </div>
+            </div>
+          </nav>
+          <!--
+          THE OTHER HALF OF THAT BREAKPOINT, and it has to be global. The label is
+          NugetButton's, and Astro's scoping stamps a different `data-astro-cid` on that
+          component's elements than on this one's — so a scoped `.pm-right
+          [data-part='label']` compiles to a selector requiring THIS component's id on
+          the label and matches nothing. Measured, not guessed: with the rule scoped, the
+          label read `position: static` at 320/375/433 and the bar's content was cut at
+          391px inside 320.
+          `is:global` rather than `:global()`, the same choice FlyoutMenu records: the
+          docs page carries every rule verbatim for check:parity, and `:global()` is not
+          a real pseudo-class, so the browser would drop the whole rule there — costing
+          the docs page exactly the behaviour this rule exists to show.
+          Kept to one selector, under `.pm-right`, inside the media query. The rule stays
+          HERE rather than in NugetButton because 434 is this bar's number — brand + CTA
+          + burger — and a button has no business owning a breakpoint measured from a
+          layout it is only a part of. Ball's call, 2026-08-19.
+          -->
+        </div>
+        <!-- /demo:dropdown-resources -->
+      </div></div>
+    </div>
+
+    <div class="sect"><h2 class="sect-h">Docs dropdown</h2>
+      <div class="sect-sub"><a href="https://www.figma.com/design/Yjom8rPbyL5U1wtwOLkgtU/Iron-Software-Design-System?node-id=1852-1177">1852:1177</a> &mdash; 250 wide. Eight rows (API Reference opens elsewhere and says so with a ↗) over a tinted foot, Product Changelog.</div>
+      <div class="frame"><div class="frame-scroll">
+        <!-- demo:dropdown-docs -->
+        <div class="pmd-stage pmd-stage--docs">
+          <nav class="pm" aria-label="Product">
+            <div class="pm-bar">
+              <a class="pm-brand" href="/">
+                <img class="pm-mark" src="assets/mark-pdf.svg" alt="" width="40" height="40">
+                <span class="pm-name"><b>IRON</b><span class="pm-name-hl">PDF</span></span>
+                <span class="pm-runtime">for .NET</span>
+                <svg class="pm-caret" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+              </a>
+              <div class="pm-center" id="pmmenu-demo-8">
+                <ul class="pm-menu">
+                  <li>
+                    <a class="pm-item is-active" href="#" aria-current="page">
+                      Home
+                    </a>
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-16">
+                        <span data-part="label">Pricing</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-16" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-17">
+                        <span data-part="label">Features</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-17" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-18">
+                        <span data-part="label">Resources</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-18" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm is-open pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="true" aria-controls="fm-demo-19">
+                        <span data-part="label">Docs</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-19">
+                        <div class="fm-panel-inner">
+                          <div class="mnp ds-onemode mnp--tab mnp--foot" style="--mnp-w: 250px" role="group" aria-label="Docs" data-part="menu-panel">
+                            <ul class="mnp-list">
+                              <li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 512 512" fill="currentColor"><path d="M511.9 19.3c-1.9-9.5-9.3-16.9-18.8-18.8-45-9-114-14.7-180.7 19.7-40 20.7-77.3 54.8-107.7 107.8l-81.1 0c-16.9 0-32.5 8.8-41.2 23.3L29.5 239.5C16.7 260.9 32.1 288 56.9 288l103.5 0c35.3 0 64 28.7 64 64l0 103.5c0 24.9 27.1 40.2 48.5 27.4L361.1 430c14.5-8.7 23.3-24.3 23.3-41.2l0-81.1c53.1-30.4 87.2-67.7 107.8-107.7 34.4-66.7 28.7-135.7 19.7-180.7zM336.4 331.1l0 57.8-64 38.4 0-74.5c23.3-6.4 44.6-13.6 64-21.6zm-74-25.4c-11.2-24.6-31-44.5-55.7-55.7 30.6-109.9 79.9-162.5 127.7-187.2 45.9-23.7 94.6-23.8 133.2-18.1 5.8 38.6 5.6 87.3-18.1 133.2-24.7 47.8-77.3 97.1-187.2 127.7zM159.7 240l-74.5 0 38.4-64 57.8 0c-8 19.4-15.2 40.7-21.6 64zm248.7-96a40 40 0 1 0 -80 0 40 40 0 1 0 80 0zM152.8 473.6c31.5-31.5 31.5-82.5 0-114s-82.5-31.5-114 0c-31.3 31.3-37.5 92-38.3 126.4-.4 14.6 11.2 26.2 25.9 25.9 34.5-.8 95.1-7 126.4-38.3zm-40.6-32c-10.1 10.1-28.5 13-41.3 13.7-8 .5-14.3-5.9-13.9-13.9 .7-12.8 3.7-31.2 13.7-41.3 11.4-11.4 30-11.4 41.4 0s11.4 30 0 41.4z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Get Started</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 640 512" fill="currentColor"><path d="M344-8c0-13.3-10.7-24-24-24S296-21.3 296-8l0 72-104 0c-53 0-96 43-96 96l0 224c0 53 43 96 96 96l256 0c53 0 96-43 96-96l0-224c0-53-43-96-96-96l-104 0 0-72zM320 112l128 0c26.5 0 48 21.5 48 48l0 224c0 26.5-21.5 48-48 48l-256 0c-26.5 0-48-21.5-48-48l0-224c0-26.5 21.5-48 48-48l128 0zM176 360c0 13.3 10.7 24 24 24l32 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-32 0c-13.3 0-24 10.7-24 24zm112 0c0 13.3 10.7 24 24 24l16 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0c-13.3 0-24 10.7-24 24zm96 0c0 13.3 10.7 24 24 24l32 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-32 0c-13.3 0-24 10.7-24 24zM240 288a48 48 0 1 0 0-96 48 48 0 1 0 0 96zm208-48a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zM48 216c0-13.3-10.7-24-24-24S0 202.7 0 216L0 328c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112zm568-24c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">AI Agents</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 576 512" fill="currentColor"><path d="M318.8 38.1C309 34.1 298.6 32 288 32s-21 2.1-30.8 6.1L14.8 137.9C5.8 141.6 0 150.3 0 160L0 456c0 13.3 10.7 24 24 24s24-10.7 24-24l0-260.2 48 19.8 0 168.5c0 53 86 96 192 96s192-43 192-96l0-168.5 81.2-33.4c9-3.7 14.8-12.4 14.8-22.1s-5.8-18.4-14.8-22.1L318.8 38.1zM144 384l0-148.7 113.2 46.6c9.8 4 20.2 6.1 30.8 6.1s21-2.1 30.8-6.1L432 235.3 432 384c0 .1 0 .1 0 .3s-.1 .4-.3 .9c-.4 .9-1.3 2.7-3.4 5.2-4.4 5.2-12.6 11.9-26 18.6-26.8 13.4-67.1 23-114.3 23s-87.5-9.7-114.3-23c-13.4-6.7-21.6-13.4-26-18.6-2.1-2.5-3-4.3-3.4-5.2-.2-.5-.3-.8-.3-.9s0-.2 0-.3zM87.2 160L275.5 82.5c4-1.6 8.2-2.5 12.5-2.5s8.5 .8 12.5 2.5L488.8 160 300.5 237.5c-4 1.6-8.2 2.5-12.5 2.5s-8.5-.8-12.5-2.5L87.2 160z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Tutorials</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 512 512" fill="currentColor"><path d="M464 256a208 208 0 1 0 -416 0 208 208 0 1 0 416 0zM0 256a256 256 0 1 1 512 0 256 256 0 1 1 -512 0zm256-80c-17.7 0-32 14.3-32 32 0 13.3-10.7 24-24 24s-24-10.7-24-24c0-44.2 35.8-80 80-80s80 35.8 80 80c0 47.2-36 67.2-56 74.5l0 3.8c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-8.1c0-20.5 14.8-35.2 30.1-40.2 6.4-2.1 13.2-5.5 18.2-10.3 4.3-4.2 7.7-10 7.7-19.6 0-17.7-14.3-32-32-32zM224 368a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">How-Tos</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 576 512" fill="currentColor"><path d="M337.1 16.9c3.9-12.7 17.4-19.7 30-15.8s19.7 17.4 15.8 30l-144 464c-3.9 12.7-17.4 19.7-30 15.8s-19.7-17.4-15.8-30l144-464zM145 135c9.4 9.4 9.4 24.6 0 33.9l-87 87 87 87c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0L7 273c-9.4-9.4-9.4-24.6 0-33.9L111 135c9.4-9.4 24.6-9.4 33.9 0zM431 135c9.4-9.4 24.6-9.4 33.9 0L569 239c9.4 9.4 9.4 24.6 0 33.9L465 377c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l87-87-87-87c-9.4-9.4-9.4-24.6 0-33.9z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Code Examples</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 576 512" fill="currentColor"><path d="M472 80c8.8 0 16 7.2 16 16l0 256c0 8.8-7.2 16-16 16L88 368c-8.8 0-16-7.2-16-16L72 96c0-8.8 7.2-16 16-16l384 0zM88 32C52.7 32 24 60.7 24 96l0 256c0 35.3 28.7 64 64 64l115.7 0-8 48-51.7 0c-13.3 0-24 10.7-24 24s10.7 24 24 24l272 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-51.7 0-8-48 115.7 0c35.3 0 64-28.7 64-64l0-256c0-35.3-28.7-64-64-64L88 32zM244.3 464l8-48 55.3 0 8 48-71.3 0zM249 193c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-48 48c-9.4 9.4-9.4 24.6 0 33.9l48 48c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-31-31 31-31zM361 159c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l31 31-31 31c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l48-48c9.4-9.4 9.4-24.6 0-33.9l-48-48z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Online Demo</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 576 512" fill="currentColor"><path d="M208 168c0-92.8 75.2-168 168-168 27.1 0 52.8 6.4 75.5 17.9 6.9 3.5 11.7 10 12.9 17.6s-1.3 15.3-6.7 20.8l-73.7 73.7 0 30.1 30.1 0 73.7-73.7c5.4-5.4 13.2-7.9 20.8-6.7s14.2 6 17.6 12.9c11.4 22.7 17.9 48.4 17.9 75.5 0 92.8-75.2 168-168 168-16.6 0-32.7-2.4-47.9-6.9L152.6 504.6c-31.2 31.2-81.9 31.2-113.1 0s-31.2-81.9 0-113.1L214.9 215.9c-4.5-15.2-6.9-31.3-6.9-47.9zM376 48c-66.3 0-120 53.7-120 120 0 16 3.1 31.3 8.8 45.2 3.6 8.9 1.6 19.2-5.3 26l-186.2 186.2 0 0c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L304.8 284.5c6.8-6.8 17.1-8.9 26-5.3 13.9 5.7 29.2 8.8 45.2 8.8 66.3 0 120-53.7 120-120 0-6.9-.6-13.7-1.7-20.3L441 201c-4.5 4.5-10.6 7-17 7l-64 0c-13.3 0-24-10.7-24-24l0-64c0-6.4 2.5-12.5 7-17l53.3-53.3C389.7 48.6 382.9 48 376 48z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">Troubleshooting</span>
+                                </a>
+                              </li><li>
+                                <a class="mnp-row" href="#" data-row>
+                                  <span class="mnp-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 448 512" fill="currentColor"><path d="M120-32c13.3 0 24 10.7 24 24l0 104 160 0 0-104c0-13.3 10.7-24 24-24s24 10.7 24 24l0 104 72 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-8 0 0 80c0 97.9-73.3 178.7-168 190.5l0 73.5c0 13.3-10.7 24-24 24s-24-10.7-24-24l0-73.5C105.3 402.7 32 321.9 32 224l0-80-8 0c-13.3 0-24-10.7-24-24S10.7 96 24 96L96 96 96-8c0-13.3 10.7-24 24-24zM80 144l0 80c0 79.5 64.5 144 144 144s144-64.5 144-144l0-80-288 0z"></path></svg>
+                                  </span>
+                                  <span class="mnp-label">API Reference</span>
+                                  <span class="mnp-ext" aria-hidden="true">
+                                    <svg viewBox="0 0 448 512" fill="currentColor"><path d="M384 32c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 96C0 60.7 28.7 32 64 32l320 0zM272 296c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24l-112 0c-13.3 0-24 10.7-24 24s10.7 24 24 24l54.1 0-103 103c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l103-103 0 54.1z"></path></svg>
+                                  </span>
+                                </a>
+                              </li>
+                            </ul>
+                            <div class="mnp-tint mnp-tint--foot"><a class="mnp-row" href="#" data-row>
+                                <span class="mnp-icon" aria-hidden="true">
+                                  <svg viewBox="0 0 512 512" fill="currentColor"><path d="M109 108.9c81.2-81.2 212.9-81.2 294.2 0l27.1 27.1-78.2 0c-13.3 0-24 10.7-24 24s10.7 24 24 24l136.1 0c13.3 0 24-10.7 24-24l0-136c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 78.1-27.1-27.1c-100-100-262.1-100-362 0-43.2 43.2-67.8 98.1-73.6 154.5-1.4 13.2 8.2 25 21.4 26.3s25-8.2 26.3-21.4C54 188.6 73.9 144.1 109 108.9zM510.7 282.5c1.4-13.2-8.2-25-21.4-26.3s-25 8.2-26.3 21.4c-4.7 45.8-24.7 90.4-59.8 125.5-81.2 81.2-212.9 81.2-294.2 0l-27.1-27.1 78.2 0c13.3 0 24-10.7 24-24s-10.7-24-24-24L24 328c-13.3 0-24 10.7-24 24L0 488c0 13.3 10.7 24 24 24s24-10.7 24-24l0-78.1 27.1 27.1c100 100 262.1 100 362 0 43.2-43.2 67.8-98.1 73.6-154.5z"></path></svg>
+                                </span>
+                                <span class="mnp-label">Product Changelog</span>
+                              </a></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li>
+                </ul>
+                <div class="pm-utils">
+                  <button class="pm-util" type="button" aria-label="Search">
+                    <svg viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
+                  </button>
+                  <button class="pm-util" type="button" aria-label="Ask AI">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1C8.28125 1 8.53125 1.1875 8.65625 1.4375L10.5312 5.46875L14.5625 7.34375C14.8125 7.46875 15 7.71875 15 8C15 8.3125 14.8125 8.5625 14.5625 8.6875L10.5312 10.5625L8.65625 14.5938C8.53125 14.8438 8.28125 15 8 15C7.6875 15 7.4375 14.8438 7.3125 14.5938L5.4375 10.5625L1.40625 8.6875C1.15625 8.5625 1 8.3125 1 8C1 7.71875 1.15625 7.46875 1.40625 7.34375L5.4375 5.46875L7.3125 1.4375C7.4375 1.1875 7.6875 1 8 1ZM8 3.5625L6.6875 6.34375C6.625 6.5 6.5 6.65625 6.3125 6.71875L3.53125 8L6.3125 9.3125C6.5 9.375 6.625 9.5 6.6875 9.6875L8 12.4688L9.28125 9.6875C9.34375 9.5 9.46875 9.375 9.65625 9.3125L12.4375 8L9.65625 6.71875C9.5 6.65625 9.34375 6.53125 9.28125 6.34375L8 3.5625Z"></path><path d="M2.87109 0.289062L3.57422 1.80078L5.08594 2.50391C5.17969 2.55078 5.25 2.64453 5.25 2.75C5.25 2.86719 5.17969 2.96094 5.08594 3.00781L3.57422 3.71094L2.87109 5.22266C2.82422 5.31641 2.73047 5.375 2.625 5.375C2.50781 5.375 2.41406 5.31641 2.36719 5.22266L1.66406 3.71094L0.152344 3.00781C0.0585938 2.96094 0 2.86719 0 2.75C0 2.64453 0.0585938 2.55078 0.152344 2.50391L1.66406 1.80078L2.36719 0.289062C2.41406 0.195312 2.50781 0.125 2.625 0.125C2.73047 0.125 2.82422 0.195312 2.87109 0.289062Z"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="pm-right">
+                <div class="fm pm-cta-fm" data-part="flyout" data-fm data-fm-hover>
+                  <button type="button" class="cursor-pointer inline-flex flex-col items-center justify-center font-sans no-underline overflow-hidden border-0 outline-none rounded-full bg-button-primary text-primary-on hover:bg-button-primary-hover focus-visible:shadow-focus-magenta transition-[background-color,box-shadow] duration-[var(--duration-fast)] whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none h-[var(--size-btn-md)] px-xl py-xs gap-0 fm-trigger">
+                    <span class="inline-flex items-center gap-xs">
+                      <svg class="size-[16px] shrink-0" viewBox="0 0 16.0002 16.0004" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.1003 16.0004H6.90013C4.74623 16.0004 3.00009 14.2544 3.00009 12.1005V6.90029C3.00009 4.74632 4.74623 3.00031 6.90013 3.00031H12.1003C14.2542 3.00031 16.0002 4.74632 16.0002 6.90029V12.1005C16.0002 14.2544 14.2542 16.0004 12.1003 16.0004ZM6.70218 5.00034C5.76214 5.00034 5.00012 5.76242 5.00012 6.70243C5.00012 7.64249 5.76214 8.40445 6.70218 8.40445C7.64221 8.40445 8.40423 7.64249 8.40423 6.70243C8.40423 5.76242 7.64221 5.00034 6.70218 5.00034ZM11.8743 9.14859C10.3688 9.14859 9.14837 10.369 9.14837 11.8745C9.14837 13.38 10.3688 14.6005 11.8743 14.6005C13.3798 14.6005 14.6002 13.38 14.6002 11.8745C14.6002 10.369 13.3798 9.14859 11.8743 9.14859ZM1.39994 2.80005C0.626816 2.80005 0 2.17326 0 1.40004C0 0.626797 0.626816 0 1.39994 0C2.17314 0 2.79994 0.626797 2.79994 1.40004C2.79994 2.17326 2.17314 2.80005 1.39994 2.80005Z"></path></svg>
+                      <span class="inline-flex items-center gap-micro">
+                        <span data-part="label" class="text-btn font-btn leading-btn tracking-[0]">Start for Free</span>
+                        <span class="inline-flex size-[16px] shrink-0 items-center justify-center">
+                          <svg class="w-[8.745px] h-[5.271px]" viewBox="0 0 8.745 5.27051" fill="currentColor" aria-hidden="true"><path d="M3.75727 5.00391L0.257268 1.50391C0.0111746 1.25781 -0.0708567 0.875 0.065862 0.546875C0.202581 0.21875 0.530706 0 0.886175 0H7.88617C8.24164 0 8.54242 0.21875 8.67914 0.546875C8.81586 0.875 8.73383 1.25781 8.48774 1.50391L4.98774 5.00391C4.65961 5.35938 4.08539 5.35938 3.75727 5.00391Z"></path></svg>
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                  <div class="fm-panel fm-end is-bare" data-part="panel" id="fm-demo-20" inert>
+                    <div class="fm-panel-inner">
+                    </div>
+                  </div>
+                </div>
+                <!--
+                The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                works by stamping a data attribute on the elements this component renders,
+                and slotted content belongs to the caller, so it never gets one.
+                The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                to carry each rule verbatim for check:parity, and `:global()` is not a real
+                pseudo-class, so the browser drops the whole rule there. On FormCard that
+                costs a `max-width`. Here it would cost exactly the thing this block exists to
+                show. `is:global` emits plain CSS instead, which is valid in both places.
+                Kept to one distinctive class so the global scope stays narrow.
+                -->
+                <button type="button" class="pm-burger" aria-expanded="false" aria-controls="pmmenu-demo-8" aria-label="Product menu">
+                  <svg class="pm-burger-icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z"></path></svg>
+                </button>
+              </div>
+            </div>
+          </nav>
+          <!--
+          THE OTHER HALF OF THAT BREAKPOINT, and it has to be global. The label is
+          NugetButton's, and Astro's scoping stamps a different `data-astro-cid` on that
+          component's elements than on this one's — so a scoped `.pm-right
+          [data-part='label']` compiles to a selector requiring THIS component's id on
+          the label and matches nothing. Measured, not guessed: with the rule scoped, the
+          label read `position: static` at 320/375/433 and the bar's content was cut at
+          391px inside 320.
+          `is:global` rather than `:global()`, the same choice FlyoutMenu records: the
+          docs page carries every rule verbatim for check:parity, and `:global()` is not
+          a real pseudo-class, so the browser would drop the whole rule there — costing
+          the docs page exactly the behaviour this rule exists to show.
+          Kept to one selector, under `.pm-right`, inside the media query. The rule stays
+          HERE rather than in NugetButton because 434 is this bar's number — brand + CTA
+          + burger — and a button has no business owning a breakpoint measured from a
+          layout it is only a part of. Ball's call, 2026-08-19.
+          -->
+        </div>
+        <!-- /demo:dropdown-docs -->
+      </div></div>
+    </div>
+
+    <div class="sect"><h2 class="sect-h">Start for Free dropdown</h2>
+      <div class="sect-sub"><a href="https://www.figma.com/design/Yjom8rPbyL5U1wtwOLkgtU/Iron-Software-Design-System?node-id=1852-1178">1852:1178</a> &mdash; 210 wide, a detached card under the NugetButton pill: Start Free Trial as a tinted lead, then NuGet, DLL and the Windows installer. The pill is still the DS NugetButton, passed to FlyoutMenu through its <code>trigger</code> slot.</div>
+      <div class="frame"><div class="frame-scroll">
+        <!-- demo:dropdown-cta -->
+        <div class="pmd-stage pmd-stage--cta">
+          <nav class="pm" aria-label="Product">
+            <div class="pm-bar">
+              <a class="pm-brand" href="/">
+                <img class="pm-mark" src="assets/mark-pdf.svg" alt="" width="40" height="40">
+                <span class="pm-name"><b>IRON</b><span class="pm-name-hl">PDF</span></span>
+                <span class="pm-runtime">for .NET</span>
+                <svg class="pm-caret" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+              </a>
+              <div class="pm-center" id="pmmenu-demo-9">
+                <ul class="pm-menu">
+                  <li>
+                    <a class="pm-item is-active" href="#" aria-current="page">
+                      Home
+                    </a>
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-21">
+                        <span data-part="label">Pricing</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-21" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-22">
+                        <span data-part="label">Features</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-22" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-23">
+                        <span data-part="label">Resources</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-23" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li><li>
+                    <div class="fm pm-dd" data-part="flyout" data-fm data-fm-hover>
+                      <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded="false" aria-controls="fm-demo-24">
+                        <span data-part="label">Docs</span>
+                        <svg class="fm-caret fm-caret--chevron" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
+                      </button>
+                      <div class="fm-panel fm-start is-bare" data-part="panel" id="fm-demo-24" inert>
+                        <div class="fm-panel-inner">
+                        </div>
+                      </div>
+                    </div>
+                    <!--
+                    The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                    works by stamping a data attribute on the elements this component renders,
+                    and slotted content belongs to the caller, so it never gets one.
+                    The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                    to carry each rule verbatim for check:parity, and `:global()` is not a real
+                    pseudo-class, so the browser drops the whole rule there. On FormCard that
+                    costs a `max-width`. Here it would cost exactly the thing this block exists to
+                    show. `is:global` emits plain CSS instead, which is valid in both places.
+                    Kept to one distinctive class so the global scope stays narrow.
+                    -->
+                  </li>
+                </ul>
+                <div class="pm-utils">
+                  <button class="pm-util" type="button" aria-label="Search">
+                    <svg viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
+                  </button>
+                  <button class="pm-util" type="button" aria-label="Ask AI">
+                    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1C8.28125 1 8.53125 1.1875 8.65625 1.4375L10.5312 5.46875L14.5625 7.34375C14.8125 7.46875 15 7.71875 15 8C15 8.3125 14.8125 8.5625 14.5625 8.6875L10.5312 10.5625L8.65625 14.5938C8.53125 14.8438 8.28125 15 8 15C7.6875 15 7.4375 14.8438 7.3125 14.5938L5.4375 10.5625L1.40625 8.6875C1.15625 8.5625 1 8.3125 1 8C1 7.71875 1.15625 7.46875 1.40625 7.34375L5.4375 5.46875L7.3125 1.4375C7.4375 1.1875 7.6875 1 8 1ZM8 3.5625L6.6875 6.34375C6.625 6.5 6.5 6.65625 6.3125 6.71875L3.53125 8L6.3125 9.3125C6.5 9.375 6.625 9.5 6.6875 9.6875L8 12.4688L9.28125 9.6875C9.34375 9.5 9.46875 9.375 9.65625 9.3125L12.4375 8L9.65625 6.71875C9.5 6.65625 9.34375 6.53125 9.28125 6.34375L8 3.5625Z"></path><path d="M2.87109 0.289062L3.57422 1.80078L5.08594 2.50391C5.17969 2.55078 5.25 2.64453 5.25 2.75C5.25 2.86719 5.17969 2.96094 5.08594 3.00781L3.57422 3.71094L2.87109 5.22266C2.82422 5.31641 2.73047 5.375 2.625 5.375C2.50781 5.375 2.41406 5.31641 2.36719 5.22266L1.66406 3.71094L0.152344 3.00781C0.0585938 2.96094 0 2.86719 0 2.75C0 2.64453 0.0585938 2.55078 0.152344 2.50391L1.66406 1.80078L2.36719 0.289062C2.41406 0.195312 2.50781 0.125 2.625 0.125C2.73047 0.125 2.82422 0.195312 2.87109 0.289062Z"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="pm-right">
+                <div class="fm is-open pm-cta-fm" data-part="flyout" data-fm data-fm-hover>
+                  <button type="button" class="cursor-pointer inline-flex flex-col items-center justify-center font-sans no-underline overflow-hidden border-0 outline-none rounded-full bg-button-primary text-primary-on hover:bg-button-primary-hover focus-visible:shadow-focus-magenta transition-[background-color,box-shadow] duration-[var(--duration-fast)] whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none h-[var(--size-btn-md)] px-xl py-xs gap-0 fm-trigger">
+                    <span class="inline-flex items-center gap-xs">
+                      <svg class="size-[16px] shrink-0" viewBox="0 0 16.0002 16.0004" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.1003 16.0004H6.90013C4.74623 16.0004 3.00009 14.2544 3.00009 12.1005V6.90029C3.00009 4.74632 4.74623 3.00031 6.90013 3.00031H12.1003C14.2542 3.00031 16.0002 4.74632 16.0002 6.90029V12.1005C16.0002 14.2544 14.2542 16.0004 12.1003 16.0004ZM6.70218 5.00034C5.76214 5.00034 5.00012 5.76242 5.00012 6.70243C5.00012 7.64249 5.76214 8.40445 6.70218 8.40445C7.64221 8.40445 8.40423 7.64249 8.40423 6.70243C8.40423 5.76242 7.64221 5.00034 6.70218 5.00034ZM11.8743 9.14859C10.3688 9.14859 9.14837 10.369 9.14837 11.8745C9.14837 13.38 10.3688 14.6005 11.8743 14.6005C13.3798 14.6005 14.6002 13.38 14.6002 11.8745C14.6002 10.369 13.3798 9.14859 11.8743 9.14859ZM1.39994 2.80005C0.626816 2.80005 0 2.17326 0 1.40004C0 0.626797 0.626816 0 1.39994 0C2.17314 0 2.79994 0.626797 2.79994 1.40004C2.79994 2.17326 2.17314 2.80005 1.39994 2.80005Z"></path></svg>
+                      <span class="inline-flex items-center gap-micro">
+                        <span data-part="label" class="text-btn font-btn leading-btn tracking-[0]">Start for Free</span>
+                        <span class="inline-flex size-[16px] shrink-0 items-center justify-center">
+                          <svg class="w-[8.745px] h-[5.271px]" viewBox="0 0 8.745 5.27051" fill="currentColor" aria-hidden="true"><path d="M3.75727 5.00391L0.257268 1.50391C0.0111746 1.25781 -0.0708567 0.875 0.065862 0.546875C0.202581 0.21875 0.530706 0 0.886175 0H7.88617C8.24164 0 8.54242 0.21875 8.67914 0.546875C8.81586 0.875 8.73383 1.25781 8.48774 1.50391L4.98774 5.00391C4.65961 5.35938 4.08539 5.35938 3.75727 5.00391Z"></path></svg>
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                  <div class="fm-panel fm-end is-bare" data-part="panel" id="fm-demo-25">
+                    <div class="fm-panel-inner">
+                      <div class="mnp ds-onemode mnp--card mnp--lead" style="--mnp-w: 210px" role="group" aria-label="Start for Free" data-part="menu-panel">
+                        <div class="mnp-tint mnp-tint--lead"><a class="mnp-row" href="#" data-row>
+                            <span class="mnp-icon" aria-hidden="true">
+                              <svg viewBox="0 0 512 512" fill="currentColor"><path d="M336 352c97.2 0 176-78.8 176-176S433.2 0 336 0 160 78.8 160 176c0 18.7 2.9 36.8 8.3 53.7L7 391c-4.5 4.5-7 10.6-7 17l0 80c0 13.3 10.7 24 24 24l80 0c13.3 0 24-10.7 24-24l0-40 40 0c13.3 0 24-10.7 24-24l0-40 40 0c6.4 0 12.5-2.5 17-7l33.3-33.3c16.9 5.4 35 8.3 53.7 8.3zM376 96a40 40 0 1 1 0 80 40 40 0 1 1 0-80z"></path></svg>
+                            </span>
+                            <span class="mnp-label">Start Free Trial</span>
+                          </a></div>
+                        <ul class="mnp-list">
+                          <li>
+                            <a class="mnp-row" href="#" data-row>
+                              <span class="mnp-icon" aria-hidden="true">
+                                <svg class="mnp-mark" viewBox="0 0 24 24" fill="currentColor">
+                                  <path d="M5.39683 6.79363C6.16827 6.79363 6.79365 6.16826 6.79365 5.39682C6.79365 4.62538 6.16827 4 5.39683 4C4.62538 4 4 4.62538 4 5.39682C4 6.16826 4.62538 6.79363 5.39683 6.79363Z"></path>
+                                  <path fill-rule="evenodd" clip-rule="evenodd" d="M16.1144 7.04782H10.9333C8.78737 7.04782 7.04773 8.78745 7.04773 10.9334V16.1144C7.04773 18.2604 8.78737 20 10.9333 20H16.1144C18.2604 20 20 18.2604 20 16.1144V10.9334C20 8.78745 18.2604 7.04782 16.1144 7.04782ZM10.6971 12.404C11.6396 12.404 12.4037 11.6399 12.4037 10.6973C12.4037 9.75478 11.6396 8.99068 10.6971 8.99068C9.7545 8.99068 8.9904 9.75478 8.9904 10.6973C8.9904 11.6399 9.7545 12.404 10.6971 12.404ZM18.6165 15.8833C18.6165 17.3928 17.3928 18.6166 15.8832 18.6166C14.3736 18.6166 13.1499 17.3928 13.1499 15.8833C13.1499 14.3737 14.3736 13.1499 15.8832 13.1499C17.3928 13.1499 18.6165 14.3737 18.6165 15.8833Z"></path>
+                                </svg>
+                              </span>
+                              <span class="mnp-label">NuGet Download</span>
+                            </a>
+                          </li><li>
+                            <a class="mnp-row" href="#" data-row>
+                              <span class="mnp-icon" aria-hidden="true">
+                                <svg viewBox="0 0 448 512" fill="currentColor"><path d="M256 32c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 210.7-41.4-41.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l96 96c12.5 12.5 32.8 12.5 45.3 0l96-96c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 242.7 256 32zM64 320c-35.3 0-64 28.7-64 64l0 32c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-32c0-35.3-28.7-64-64-64l-46.9 0-56.6 56.6c-31.2 31.2-81.9 31.2-113.1 0L110.9 320 64 320zm304 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"></path></svg>
+                              </span>
+                              <span class="mnp-label">DLL Download</span>
+                            </a>
+                          </li><li>
+                            <a class="mnp-row" href="#" data-row>
+                              <span class="mnp-icon" aria-hidden="true">
+                                <svg class="mnp-mark" viewBox="0 0 24 24" fill="currentColor">
+                                  <path d="M4 7.83914V4.09946C4 4.01124 4 4 4.09946 4H11.5563C11.667 4 11.6774 4 11.6774 4.1107V11.5676C11.6774 11.6783 11.6774 11.6783 11.5563 11.6783H4.09946C4.01124 11.6783 4 11.6783 4 11.5779V7.83914ZM7.83914 20H4.09946C4.01124 20 4 20 4 19.8997V12.5103C4 12.3996 4 12.3996 4.1107 12.3996H11.5788C11.667 12.3996 11.6783 12.3996 11.6783 12.499V19.9109C11.6783 19.9888 11.6783 20 11.5779 20H7.83914ZM20 7.83914V11.5667C20 11.667 20 11.667 19.8997 11.667H12.499C12.4108 11.667 12.3883 11.667 12.3883 11.5676V4.09946C12.3883 4.02162 12.3883 4.01124 12.4878 4.01124H19.8218C20 4.01124 20 4.01124 20 4.18854V7.83914ZM12.4212 16.1946V12.499C12.4212 12.4212 12.4212 12.3996 12.5103 12.4212H19.9663C19.9888 12.4212 19.9663 12.499 19.9663 12.544V19.9109C19.9688 19.9201 19.9688 19.9298 19.9662 19.9389C19.9636 19.9481 19.9585 19.9563 19.9516 19.9628C19.9451 19.9698 19.9368 19.9748 19.9277 19.9774C19.9185 19.98 19.9088 19.9801 19.8997 19.9775H12.467C12.467 19.9775 12.3892 19.9775 12.4004 19.8997V16.1946H12.4212Z"></path>
+                                </svg>
+                              </span>
+                              <span class="mnp-label">Windows Installer</span>
+                            </a>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!--
+                The stagger has to reach SLOTTED children, and Astro's scoping cannot: it
+                works by stamping a data attribute on the elements this component renders,
+                and slotted content belongs to the caller, so it never gets one.
+                The usual answer is `:global(*)`, and FormCard uses it — but a docs page has
+                to carry each rule verbatim for check:parity, and `:global()` is not a real
+                pseudo-class, so the browser drops the whole rule there. On FormCard that
+                costs a `max-width`. Here it would cost exactly the thing this block exists to
+                show. `is:global` emits plain CSS instead, which is valid in both places.
+                Kept to one distinctive class so the global scope stays narrow.
+                -->
+                <button type="button" class="pm-burger" aria-expanded="false" aria-controls="pmmenu-demo-9" aria-label="Product menu">
+                  <svg class="pm-burger-icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z"></path></svg>
+                </button>
+              </div>
+            </div>
+          </nav>
+          <!--
+          THE OTHER HALF OF THAT BREAKPOINT, and it has to be global. The label is
+          NugetButton's, and Astro's scoping stamps a different `data-astro-cid` on that
+          component's elements than on this one's — so a scoped `.pm-right
+          [data-part='label']` compiles to a selector requiring THIS component's id on
+          the label and matches nothing. Measured, not guessed: with the rule scoped, the
+          label read `position: static` at 320/375/433 and the bar's content was cut at
+          391px inside 320.
+          `is:global` rather than `:global()`, the same choice FlyoutMenu records: the
+          docs page carries every rule verbatim for check:parity, and `:global()` is not
+          a real pseudo-class, so the browser would drop the whole rule there — costing
+          the docs page exactly the behaviour this rule exists to show.
+          Kept to one selector, under `.pm-right`, inside the media query. The rule stays
+          HERE rather than in NugetButton because 434 is this bar's number — brand + CTA
+          + burger — and a button has no business owning a breakpoint measured from a
+          layout it is only a part of. Ball's call, 2026-08-19.
+          -->
+        </div>
+        <!-- /demo:dropdown-cta -->
+      </div></div>
+    </div>
+
     <div class="sect"><h2 class="sect-h">Props</h2>
       <!-- props:ProductMenu -->
       <div data-ds-table-wrap class="relative w-full overflow-x-auto rounded-xl border border-border bg-bg-card"><table data-ds-table="ptable" class="w-full border-collapse text-left font-sans text-caption leading-caption text-text-support [&_thead]:bg-bg-section [&_thead_th]:font-medium [&_thead_th]:border-b [&_thead_th]:border-border [&_tbody_tr]:border-b [&_tbody_tr]:border-border [&_tbody_tr:last-child]:border-b-0 [&_tbody_th]:font-medium [&_tbody_th]:text-text-heading [&_tbody_th]:whitespace-nowrap [&_tbody]:text-text-body [&_tfoot]:font-label-strong [&_tfoot]:text-text-heading [&_tfoot_th]:font-label-strong [&_tfoot_th]:whitespace-nowrap [&_tfoot_tr]:border-t [&_tfoot_tr]:border-border [&_th]:px-md [&_td]:px-md [&_thead_th]:py-xs [&_tbody_th]:py-sm [&_tfoot_th]:py-sm [&_td]:py-sm ptable"><thead><tr><th>Prop</th><th>In Figma</th><th>Type</th><th>Default</th><th>Notes</th></tr></thead><tbody>
@@ -558,6 +1691,8 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
         <tr><td class="ptable-name">cta</td><td class="ptable-figma"><code>Instance</code> — an instance swap whose default is <code>button-Nuget</code>, which is <code>nuget</code> here</td><td class="ptable-type"><span class="ptable-m">'nuget'</span> | <span class="ptable-m">'button'</span></td><td class="ptable-default">'nuget'</td><td class="ptable-notes">Figma's <code>Instance</code> swap: which button fills the CTA slot, both 48 tall as the 72px tier needs.</td></tr>
         <tr><td class="ptable-name">ctaLabel</td><td class="ptable-figma"><span class="ptable-none">code only</span></td><td class="ptable-type">string</td><td class="ptable-default">'Start for Free'</td><td class="ptable-notes">The call-to-action's text.</td></tr>
         <tr><td class="ptable-name">ctaHref</td><td class="ptable-figma"><span class="ptable-none">code only</span></td><td class="ptable-type">string</td><td class="ptable-default">'#'</td><td class="ptable-notes">Where the call-to-action goes — <code>#</code> until you pass one.</td></tr>
+        <tr><td class="ptable-name">ctaFlyout</td><td class="ptable-figma"><span class="ptable-none">code only</span></td><td class="ptable-type">string</td><td class="ptable-default"><span class="ptable-none">—</span></td><td class="ptable-notes">Turns the NugetButton CTA into a dropdown trigger and names the slot its sheet comes from (Figma <code>Product menu dropdown</code> Menu=Start for Free, 1852:1178).</td></tr>
+        <tr><td class="ptable-name">ctaFlyoutOpen</td><td class="ptable-figma"><span class="ptable-none">code only</span></td><td class="ptable-type">boolean</td><td class="ptable-default">false</td><td class="ptable-notes">Renders the CTA's dropdown open on first paint — for docs and tests, never a live nav.</td></tr>
         <tr><td class="ptable-name">showSearch</td><td class="ptable-figma"><code>Show Search</code> — on by default in both</td><td class="ptable-type">boolean</td><td class="ptable-default">true</td><td class="ptable-notes">Shows the 36px Search bubble.</td></tr>
         <tr><td class="ptable-name">showAskAi</td><td class="ptable-figma"><code>Show Ask AI</code> — on by default in both</td><td class="ptable-type">boolean</td><td class="ptable-default">true</td><td class="ptable-notes">Shows the 36px Ask AI bubble.</td></tr>
         <tr><td class="ptable-name">searchLabel</td><td class="ptable-figma"><span class="ptable-none">code only</span></td><td class="ptable-type">string</td><td class="ptable-default">'Search'</td><td class="ptable-notes">The Search bubble's accessible name — it is icon-only.</td></tr>

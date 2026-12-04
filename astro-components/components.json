@@ -1189,6 +1189,19 @@
           "description": "Where the call-to-action goes — `#` until you pass one."
         },
         {
+          "name": "ctaFlyout",
+          "type": "string",
+          "required": false,
+          "description": "Turns the NugetButton CTA into a dropdown trigger and names the slot its sheet comes from (Figma `Product menu dropdown` Menu=Start for Free, 1852:1178). The pill stays the DS NugetButton, as a <button>: `ctaHref` is not used, because a trigger goes nowhere. `cta=\"button\"` takes no dropdown."
+        },
+        {
+          "name": "ctaFlyoutOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Renders the CTA's dropdown open on first paint — for docs and tests, never a live nav."
+        },
+        {
           "name": "showSearch",
           "type": "boolean",
           "required": false,
@@ -2066,6 +2079,13 @@
           "description": "Drops the panel's own surface — background, border, radius, shadow and inner padding — for content that brings its own; the notch stays. `ProductFlyout` does: it is a card in its own right, and stacking the two put a 12px radius and a modal shadow around a 12px radius and a modal shadow. The notch is NOT dropped. It belongs to the flyout, not to the content — it points at the trigger, which the content knows nothing about."
         },
         {
+          "name": "caret",
+          "type": "'triangle' | 'chevron'",
+          "required": false,
+          "default": "'triangle'",
+          "description": "The glyph after the label. `triangle` is the corporate strip's caret; `chevron` is the product bar's, the same `icons.chevronDown` ProductMenu's plain items draw. Both turn over as the panel opens."
+        },
+        {
           "name": "class",
           "type": "string",
           "required": false,
@@ -2143,6 +2163,56 @@
           "name": "class",
           "type": "string",
           "required": false
+        }
+      ]
+    },
+    {
+      "name": "MenuPanel",
+      "file": "astro-components/internal/MenuPanel.astro",
+      "docs": null,
+      "interactive": false,
+      "figmaNodes": [
+        "1852:1174"
+      ],
+      "props": [
+        {
+          "name": "menu",
+          "type": "MenuContent",
+          "required": true,
+          "description": "The rows, and the sheet's width. Defaults live in `productMenuContent`."
+        },
+        {
+          "name": "shape",
+          "type": "'tab' | 'card'",
+          "required": false,
+          "default": "'tab'",
+          "description": "`card` for the CTA's detached sheet, rounded on all four corners."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the group for assistive tech — the menu item that opens it."
+        }
+      ]
+    },
+    {
+      "name": "MenuRow",
+      "file": "astro-components/internal/MenuRow.astro",
+      "docs": null,
+      "interactive": false,
+      "figmaNodes": [],
+      "props": [
+        {
+          "name": "row",
+          "type": "MenuRow",
+          "required": true
+        },
+        {
+          "name": "nested",
+          "type": "boolean",
+          "required": false,
+          "default": "false"
         }
       ]
     },

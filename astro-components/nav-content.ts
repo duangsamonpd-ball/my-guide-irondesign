@@ -223,3 +223,90 @@ export const languageContent: { heading: string; languages: LanguageOption[] } =
     { label: '繁體中文', lang: 'zh-Hant' },
   ],
 };
+
+/* ── ProductMenu dropdowns — `Product menu dropdown` `1852:1179` ─────────────
+   Each `Menu=` variant (Pricing 1852:1174, Features 1852:1175, Resources
+   1852:1176, Docs 1852:1177, Start for Free 1852:1178). The Resources glyphs are
+   the final frame's (2026-12-02): scale-balanced, arrow-right-arrow-left and
+   book-open-cover. The labels are IronPDF's; a consumer passes its own product's. */
+
+/** A key of `icons` in `icons.ts`, or one of the two marks FA does not draw. */
+export type MenuRowIcon = import('./icons').IconName | 'nuget' | 'windows';
+
+export interface MenuRow extends NavLink {
+  icon: MenuRowIcon;
+  /** Opens elsewhere: draws the ↗ square at the row's end (Docs › API Reference). */
+  external?: boolean;
+}
+
+export interface MenuContent {
+  /** A tinted row ABOVE the list (the CTA's Start Free Trial). */
+  lead?: MenuRow;
+  rows: MenuRow[];
+  /** Rows nested on a rail under the FIRST row (Features › Overview). */
+  nested?: MenuRow[];
+  /** A tinted row BELOW the list (Pricing, Docs). */
+  foot?: MenuRow;
+  /** The sheet's width off its node: 280 Pricing / Resources, 250 Docs, 220 Features, 210 the CTA. */
+  width: number;
+}
+
+export const productMenuContent = {
+  pricing: {
+    width: 280,
+    rows: [
+      { label: 'License Pricing', icon: 'awardSimple' },
+      { label: 'Enterprise', icon: 'buildingsRegular' },
+      { label: 'Renewals & Upgrades', icon: 'arrowsRotateReverse' },
+      { label: 'EULA', icon: 'scroll' },
+      { label: 'How to Use License Keys', icon: 'circleQuestion' },
+    ],
+    foot: { label: 'Start Free Trial', icon: 'keyRegular' },
+  },
+  features: {
+    width: 220,
+    rows: [{ label: 'Overview', icon: 'grid2' }],
+    nested: [
+      { label: 'Create', icon: 'filePlus' },
+      { label: 'Convert', icon: 'arrowsRetweet' },
+      { label: 'Edit', icon: 'penToSquareRegular' },
+      { label: 'Organize', icon: 'sitemap' },
+      { label: 'Secure', icon: 'shieldCheck' },
+      { label: 'Others', icon: 'circleEllipsis' },
+    ],
+  },
+  resources: {
+    width: 280,
+    rows: [
+      { label: 'Why IronPDF', icon: 'circleQuestion' },
+      { label: 'Competitor Comparisons', icon: 'scaleBalanced' },
+      { label: 'Performance Benchmarks', icon: 'chartLineUp' },
+      { label: 'Migration Guides', icon: 'arrowRightArrowLeft' },
+      { label: 'Case Studies', icon: 'bookOpenCover' },
+      { label: 'Blog', icon: 'newspaper' },
+    ],
+  },
+  docs: {
+    width: 250,
+    rows: [
+      { label: 'Get Started', icon: 'rocketLaunch' },
+      { label: 'AI Agents', icon: 'robot' },
+      { label: 'Tutorials', icon: 'graduationCapRegular' },
+      { label: 'How-Tos', icon: 'circleQuestion' },
+      { label: 'Code Examples', icon: 'code' },
+      { label: 'Online Demo', icon: 'displayCode' },
+      { label: 'Troubleshooting', icon: 'wrenchRegular' },
+      { label: 'API Reference', icon: 'plug', external: true },
+    ],
+    foot: { label: 'Product Changelog', icon: 'arrowsRotateRegular' },
+  },
+  cta: {
+    width: 210,
+    lead: { label: 'Start Free Trial', icon: 'keySolid' },
+    rows: [
+      { label: 'NuGet Download', icon: 'nuget' },
+      { label: 'DLL Download', icon: 'download' },
+      { label: 'Windows Installer', icon: 'windows' },
+    ],
+  },
+} satisfies Record<string, MenuContent>;
