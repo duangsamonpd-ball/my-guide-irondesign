@@ -11,6 +11,12 @@
  * component and check:render fails the moment the two diverge.
  */
 import { TopNav } from '@iron-software/astro-components';
+import NavProductsPanel from '@iron-software/astro-components/internal/NavProductsPanel.astro';
+import NavEnterprisePanel from '@iron-software/astro-components/internal/NavEnterprisePanel.astro';
+import NavLicensingPanel from '@iron-software/astro-components/internal/NavLicensingPanel.astro';
+import NavAboutPanel from '@iron-software/astro-components/internal/NavAboutPanel.astro';
+import NavContactPanel from '@iron-software/astro-components/internal/NavContactPanel.astro';
+import NavLanguagePanel from '@iron-software/astro-components/internal/NavLanguagePanel.astro';
 
 const items = [
   { label: 'Products', href: '#', caret: true },
@@ -22,6 +28,22 @@ const items = [
 
 const contact = { label: 'Contact Us', href: '#', caret: true };
 const language = { label: 'EN', href: '#', caret: true };
+
+/* The flyout bar, as the nav-menus frame draws it (`2981:8396`): Contact Us
+   moves from the strip into the menu, the address goes, and every item opens
+   a panel from the `Top nav flyout` set (1852:1173). Each demo renders and opens one panel,
+   because a docs page is static. */
+const panels = ['products', 'enterprise', 'licensing', 'about', 'contact', 'language'] as const;
+type Panel = (typeof panels)[number];
+const flyoutItems = (open: Panel) =>
+  [
+    { label: 'Products', flyout: 'products' },
+    { label: 'Enterprise', flyout: 'enterprise' },
+    { label: 'Licensing', flyout: 'licensing' },
+    { label: 'About Us', flyout: 'about' },
+    { label: 'Contact Us', flyout: 'contact' },
+  ].map((it) => ({ ...it, flyoutBare: true, flyoutOpen: it.flyout === open }));
+const flyoutLanguage = (open: Panel) => ({ label: 'EN', flyout: 'language', flyoutBare: true, flyoutOpen: open === 'language' });
 ---
 
 <html lang="en">
@@ -37,5 +59,20 @@ const language = { label: 'EN', href: '#', caret: true };
     <div data-demo="trimmed">
       <TopNav items={items} contact={contact} showAddress={false} showLanguage={false} />
     </div>
+
+    {panels.map((open) => (
+      <div data-demo={`flyout-${open}`}>
+        <div class={`tnd-stage tnd-stage--${open}`}>
+          <TopNav items={flyoutItems(open)} contact={null} showAddress={false} language={flyoutLanguage(open)}>
+            {open === 'products' && <NavProductsPanel slot="products" basePath="assets" />}
+            {open === 'enterprise' && <NavEnterprisePanel slot="enterprise" basePath="assets" />}
+            {open === 'licensing' && <NavLicensingPanel slot="licensing" basePath="assets" />}
+            {open === 'about' && <NavAboutPanel slot="about" />}
+            {open === 'contact' && <NavContactPanel slot="contact" />}
+            {open === 'language' && <NavLanguagePanel slot="language" basePath="assets" />}
+          </TopNav>
+        </div>
+      </div>
+    ))}
   </body>
 </html>

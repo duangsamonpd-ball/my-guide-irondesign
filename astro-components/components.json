@@ -2107,8 +2107,8 @@
       "docs": null,
       "interactive": false,
       "figmaNodes": [
-        "1245:2088",
-        "1245:2054"
+        "1856:903",
+        "1856:880"
       ],
       "props": [
         {
@@ -2143,6 +2143,195 @@
           "name": "class",
           "type": "string",
           "required": false
+        }
+      ]
+    },
+    {
+      "name": "NavAboutPanel",
+      "file": "astro-components/internal/NavAboutPanel.astro",
+      "docs": null,
+      "interactive": false,
+      "figmaNodes": [
+        "1852:1172"
+      ],
+      "props": [
+        {
+          "name": "content",
+          "type": "Group[][]",
+          "required": false,
+          "default": "aboutContent",
+          "description": "Columns of link groups; the last column is the wide one. Defaults to the Figma frame's copy."
+        }
+      ]
+    },
+    {
+      "name": "NavContactPanel",
+      "file": "astro-components/internal/NavContactPanel.astro",
+      "docs": null,
+      "interactive": false,
+      "figmaNodes": [
+        "1852:1170"
+      ],
+      "props": [
+        {
+          "name": "content",
+          "type": "ContactContent",
+          "required": false,
+          "default": "contactContent",
+          "description": "Every label and href in the panel. Defaults to the Figma frame's copy."
+        }
+      ]
+    },
+    {
+      "name": "NavEnterprisePanel",
+      "file": "astro-components/internal/NavEnterprisePanel.astro",
+      "docs": null,
+      "interactive": false,
+      "figmaNodes": [
+        "1852:1168"
+      ],
+      "props": [
+        {
+          "name": "content",
+          "type": "EnterpriseContent",
+          "required": false,
+          "default": "enterpriseContent",
+          "description": "Every label and href in the panel. Defaults to the Figma frame's copy."
+        },
+        {
+          "name": "basePath",
+          "type": "string",
+          "required": false,
+          "default": "'assets'",
+          "description": "Where `docs/assets/` was copied to — same escape hatch as `Logo`."
+        }
+      ]
+    },
+    {
+      "name": "NavLanguagePanel",
+      "file": "astro-components/internal/NavLanguagePanel.astro",
+      "docs": null,
+      "interactive": false,
+      "figmaNodes": [
+        "1852:1171"
+      ],
+      "props": [
+        {
+          "name": "heading",
+          "type": "string",
+          "required": false,
+          "default": "languageContent.heading",
+          "description": "The panel heading."
+        },
+        {
+          "name": "languages",
+          "type": "LanguageOption[]",
+          "required": false,
+          "default": "languageContent.languages",
+          "description": "The languages, filled across a 2-column grid. Defaults to the Figma frame's eleven."
+        },
+        {
+          "name": "basePath",
+          "type": "string",
+          "required": false,
+          "default": "'assets'",
+          "description": "Where `docs/assets/` was copied to — the four CJK subsets are loaded from it."
+        }
+      ]
+    },
+    {
+      "name": "NavLicensingPanel",
+      "file": "astro-components/internal/NavLicensingPanel.astro",
+      "docs": null,
+      "interactive": false,
+      "figmaNodes": [
+        "1852:1169"
+      ],
+      "props": [
+        {
+          "name": "content",
+          "type": "LicensingContent",
+          "required": false,
+          "default": "licensingContent",
+          "description": "Every label and href in the panel. Defaults to the Figma frame's copy."
+        },
+        {
+          "name": "basePath",
+          "type": "string",
+          "required": false,
+          "default": "'assets'",
+          "description": "Where `docs/assets/` was copied to — same escape hatch as `Logo`."
+        }
+      ]
+    },
+    {
+      "name": "NavLinkGroup",
+      "file": "astro-components/internal/NavLinkGroup.astro",
+      "docs": null,
+      "interactive": false,
+      "figmaNodes": [],
+      "props": [
+        {
+          "name": "heading",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "links",
+          "type": "NavLink[]",
+          "required": true
+        },
+        {
+          "name": "tight",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "8 between links in most panels; About Us (`1852:1172`) sets 4."
+        }
+      ]
+    },
+    {
+      "name": "NavPanel",
+      "file": "astro-components/internal/NavPanel.astro",
+      "docs": null,
+      "interactive": false,
+      "figmaNodes": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "Names the group for assistive tech — the menu item that opens it."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "NavProductsPanel",
+      "file": "astro-components/internal/NavProductsPanel.astro",
+      "docs": null,
+      "interactive": false,
+      "figmaNodes": [
+        "1852:1167"
+      ],
+      "props": [
+        {
+          "name": "content",
+          "type": "ProductsContent",
+          "required": false,
+          "default": "productsContent",
+          "description": "Every label and href in the panel. Defaults to the Figma frame's copy."
+        },
+        {
+          "name": "basePath",
+          "type": "string",
+          "required": false,
+          "default": "'assets'",
+          "description": "Where `docs/assets/` was copied to — same escape hatch as `Logo`."
         }
       ]
     },

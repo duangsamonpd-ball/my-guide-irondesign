@@ -1,0 +1,176 @@
+---
+/**
+ * NavLicensingPanel — TopNav's LICENSING flyout, from the DS Figma set
+ * `Top nav flyout` Menu=Licensing (`1852:1169`), 994 x 451.
+ *
+ * A shaded column and two plain ones. The shaded column holds one bordered
+ * card: Iron Suite and Enterprise side by side on top, and Pricing by Product
+ * below with its grid filled across the rows. Under the card is "Need help
+ * choosing a license?" with a TextLink.
+ *
+ * The product marks are the DS's own `mark-*.svg`, drawn at 20. `Logo` sizes
+ * stop at 16 and 24, so they are plain <img>s. The Enterprise glyph is FA 7
+ * Duotone Regular `buildings`, painted as the frame paints it: two named
+ * colours, purple/200 behind and purple/500 in front, not one colour at half
+ * opacity.
+ *
+ * INTERNAL: TopNav renders it inside a `bare` FlyoutMenu.
+ *
+ * @figma-size panel
+ *   node   1852:1169
+ *   frame  Top nav flyout / Menu=Licensing
+ *   page   component-topnav.html
+ *   region flyout-licensing
+ *   select .nvlp
+ *   at     1440
+ *   width  994
+ *   why    4 + the 410 shade column + two 288 columns (240 + 24 a side) + 4
+ */
+import TextLink from '../components/TextLink.astro';
+import NavPanel from './NavPanel.astro';
+import NavLinkGroup from './NavLinkGroup.astro';
+import { icons } from '../icons';
+import { licensingContent, type LicensingContent } from '../nav-content';
+
+interface Props {
+  /** Every label and href in the panel. Defaults to the Figma frame's copy. */
+  content?: LicensingContent;
+  /** Where `docs/assets/` was copied to — same escape hatch as `Logo`. */
+  basePath?: string;
+}
+
+const { content = licensingContent, basePath = 'assets' } = Astro.props;
+---
+
+<NavPanel label="Licensing" class="nvlp">
+  <div class="nvlp-row">
+    <div class="nvlp-shade" data-part="column">
+      <p class="nvp-h">{content.heading}</p>
+      <div class="nvlp-card">
+        <ul class="nvlp-top">
+          <li>
+            <a class="nvlp-prod" href={content.suite.href ?? '#'}>
+              <img src={`${basePath}/mark-suite.svg`} alt="" width="20" height="20" class="nvlp-glyph" />
+              {content.suite.label}
+            </a>
+          </li>
+          <li>
+            <a class="nvlp-prod" href={content.enterprise.href ?? '#'}>
+              <svg class="nvlp-glyph nvlp-ent" viewBox={icons.buildingsDuotone.viewBox} aria-hidden="true">
+                <path class="nvlp-ent-back" d={icons.buildingsDuotoneBack.path} />
+                <path d={icons.buildingsDuotone.path} />
+              </svg>
+              {content.enterprise.label}
+            </a>
+          </li>
+        </ul>
+        <div class="nvlp-pricing">
+          <a class="nvlp-card-head" href={content.pricing.href ?? '#'}>
+            {content.pricing.label}
+            <svg class="nvlp-arrow" viewBox={icons.arrowRight.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.arrowRight.path} /></svg>
+          </a>
+          <ul class="nvlp-grid">
+            {content.products.map((p) => (
+              <li>
+                <a class="nvlp-prod" href={p.href ?? '#'}>
+                  <img src={`${basePath}/mark-${p.mark}.svg`} alt="" width="20" height="20" class="nvlp-glyph" />
+                  {p.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <p class="nvlp-help">
+        <span>{content.help.prompt}</span>
+        <TextLink href={content.help.link.href ?? '#'} size="sm">
+          <svg slot="icon" class="nvlp-help-icon" viewBox={icons.comments.viewBox} fill="currentColor"><path d={icons.comments.path} /></svg>
+          {content.help.link.label}
+        </TextLink>
+      </p>
+    </div>
+
+    {content.columns.map((col) => (
+      <div class="nvlp-col" data-part="column">
+        {col.map((g) => <NavLinkGroup heading={g.heading} links={g.links} />)}
+      </div>
+    ))}
+  </div>
+</NavPanel>
+
+<style is:global>
+  .nvlp-row { display: flex; align-items: stretch; }
+
+  /* The shade column: 410 wide, with 24 above, below and left, and 20 right. */
+  .nvlp-shade {
+    display: flex; flex-direction: column; gap: var(--spacing-md);
+    width: 410px; box-sizing: border-box;
+    padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-xl) var(--spacing-xl);
+    border-radius: var(--rounded-lg);
+    background: var(--color-bg-shade);
+  }
+  .nvlp-shade > .nvp-h { margin-bottom: calc(-1 * var(--spacing-md)); }
+  .nvlp-col { display: flex; flex-direction: column; gap: var(--spacing-xl); width: 240px; padding: var(--spacing-xl); box-sizing: content-box; }
+
+  /* One white card, with a 1px rule around it and between its halves. */
+  .nvlp-card {
+    display: flex; flex-direction: column;
+    border: var(--border-width-1) solid var(--color-border);
+    border-radius: var(--rounded-xl);
+    background: var(--color-bg-nav);
+  }
+  .nvlp-top {
+    list-style: none; margin: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-bottom: var(--border-width-1) solid var(--color-border);
+  }
+  .nvlp-glyph { width: 20px; height: 20px; flex-shrink: 0; }
+  .nvlp-ent { fill: var(--iron-purple-500); }
+  .nvlp-ent .nvlp-ent-back { fill: var(--iron-purple-200); }
+
+  .nvlp-pricing { display: flex; flex-direction: column; gap: var(--spacing-xs); padding: var(--spacing-xs) var(--spacing-sm); }
+  .nvlp-card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 40px; box-sizing: border-box;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: var(--font-size-sm); font-weight: var(--fw-btn-lg); line-height: var(--leading-5);
+    color: var(--color-text-heading); text-decoration: none;
+  }
+  .nvlp-arrow { width: 12px; height: 12px; transition: translate var(--duration-base) var(--ease-emphasized); }
+  .nvlp-card-head:hover { color: var(--color-primary); }
+  .nvlp-card-head:hover .nvlp-arrow { translate: 4px 0; }
+
+  /* The top pair are 36 tall (8 + 20 + 8). The grid's rows are 40, filled
+     ACROSS the rows in the frame's order: five rows of 40. */
+  .nvlp-grid {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 40px;
+  }
+  .nvlp-prod {
+    display: flex; align-items: center; gap: var(--spacing-xs); height: 100%; box-sizing: border-box;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--rounded-lg);
+    font-size: var(--font-size-nav-sub); font-weight: var(--fw-nav-sub); line-height: var(--line-height-nav-sub);
+    color: var(--color-text-heading); text-decoration: none; white-space: nowrap;
+    transition: background-color var(--duration-fast) var(--ease-default), color var(--duration-fast) var(--ease-default);
+  }
+  .nvlp-glyph { transition: rotate var(--duration-slow) var(--ease-emphasized), scale var(--duration-slow) var(--ease-emphasized); }
+  .nvlp-prod:hover { background: var(--slate-50); color: var(--color-primary); }
+  .nvlp-prod:hover .nvlp-glyph { rotate: -8deg; scale: 1.12; }
+  .nvlp-prod:focus-visible, .nvlp-card-head:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+
+  /* The help line: 28 tall, with the prompt and the link 12 apart. */
+  .nvlp-help {
+    display: flex; align-items: center; gap: var(--spacing-sm);
+    min-height: 28px; margin: 0;
+    font-size: var(--font-size-sm); font-weight: var(--fw-nav-sub); line-height: var(--leading-5);
+    color: var(--color-text-muted);
+  }
+  .nvlp-help-icon { width: 14px; height: 14px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nvlp-arrow, .nvlp-prod, .nvlp-glyph { transition-duration: 1ms; }
+    .nvlp-prod:hover .nvlp-glyph { rotate: none; scale: none; }
+  }
+</style>

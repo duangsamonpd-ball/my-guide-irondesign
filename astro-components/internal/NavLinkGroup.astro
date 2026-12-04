@@ -1,0 +1,32 @@
+---
+/**
+ * NavLinkGroup — a headed, railed list of links inside a NavPanel: the
+ * `.nvp-h` heading over a `.nvp-rail` of `.nvp-link`s (see NavPanel). Used by
+ * the Enterprise, Licensing and About Us panels.
+ */
+import type { NavLink } from '../nav-content';
+
+interface Props {
+  heading: string;
+  links: NavLink[];
+  /** 8 between links in most panels; About Us (`1852:1172`) sets 4. */
+  tight?: boolean;
+}
+
+const { heading, links, tight = false } = Astro.props;
+const id = `nlg-${Math.random().toString(16).slice(2, 10)}`;
+---
+
+<div class="nlg">
+  <p class="nvp-h" id={id}>{heading}</p>
+  <ul class:list={['nvp-rail', { 'nvp-rail--tight': tight }]} aria-labelledby={id}>
+    {links.map((l) => (
+      <li><a class="nvp-link" href={l.href ?? '#'}>{l.label}</a></li>
+    ))}
+  </ul>
+</div>
+
+<style is:global>
+  /* About Us (`1852:1172`) sets its rails 4 apart; NavPanel's `.nvp-rail` declares the default 8. */
+  .nvp-rail.nvp-rail--tight { --nvp-rail-gap: var(--spacing-micro); }
+</style>

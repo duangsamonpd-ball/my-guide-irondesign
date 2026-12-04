@@ -1,0 +1,225 @@
+/**
+ * The default content of TopNav's flyout panels — every label, read off the DS
+ * Figma set `Top nav flyout` (`1852:1173`, variants `Menu=`), which was built on
+ * 2026-12-04 from the page-experiments nav-menus trial (Learning file
+ * `2981:8394`–`8905`). Copy is the frame's, word for word, except the frame's
+ * typos, which Ball rules are fixed on sight (2026-12-02): "Fine a Reseller" is
+ * "Find a Reseller", "Scrape Web Pages fot Data" is "for Data".
+ *
+ * DATA ONLY — no class strings. A panel takes its own slice as a prop, defaulting
+ * to the export below, so a consumer can change any label or href without
+ * forking the component. Every href defaults to `#`: the frame names no URLs.
+ */
+
+export interface NavLink {
+  label: string;
+  href?: string;
+}
+
+/** A headed, railed list of links. */
+export interface NavLinkGroup {
+  heading: string;
+  links: NavLink[];
+}
+
+const links = (...labels: string[]): NavLink[] => labels.map((label) => ({ label }));
+
+/* ── PRODUCTS — `1852:1167` ──────────────────────────────────────────────── */
+
+export type ProductAccent = 'primary' | 'accent-1' | 'accent-2' | 'accent-3';
+export type ProductElement =
+  | 'pdf' | 'word' | 'xl' | 'ppt' | 'ocr' | 'barcode' | 'qr' | 'zip' | 'print' | 'webscraper';
+
+export interface ProductsContent {
+  suite: { desc: string; cta: NavLink };
+  columns: {
+    heading: string;
+    products: { el: ProductElement; suffix: string; accent: ProductAccent; desc: string; href?: string }[];
+  }[];
+  donate: string;
+  freeTools: { heading: string; links: NavLink[] };
+}
+
+export const productsContent: ProductsContent = {
+  suite: { desc: 'All 10 .NET Libraries', cta: { label: 'Save 70% with Iron Suite' } },
+  columns: [
+    {
+      heading: 'Document Editing',
+      products: [
+        { el: 'pdf', suffix: 'PDF', accent: 'primary', desc: 'Create, Edit, & Convert PDFs' },
+        { el: 'word', suffix: 'WORD', accent: 'accent-3', desc: 'Create & Edit DOCX Word Files' },
+        { el: 'xl', suffix: 'XL', accent: 'accent-2', desc: 'Read & Write Excel Spreadsheets' },
+        { el: 'ppt', suffix: 'PPT', accent: 'primary', desc: 'Create & Edit PPT Presentations' },
+      ],
+    },
+    {
+      heading: 'Imaging & Recognition',
+      products: [
+        { el: 'ocr', suffix: 'OCR', accent: 'accent-3', desc: 'OCR Image Text in 125 Languages' },
+        { el: 'barcode', suffix: 'BARCODE', accent: 'accent-2', desc: 'Read & Write Barcode Formats' },
+        { el: 'qr', suffix: 'QR', accent: 'accent-2', desc: 'Read & Write QR Codes' },
+      ],
+    },
+    {
+      heading: 'Utilities',
+      products: [
+        { el: 'print', suffix: 'PRINT', accent: 'accent-1', desc: 'Print Document' },
+        { el: 'zip', suffix: 'ZIP', accent: 'accent-1', desc: 'Zip & Unzip Archives' },
+        { el: 'webscraper', suffix: 'WEBSCRAPER', accent: 'accent-1', desc: 'Scrape Web Pages for Data' },
+      ],
+    },
+  ],
+  donate: 'Every Iron Suite Donates',
+  freeTools: { heading: 'Free Tools:', links: links('IronDrawing', 'IronFreetools') },
+};
+
+/* ── ENTERPRISE — `1852:1168` ────────────────────────────────────────────── */
+
+export interface EnterpriseContent {
+  heading: string;
+  suiteCta: NavLink;
+  secureDoc: { desc: string; href?: string };
+  procurement: NavLinkGroup;
+  sales: { heading: string; title: string; sub: string; cta: NavLink; teamLabel: string };
+  strip: { prompt: string; link: NavLink };
+}
+
+export const enterpriseContent: EnterpriseContent = {
+  heading: 'Iron For Enterprise',
+  suiteCta: { label: 'View Enterprise Licensing' },
+  secureDoc: { desc: 'PDF Security & Compliance' },
+  procurement: {
+    heading: 'Procurement Resources',
+    links: links('Licensing Options', 'Purchasing Guide', 'Trust Center', 'Privacy Info'),
+  },
+  sales: {
+    heading: 'Contact Sales',
+    title: 'Talk to our experts',
+    sub: 'Online 24/5',
+    cta: { label: 'Contact Sales' },
+    teamLabel: 'Our sales team',
+  },
+  strip: { prompt: 'Building for Enterprise?', link: { label: 'Start Enterprise Trial' } },
+};
+
+/* ── LICENSING — `1852:1169` ─────────────────────────────────────────────── */
+
+/** The 20px product marks, `mark-<file>.svg` in `docs/assets/`. */
+export type ProductMark = 'pdf' | 'wd' | 'xl' | 'ppt' | 'ocr' | 'bc' | 'qr' | 'zip' | 'prt' | 'ws';
+
+export interface LicensingContent {
+  heading: string;
+  suite: NavLink;
+  enterprise: NavLink;
+  pricing: NavLink;
+  /** Filled ACROSS the rows of a two-column grid, in this order. */
+  products: (NavLink & { mark: ProductMark })[];
+  help: { prompt: string; link: NavLink };
+  columns: NavLinkGroup[][];
+}
+
+export const licensingContent: LicensingContent = {
+  heading: 'Licenses',
+  suite: { label: 'Iron Suite' },
+  enterprise: { label: 'Enterprise' },
+  pricing: { label: 'Pricing by Product' },
+  products: [
+    { label: 'IronPDF', mark: 'pdf' },
+    { label: 'IronWord', mark: 'wd' },
+    { label: 'IronXL', mark: 'xl' },
+    { label: 'IronPPT', mark: 'ppt' },
+    { label: 'IronOCR', mark: 'ocr' },
+    { label: 'IronBarcode', mark: 'bc' },
+    { label: 'IronQR', mark: 'qr' },
+    { label: 'IronZIP', mark: 'zip' },
+    { label: 'IronPrint', mark: 'prt' },
+    { label: 'IronWebScraper', mark: 'ws' },
+  ],
+  help: { prompt: 'Need help choosing a license?', link: { label: 'Contact Sales' } },
+  columns: [
+    [
+      { heading: 'Buying From US', links: links('Purchasing Guide', 'Secure Payments', 'Find a Reseller', 'Contact Sales') },
+      { heading: 'Migration to us', links: links('Migration Hub', 'Competitor Trade-In', 'Open-Source Trade-In') },
+    ],
+    [
+      { heading: 'Why Choose US', links: links('Sell It to Your Boss', 'ROI Calculator', 'Trust Center', 'Case Studies') },
+      { heading: 'Programs', links: links('Startup Impact Grant', 'Eco Grant') },
+    ],
+  ],
+};
+
+/* ── ABOUT US — `1852:1172` ──────────────────────────────────────────────── */
+
+/** Four columns, each a stack of groups; the last column is the wide one. */
+export const aboutContent: NavLinkGroup[][] = [
+  [{ heading: 'Who We Are', links: links('Our Company', 'Company News', '1% for the Planet', 'Beta Program', 'Award & Recognition', 'Careers') }],
+  [
+    { heading: 'Our Customers', links: links('Customer', 'Case Studies') },
+    { heading: 'Learn', links: links('Iron Academy', 'White Papers', 'Webinars') },
+  ],
+  [
+    { heading: 'Partner With Us', links: links('Consulting Partners', 'Technology Partners', 'Reseller Partners') },
+    { heading: 'Join Our Expert Network', links: links('Microsoft MVPs', 'Content Creators', 'Affiliates') },
+  ],
+  [
+    {
+      heading: 'Industries',
+      links: links(
+        'Government & Public Services', 'Healthcare & Pharmaceuticals', 'Financial Services & Insurance',
+        'Legal & Professional Services', 'Construction & Agriculture', 'Logistics & Transportation',
+        'Manufacturing & Automotive', 'Education & Charity', 'Retail',
+      ),
+    },
+  ],
+];
+
+/* ── CONTACT US — `1852:1170` ────────────────────────────────────────────── */
+
+export type ContactChannelIcon = 'phone' | 'envelope' | 'whatsapp' | 'messageLines';
+/** Each channel's glyph colour is the frame's own primitive, one per channel. */
+export type ContactChannelTint = 'iron-orange-700' | 'iron-blue-600' | 'iron-green-600' | 'primary';
+
+export interface ContactContent {
+  heading: string;
+  links: NavLink[];
+  channels: (NavLink & { icon: ContactChannelIcon; tint: ContactChannelTint; hot?: boolean })[];
+  address: string;
+}
+
+export const contactContent: ContactContent = {
+  heading: 'Contact Us',
+  links: links('Sales', 'Support', 'Partnerships', 'Corporate'),
+  channels: [
+    { label: '+1 (312) 500-3060', href: 'tel:+13125003060', icon: 'phone', tint: 'iron-orange-700' },
+    { label: 'Send an Email', icon: 'envelope', tint: 'iron-blue-600' },
+    { label: 'WhatsApp', icon: 'whatsapp', tint: 'iron-green-600' },
+    /* Pink at rest, label and glyph — Ball, 2026-12-02. */
+    { label: 'Live Chat 24/5', icon: 'messageLines', tint: 'primary', hot: true },
+  ],
+  address: '205 N. Michigan Ave. Chicago, IL 60611, USA',
+};
+
+/* ── LANGUAGE — `1852:1171` ──────────────────────────────────────────────── */
+
+/** Filled ACROSS a 2-column grid. Each name in its own language, so each carries `lang`. */
+export interface LanguageOption extends NavLink {
+  lang: string;
+  current?: boolean;
+}
+
+export const languageContent: { heading: string; languages: LanguageOption[] } = {
+  heading: 'Language',
+  languages: [
+    { label: 'English', lang: 'en', current: true },
+    { label: 'Español', lang: 'es' },
+    { label: 'Deutsch', lang: 'de' },
+    { label: 'Français', lang: 'fr' },
+    { label: '日本語', lang: 'ja' },
+    { label: '한국어', lang: 'ko' },
+    { label: 'Polski', lang: 'pl' },
+    { label: 'Português', lang: 'pt' },
+    { label: 'Türkçe', lang: 'tr' },
+    { label: '中文', lang: 'zh-Hans' },
+    { label: '繁體中文', lang: 'zh-Hant' },
+  ],
+};

@@ -93,7 +93,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .anatomy { border:1px solid #E2E8F0; border-radius:14px; background:#fff; padding:70px 34px 44px; display:flex; flex-direction:column; align-items:center; gap:26px; }
 .atag b { color:#2E9468; }
 .fmd-stage { min-height: 482px; }
-/* 40 of bar + 12 down to the panel + its 196, and room for the shadow under it. */
+/* 40 of bar + 12 down to the panel + its 202, and room for the shadow under it. */
 .fmd-stage.fmd-stage-login { min-height: 272px; }
 .fmd-pair { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
 @media (max-width:640px){ header {padding:12px 20px;} .page-title {padding:24px 20px 18px;} .page-title h1 {font-size:1.5rem;} .canvas {padding:44px 20px;gap:32px;} }
@@ -910,7 +910,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 
     <div class="sect">
       <h2 class="sect-h">The login panel</h2>
-      <div class="sect-sub">Behind the account icon on the bar, from Figma <code>FlyoutMenu-login</code> (<a href="https://www.figma.com/design/Yjom8rPbyL5U1wtwOLkgtU/Iron-Software-Design-System?node-id=1252-1507">1252:1507</a>, <code>Variant=Default | Hover</code>), rendered by <code>astro-components/internal/LoginFlyout.astro</code> &mdash; internal for the same reason the PRODUCTS panel is. 297&times;196, two tiles of 119.5&times;122. Like the PRODUCTS panel it has <b>one mode</b> &mdash; Ball&rsquo;s call, 2026-09-30: the product menu and the flyout menus have no dark mode &mdash; so every token the node binds that would flip is written as its fixed light value. It hangs from the trigger&rsquo;s right edge rather than centring on it, because centred it would run about 40px off a 1440 screen; the notch is aimed at the icon either way.</div>
+      <div class="sect-sub">Behind the account icon on the bar, from Figma <code>Top nav flyout</code> <code>Menu=Login</code> (<a href="https://www.figma.com/design/Yjom8rPbyL5U1wtwOLkgtU/Iron-Software-Design-System?node-id=1856-903">1856:903</a>; its tiles are <code>_Login tile</code>, <a href="https://www.figma.com/design/Yjom8rPbyL5U1wtwOLkgtU/Iron-Software-Design-System?node-id=1856-902">1856:902</a>, <code>State=Default | Hover</code>), rendered by <code>astro-components/internal/LoginFlyout.astro</code> &mdash; internal for the same reason the PRODUCTS panel is. 297&times;202, two tiles of 116.5&times;122. Like the PRODUCTS panel it has <b>one mode</b> &mdash; Ball&rsquo;s call, 2026-09-30: the product menu and the flyout menus have no dark mode &mdash; so every token the node binds that would flip is written as its fixed light value. It hangs from the trigger&rsquo;s right edge rather than centring on it, because centred it would run about 40px off a 1440 screen; the notch is aimed at the icon either way.</div>
       <div class="frame"><div class="frame-scroll">
         <!-- demo:login-preview -->
         <div class="fmd-stage fmd-stage-login">

@@ -96,6 +96,21 @@ const KNOWN = new Map([
       'model could not see. Not a new finding and not a widening of the old one.',
   ],
   [
+    '#2693EC on #F1F5F9',
+    'Iron Blue 500 on --color-bg-shade (slate/100) itself, the case the first row has named since ' +
+      '2026-08-02 ("2.96:1 on --color-bg-shade") and nothing rendered until 2026-12-04: the Licensing ' +
+      'panel\'s "Contact Sales" TextLink, on the shade column of Top nav flyout 1852:1169. Measured ' +
+      '2.96:1. Same ruling: the link carries the comments icon, so colour is not the only cue.',
+  ],
+  [
+    '#E5242A on #F1F5F9',
+    'Iron Red 500 in the IRONSECUREDOC wordmark (16px, 700 and 400) on the Enterprise panel\'s shade ' +
+      'column, Top nav flyout 1852:1168. 4.15:1. It is the product\'s name set as its logotype, which ' +
+      'WCAG 1.4.3 exempts, and the same call as the IRONSUITE row below — Ball, 2026-08-12: the ' +
+      'wordmark keeps the brand colour. Added 2026-12-04; this key is a colour PAIR, so red text on ' +
+      'slate/100 that is NOT a wordmark would also pass under it — read any new hit against this note.',
+  ],
+  [
     '#E5242A on #EEF1F5',
     'Iron Red 500 — the required marker and the error message on a form field, 4.01:1 where 4.5 is ' +
       'needed. The backdrop is not a surface token: `.canvas` carries a radial-gradient dot grid at ' +

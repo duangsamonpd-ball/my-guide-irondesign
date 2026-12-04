@@ -1,0 +1,203 @@
+---
+/**
+ * NavEnterprisePanel — TopNav's ENTERPRISE flyout, from the DS Figma set
+ * `Top nav flyout` Menu=Enterprise (`1852:1168`), 916 x 376.
+ *
+ * Two columns. On the left, on `surface/background-shade`, is Iron For
+ * Enterprise: a white Iron Suite card (mark 80, "View Enterprise Licensing") and
+ * the SecureDoc row. On the right, Procurement Resources sits beside Contact
+ * Sales (four faces, an outline button). Below them is a strip with a rule
+ * above it, spanning the right column only.
+ *
+ * The suite mark is drawn at 80, which is not a `Logo` size (72, then 96), so it
+ * is the DS's own `mark-suite.svg` as a plain <img>. The four faces are cropped
+ * as the frame crops them: the offsets are raw, written in the set's description.
+ *
+ * INTERNAL: TopNav renders it inside a `bare` FlyoutMenu. Ported 2026-12-04 from
+ * the page-experiments nav-menus trial.
+ *
+ * @figma-size panel
+ *   node   1852:1168
+ *   frame  Top nav flyout / Menu=Enterprise
+ *   page   component-topnav.html
+ *   region flyout-enterprise
+ *   select .nvep
+ *   at     1440
+ *   width  916
+ *   why    4 + the 308 shade column + 4 + two 288 / 308 columns (240 / 260 + 24 a side) + 4
+ */
+import Logo from '../components/Logo.astro';
+import Button from '../components/Button.astro';
+import TextLink from '../components/TextLink.astro';
+import NavPanel from './NavPanel.astro';
+import NavLinkGroup from './NavLinkGroup.astro';
+import { icons } from '../icons';
+import { enterpriseContent, type EnterpriseContent } from '../nav-content';
+
+interface Props {
+  /** Every label and href in the panel. Defaults to the Figma frame's copy. */
+  content?: EnterpriseContent;
+  /** Where `docs/assets/` was copied to — same escape hatch as `Logo`. */
+  basePath?: string;
+}
+
+const { content = enterpriseContent, basePath = 'assets' } = Astro.props;
+
+/* Each face as the frame crops it inside a 48 circle. The offsets and sizes are
+   the node's own; the first face's −4.22° rotation is too. */
+const faces = [
+  'left:-18.37px; top:-12.65px; width:75.83px; height:75.83px; rotate:-4.22deg',
+  'left:-12.9px; top:-4px; width:89.1px; height:127.8px',
+  'left:-9px; top:-9px; width:66px; height:65.4px',
+  'left:-19px; top:-10px; width:88px; height:84px',
+];
+---
+
+<NavPanel label="Enterprise" class="nvep">
+  <div class="nvep-row">
+    <div class="nvep-shade" data-part="column">
+      <p class="nvp-h nvep-h-inset">{content.heading}</p>
+      <div class="nvep-suite">
+        <span class="nvep-suite-logo">
+          <img src={`${basePath}/mark-suite.svg`} alt="" width="80" height="80" class="nvep-mark" />
+          <span class="nvep-suite-name"><b>IRON</b><span>SUITE</span></span>
+        </span>
+        <Button variant="primary" size="md" href={content.suiteCta.href ?? '#'}>{content.suiteCta.label}</Button>
+      </div>
+      <a class="nvep-doc" href={content.secureDoc.href ?? '#'}>
+        <Logo kind="element" product="securedoc" size={48} label="" basePath={basePath} class="nvep-doc-mark" />
+        <span class="nvep-doc-text">
+          <span class="nvep-doc-name"><b>IRON</b><b class="nvep-red">SECURE</b><span class="nvep-red">DOC</span></span>
+          <span class="nvep-doc-sub">{content.secureDoc.desc}</span>
+        </span>
+      </a>
+    </div>
+
+    <div class="nvep-main">
+      <div class="nvep-cols">
+        <div class="nvep-col" data-part="column">
+          <NavLinkGroup heading={content.procurement.heading} links={content.procurement.links} />
+        </div>
+        <div class="nvep-sales" data-part="column">
+          <p class="nvp-h">{content.sales.heading}</p>
+          <div class="nvep-sales-body">
+            <div class="nvep-team">
+              <ul class="nvep-faces" aria-label={content.sales.teamLabel}>
+                {faces.map((style, i) => (
+                  <li class="nvep-face">
+                    <img class="nvep-face-img" src={`${basePath}/nav-sales-face-${i + 1}.png`} alt="" style={style} loading="lazy" />
+                  </li>
+                ))}
+              </ul>
+              <p class="nvep-msg">
+                <span class="nvep-msg-title">{content.sales.title}</span>
+                <span class="nvep-msg-sub">{content.sales.sub}</span>
+              </p>
+            </div>
+            <Button variant="outline" size="md" href={content.sales.cta.href ?? '#'}>
+              <svg class="nvep-cta-icon" viewBox={icons.comments.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.comments.path} /></svg>
+              {content.sales.cta.label}
+            </Button>
+          </div>
+        </div>
+      </div>
+      <p class="nvep-strip" data-part="column">
+        <span>{content.strip.prompt}</span>
+        <TextLink href={content.strip.link.href ?? '#'} arrow size="sm">{content.strip.link.label}</TextLink>
+      </p>
+    </div>
+  </div>
+</NavPanel>
+
+<style is:global>
+  .nvep-row { display: flex; align-items: stretch; gap: var(--spacing-micro); }
+
+  /* The shade column: 308 wide, rounded 12, with 24 above, 12 below and 16 a side. */
+  .nvep-shade {
+    display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-xs);
+    width: 308px; box-sizing: border-box;
+    padding: var(--spacing-xl) var(--spacing-md) var(--spacing-sm);
+    border-radius: var(--rounded-xl);
+    background: var(--color-bg-shade);
+  }
+  .nvep-h-inset { padding-left: var(--spacing-sm); margin-bottom: calc(-1 * var(--spacing-xs)); }
+
+  /* The white Iron Suite card. The frame has 20 a side, less the 2px border
+     every DS Button carries and the frame's button does not. */
+  .nvep-suite {
+    display: flex; flex-direction: column; align-items: center; gap: var(--spacing-lg);
+    padding: var(--spacing-xl) calc(var(--spacing-lg) - var(--border-width-2)) var(--spacing-lg);
+    border-radius: var(--rounded-lg);
+    background: var(--color-bg-base);
+  }
+  .nvep-suite-logo { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-md); }
+  .nvep-mark { transition: rotate var(--duration-slow) var(--ease-emphasized), scale var(--duration-slow) var(--ease-emphasized); }
+  .nvep-suite:hover .nvep-mark { rotate: -6deg; scale: 1.06; }
+  .nvep-suite-name { font-size: var(--font-size-2xl); line-height: var(--leading-5); letter-spacing: var(--letter-spacing-tight); color: var(--color-text-on-light-heading); }
+  .nvep-suite-name b { font-weight: var(--fw-btn-lg); }
+  .nvep-suite-name span { font-weight: var(--fw-body); color: var(--color-primary); }
+
+  /* The SecureDoc row hovers the way a Products row does: a wash, and the mark leans in. */
+  .nvep-doc {
+    display: flex; align-items: center; gap: var(--spacing-sm);
+    padding: var(--spacing-xs);
+    border-radius: var(--rounded-lg); text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-default);
+  }
+  .nvep-doc-mark { transition: rotate var(--duration-slow) var(--ease-emphasized), scale var(--duration-slow) var(--ease-emphasized); }
+  .nvep-doc:hover { background: var(--slate-50); }
+  .nvep-doc:hover .nvep-doc-mark { rotate: -6deg; scale: 1.08; }
+  .nvep-doc:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+  .nvep-doc-text { display: flex; flex-direction: column; gap: var(--spacing-micro); }
+  .nvep-doc-name { font-size: var(--font-size-base); line-height: var(--leading-5); letter-spacing: var(--letter-spacing-tight); color: var(--color-text-on-light-heading); }
+  .nvep-doc-name b { font-weight: var(--fw-btn-lg); }
+  .nvep-doc-name span { font-weight: var(--fw-body); }
+  .nvep-red { color: var(--iron-red-500); }
+  .nvep-doc-sub { font-size: var(--font-size-xs); font-weight: var(--fw-caption-sm); line-height: var(--leading-4); color: var(--color-text-on-light-heading); opacity: 0.75; }
+
+  .nvep-main { display: flex; flex-direction: column; }
+  .nvep-cols { display: flex; flex: 1 1 auto; }
+  .nvep-col { width: 240px; padding: var(--spacing-xl); box-sizing: content-box; }
+
+  .nvep-sales { display: flex; flex-direction: column; width: 260px; padding: var(--spacing-xl); box-sizing: content-box; }
+  .nvep-sales-body { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-xl); padding-top: var(--spacing-xs); }
+  .nvep-team { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-md); }
+  .nvep-msg { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-micro); margin: 0; }
+  .nvep-msg-title { font-size: var(--font-size-base); font-weight: var(--fw-btn-lg); line-height: var(--leading-7); color: var(--color-text-heading); }
+  .nvep-msg-sub { font-size: var(--font-size-nav-sub); font-weight: var(--fw-nav-sub); line-height: var(--line-height-nav-sub); color: var(--color-text-body); }
+  .nvep-cta-icon { width: 14px; height: 14px; flex-shrink: 0; }
+
+  .nvep-faces { display: flex; list-style: none; margin: 0; padding: 0; }
+  .nvep-face {
+    position: relative; width: 48px; height: 48px; flex-shrink: 0;
+    border-radius: var(--rounded-full); overflow: hidden;
+    background: linear-gradient(to bottom, var(--iron-blue-200), var(--slate-200));
+  }
+  .nvep-face + .nvep-face { margin-left: -6px; }
+  .nvep-face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: var(--border-width-2) solid var(--color-bg-nav); }
+  .nvep-face-img { position: absolute; max-width: none; object-fit: cover; }
+
+  /* The faces gather in from the left as the panel opens. Each starts 6px further
+     out than its neighbour and moves 50ms later, so the row closes up like a
+     hand of cards being squared. */
+  .nvep-face { translate: calc(var(--n, 0) * -6px) 0; opacity: 0; transition: translate var(--duration-slow) var(--ease-emphasized), opacity var(--duration-base) var(--ease-default); }
+  .nvep-face:nth-child(1) { --n: 1; }
+  .nvep-face:nth-child(2) { --n: 2; }
+  .nvep-face:nth-child(3) { --n: 3; }
+  .nvep-face:nth-child(4) { --n: 4; }
+  .fm.is-open .nvep-face { translate: 0 0; opacity: 1; transition-delay: calc(var(--n) * 50ms + 140ms); }
+
+  /* The strip: a rule above, 16 over and 20 under, no fill; the prompt and the link 12 apart. */
+  .nvep-strip {
+    display: flex; align-items: center; justify-content: center; gap: var(--spacing-sm);
+    margin: 0; padding: var(--spacing-md) 0 var(--spacing-lg);
+    border-top: var(--border-width-1) solid var(--color-border);
+    font-size: var(--font-size-sm); font-weight: var(--fw-label); line-height: var(--leading-5);
+    color: var(--color-text-on-light-heading);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nvep-face, .nvep-mark, .nvep-doc-mark { transition-duration: 1ms; transition-delay: 0s; }
+    .nvep-doc:hover .nvep-doc-mark, .nvep-suite:hover .nvep-mark { rotate: none; scale: none; }
+  }
+</style>

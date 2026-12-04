@@ -1,0 +1,47 @@
+---
+/**
+ * NavAboutPanel — TopNav's ABOUT US flyout, from the DS Figma set
+ * `Top nav flyout` Menu=About Us (`1852:1172`), 1108 x 372.
+ *
+ * Four columns of headed, railed lists (240 · 240 · 240 · 260), 24 apart. The
+ * rails here sit 4 apart, not 8.
+ *
+ * INTERNAL: TopNav renders it inside a `bare` FlyoutMenu.
+ *
+ * @figma-size panel
+ *   node   1852:1172
+ *   frame  Top nav flyout / Menu=About Us
+ *   page   component-topnav.html
+ *   region flyout-about
+ *   select .nvap
+ *   at     1440
+ *   width  1108
+ *   why    4 + 24 + 240 · 240 · 240 · 260 with three 24 gaps + 24 + 4
+ */
+import NavPanel from './NavPanel.astro';
+import NavLinkGroup from './NavLinkGroup.astro';
+import { aboutContent, type NavLinkGroup as Group } from '../nav-content';
+
+interface Props {
+  /** Columns of link groups; the last column is the wide one. Defaults to the Figma frame's copy. */
+  content?: Group[][];
+}
+
+const { content = aboutContent } = Astro.props;
+---
+
+<NavPanel label="About Us" class="nvap">
+  <div class="nvap-row">
+    {content.map((col, i) => (
+      <div class:list={['nvap-col', { 'nvap-col--wide': i === content.length - 1 }]} data-part="column">
+        {col.map((g) => <NavLinkGroup heading={g.heading} links={g.links} tight />)}
+      </div>
+    ))}
+  </div>
+</NavPanel>
+
+<style is:global>
+  .nvap-row { display: flex; gap: var(--spacing-xl); padding: var(--spacing-xl); }
+  .nvap-col { display: flex; flex-direction: column; gap: var(--spacing-xl); width: 240px; }
+  .nvap-col--wide { width: 260px; }
+</style>

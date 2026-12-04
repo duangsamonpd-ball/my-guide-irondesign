@@ -1,0 +1,118 @@
+---
+/**
+ * NavLanguagePanel — TopNav's LANGUAGE flyout, from the DS Figma set
+ * `Top nav flyout` Menu=Language (`1852:1171`), 344 x 344.
+ *
+ * Eleven languages in a 2-column grid of 140-wide pills, filled across. The
+ * current one sits on `surface/card-alt` with a check.
+ *
+ * Each name is written in its own language, so each link carries `lang` and
+ * `hreflang` for a screen reader to pronounce it right; the current one is
+ * `aria-current`. The check is the node's own stroke path, drawn inline so it
+ * can DRAW itself in when the panel opens: a 1.5px stroke animated along its
+ * length rather than faded.
+ *
+ * Montserrat has no glyphs for four of the names. Left to the platform they
+ * fell back to Hiragino / Apple SD Gothic Neo / PingFang on a Mac, and to
+ * something else on Windows, and read visibly lighter than the frame's 600.
+ * Ball chose (2026-12-02) to ship Noto Sans at 600 instead, so every machine
+ * draws the same thing. Each `nav-lang-*.woff2` is Google Fonts' subset of
+ * exactly one label's characters (css2 `&text=`), 1–5 KB, SIL Open Font
+ * License 1.1. Re-fetch with the same `text` if a label ever changes. Each
+ * family is chosen by `lang`, not unicode-range: 中文 is the same code points in
+ * SC and TC and draws differently in each.
+ *
+ * INTERNAL: TopNav renders it inside a `bare` FlyoutMenu, from the language
+ * trigger (`language.flyout`).
+ *
+ * @figma-size panel
+ *   node   1852:1171
+ *   frame  Top nav flyout / Menu=Language
+ *   page   component-topnav.html
+ *   region flyout-language
+ *   select .nvlg
+ *   at     1440
+ *   width  344
+ *   why    4 + 24 + two 140 pills 8 apart + 24 + 4
+ */
+import NavPanel from './NavPanel.astro';
+import { languageContent, type LanguageOption } from '../nav-content';
+
+interface Props {
+  /** The panel heading. */
+  heading?: string;
+  /** The languages, filled across a 2-column grid. Defaults to the Figma frame's eleven. */
+  languages?: LanguageOption[];
+  /** Where `docs/assets/` was copied to — the four CJK subsets are loaded from it. */
+  basePath?: string;
+}
+
+const { heading = languageContent.heading, languages = languageContent.languages, basePath = 'assets' } = Astro.props;
+const face = (family: string, file: string) =>
+  `@font-face{font-family:'${family}';font-weight:600;font-display:swap;src:url('${basePath}/${file}') format('woff2')}`;
+const fontFaces = [
+  face('Nav Lang JP', 'nav-lang-jp-600.woff2'),
+  face('Nav Lang KR', 'nav-lang-kr-600.woff2'),
+  face('Nav Lang SC', 'nav-lang-sc-600.woff2'),
+  face('Nav Lang TC', 'nav-lang-tc-600.woff2'),
+].join('');
+---
+
+<Fragment set:html={`<style>${fontFaces}</style>`} />
+<NavPanel label={heading} class="nvlg">
+  <div class="nvlg-body" data-part="column">
+    <p class="nvp-h">{heading}</p>
+    <ul class="nvlg-grid">
+      {languages.map((l) => (
+        <li>
+          <a
+            class:list={['nvlg-link', { 'is-current': l.current }]}
+            href={l.href ?? '#'}
+            lang={l.lang}
+            hreflang={l.lang}
+            aria-current={l.current ? 'true' : undefined}
+          >
+            {l.label}
+            {l.current && (
+              <svg class="nvlg-check" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M13.3327 4L5.99935 11.3333L2.66602 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" />
+              </svg>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</NavPanel>
+
+<style is:global>
+  .nvlg-link:lang(ja) { font-family: 'Montserrat', 'Nav Lang JP', sans-serif; }
+  .nvlg-link:lang(ko) { font-family: 'Montserrat', 'Nav Lang KR', sans-serif; }
+  .nvlg-link:lang(zh-Hans) { font-family: 'Montserrat', 'Nav Lang SC', sans-serif; }
+  .nvlg-link:lang(zh-Hant) { font-family: 'Montserrat', 'Nav Lang TC', sans-serif; }
+  .nvlg-body { padding: var(--spacing-xl); }
+  .nvlg-grid {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(2, 140px); gap: var(--spacing-xs);
+  }
+  .nvlg-link {
+    display: flex; align-items: center; gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--rounded-lg);
+    font-size: var(--font-size-nav-sub); font-weight: var(--fw-nav-sub); line-height: var(--line-height-nav-sub);
+    color: var(--color-text-on-light-heading); text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-default), color var(--duration-fast) var(--ease-default);
+  }
+  .nvlg-link:hover { background: var(--slate-50); color: var(--color-text-link-menu-alt-hover); }
+  .nvlg-link.is-current { justify-content: space-between; background: var(--color-bg-card-alt); }
+  .nvlg-link:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+
+  /* `text/heading-alt`'s light value, iron-blue/600: the node's stroke. */
+  .nvlg-check { width: 16px; height: 16px; flex-shrink: 0; color: var(--iron-blue-600); }
+  .nvlg-check path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--duration-slow) var(--ease-emphasized); }
+  .fm.is-open .nvlg-check path { stroke-dashoffset: 0; transition-delay: 220ms; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nvlg-check path { stroke-dashoffset: 0; transition: none; }
+  }
+</style>

@@ -1,0 +1,103 @@
+---
+/**
+ * NavContactPanel — TopNav's CONTACT US flyout, from the DS Figma set
+ * `Top nav flyout` Menu=Contact Us (`1852:1170`), 464 x 272.
+ *
+ * Four links on their rail, beside four channels on a `surface/section-alt`
+ * card, each glyph in its own colour. The address sits centred below.
+ *
+ * The glyph colours are the frame's own primitives, one per channel:
+ * orange/700, blue/600, green/600 and brand pink. Live Chat is pink at rest,
+ * label and glyph alike (Ball, 2026-12-02).
+ *
+ * INTERNAL: TopNav renders it inside a `bare` FlyoutMenu.
+ *
+ * @figma-size panel
+ *   node   1852:1170
+ *   frame  Top nav flyout / Menu=Contact Us
+ *   page   component-topnav.html
+ *   region flyout-contact
+ *   select .nvcp
+ *   at     1440
+ *   width  464
+ *   why    4 + a 228 rail column (180 + 24 a side) + the 228 channel column + 4
+ */
+import NavPanel from './NavPanel.astro';
+import { icons } from '../icons';
+import { contactContent, type ContactContent } from '../nav-content';
+
+interface Props {
+  /** Every label and href in the panel. Defaults to the Figma frame's copy. */
+  content?: ContactContent;
+}
+
+const { content = contactContent } = Astro.props;
+---
+
+<NavPanel label={content.heading} class="nvcp">
+  <div class="nvcp-row">
+    <div class="nvcp-links" data-part="column">
+      <p class="nvp-h">{content.heading}</p>
+      <ul class="nvp-rail nvcp-list">
+        {content.links.map((l) => (
+          <li><a class="nvp-link" href={l.href ?? '#'}>{l.label}</a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="nvcp-methods" data-part="column">
+      <ul class="nvcp-list nvcp-channels">
+        {content.channels.map((c) => (
+          <li>
+            <a class:list={['nvp-link nvcp-channel', { 'nvcp-hot': c.hot }]} href={c.href ?? '#'}>
+              <span class={`nvcp-icon nvcp-tint--${c.tint}`} aria-hidden="true">
+                <svg viewBox={icons[c.icon].viewBox} fill="currentColor" class:list={['nvcp-glyph', { 'nvcp-glyph--brand': c.icon === 'whatsapp' }]}><path d={icons[c.icon].path} /></svg>
+              </span>
+              {c.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <p class="nvcp-address" data-part="column">
+    <svg class="nvcp-pin" viewBox={icons.locationDot.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.locationDot.path} /></svg>
+    {content.address}
+  </p>
+</NavPanel>
+
+<style is:global>
+  /* The address sits straight under the row: NavPanel's 4px gap is not in this frame. */
+  .nvp.nvcp { gap: 0; }
+  .nvcp-row { display: flex; align-items: stretch; }
+  .nvcp-links { padding: var(--spacing-xl); }
+  .nvcp-list { width: 180px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-xs); }
+
+  /* 228 wide with 8 on the right. The card sits at the BOTTOM of the row, so
+     its top lands 36 into the panel, not 24. */
+  .nvcp-methods { display: flex; flex-direction: column; justify-content: flex-end; width: 228px; box-sizing: border-box; padding-right: var(--spacing-xs); }
+  .nvcp-channels { width: auto; padding: var(--spacing-xl); border-radius: var(--rounded-xl); background: var(--color-bg-section-alt); }
+  .nvcp-channel { height: 28px; box-sizing: border-box; padding: 0 var(--spacing-xs); }
+  .nvcp-icon { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex-shrink: 0; transition: rotate var(--duration-slow) var(--ease-emphasized); }
+  .nvcp-glyph { width: 16px; height: 16px; }
+  .nvcp-glyph--brand { width: 20px; height: 20px; }
+  .nvcp-tint--iron-orange-700 { color: var(--iron-orange-700); }
+  .nvcp-tint--iron-blue-600 { color: var(--iron-blue-600); }
+  .nvcp-tint--iron-green-600 { color: var(--iron-green-600); }
+  .nvcp-tint--primary { color: var(--color-primary); }
+  .nvcp-channel:hover .nvcp-icon { rotate: -10deg; }
+  .nvcp-hot { color: var(--color-text-link-menu-alt-hover); }
+
+  /* 16 above and below, centred, with the pin 8 before the line. */
+  .nvcp-address {
+    display: flex; align-items: center; justify-content: center; gap: var(--spacing-xs);
+    margin: 0; padding: var(--spacing-md) 0;
+    font-size: var(--font-size-sm); font-weight: var(--fw-label); line-height: var(--leading-4); letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-body);
+  }
+  .nvcp-pin { width: 14px; height: 14px; flex-shrink: 0; color: var(--color-text-support); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nvcp-icon { transition-duration: 1ms; }
+    .nvcp-channel:hover .nvcp-icon { rotate: none; }
+  }
+</style>

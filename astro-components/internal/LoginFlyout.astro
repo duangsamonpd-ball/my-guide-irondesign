@@ -1,7 +1,7 @@
 ---
 /**
  * LoginFlyout — the Customer HUB panel behind TopNav's account trigger, from
- * Figma `FlyoutMenu-login` (`1245:2088`, canvas `231:1473`) on file
+ * Figma `Top nav flyout` Menu=Login (`1856:903`, canvas `231:1473`) on file
  * Yjom8rPbyL5U1wtwOLkgtU. The trigger is `login-hubspot` `1245:1966` inside
  * both Top Nav variants.
  *
@@ -33,10 +33,12 @@
  * (`arrow-flyoutmenu` is filled `surface/nav` here since 2026-12-02), so with no
  * border left it reads as part of the panel's face.
  *
- * The set is `1252:1507` since 2026-09-30, `Variant=Default | Hover`: the
- * Default above keeps the id `1245:2088`, Hover is `1252:1488`. A 1px LINE that
- * lay on the container's own top border (`1245:2049`) was deleted by Ball the
- * same day.
+ * Since 2026-12-04 the panel is the seventh variant of `Top nav flyout`
+ * (`1852:1173`), Ball's call: it shares the other six panels' surface since
+ * issue #12. The old `FlyoutMenu-login` set (`1252:1507`, `Variant=Default |
+ * Hover`) is deleted. The hover moved onto the tile, `_Login tile` (`1856:902`,
+ * `Icon=Ticket | License` x `State=Default | Hover`), and the variant no
+ * longer draws the notch, which no other `Menu=` variant does either.
  *
  * ## Where the code decides and the canvas does not
  *
@@ -66,8 +68,8 @@
  * and `iron-blue/300` for the award's ribbon.
  *
  * @figma-size panel
- *   node   1245:2088
- *   frame  FlyoutMenu-login
+ *   node   1856:903
+ *   frame  Top nav flyout / Menu=Login
  *   page   component-flyoutmenu.html
  *   region login
  *   select .lf
@@ -76,8 +78,8 @@
  *   why    24 + the 16 title + 16 + a 122 tile + 24; no border since 2026-12-02
  *
  * @figma-size tile
- *   node   1245:2054
- *   frame  FlyoutMenu-login
+ *   node   1856:880
+ *   frame  _Login tile / Icon=Ticket, State=Default
  *   page   component-flyoutmenu.html
  *   region login
  *   select .lf-tile

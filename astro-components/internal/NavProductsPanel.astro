@@ -1,0 +1,179 @@
+---
+/**
+ * NavProductsPanel — TopNav's PRODUCTS flyout, from the DS Figma set
+ * `Top nav flyout` Menu=Products (`1852:1167`), 1231 x 408.
+ *
+ * The whole card is `surface/background-shade` with 8 of inset, holding the
+ * Iron Suite art card (265 wide) beside a white collection of three product
+ * columns, over a footer row carrying the 1% for the Planet line (left) and
+ * Free Tools (right).
+ *
+ * INTERNAL: TopNav renders it inside a `bare` FlyoutMenu. Ported 2026-12-04 from
+ * the page-experiments nav-menus trial. It replaces ProductFlyout, which stays
+ * until the room's seven pages have moved off it.
+ *
+ * The donate line is 10px Montserrat. The frame sets it in Gotham Medium 10,
+ * outside the DS ramp, so `--font-size-2xs` is the nearest rung on the scale.
+ *
+ * @figma-size panel
+ *   node   1852:1167
+ *   frame  Top nav flyout / Menu=Products
+ *   page   component-topnav.html
+ *   region flyout-products
+ *   select .nvpp
+ *   at     1440
+ *   height 408
+ *   why    8 of inset + the 336 row (the art card's height in the frame) + NavPanel's 4 gap + the 60 footer row (16 + the 28 logo + 16); its 1231 width is TopNav's, set on the FlyoutMenu panel, so a probe cannot arm against it
+ */
+import Logo from '../components/Logo.astro';
+import Button from '../components/Button.astro';
+import TextLink from '../components/TextLink.astro';
+import NavPanel from './NavPanel.astro';
+import { productsContent, type ProductsContent } from '../nav-content';
+
+interface Props {
+  /** Every label and href in the panel. Defaults to the Figma frame's copy. */
+  content?: ProductsContent;
+  /** Where `docs/assets/` was copied to — same escape hatch as `Logo`. */
+  basePath?: string;
+}
+
+const { content = productsContent, basePath = 'assets' } = Astro.props;
+const asset = (file: string) => `${basePath}/${file}`;
+---
+
+<NavPanel label="Products" class="nvpp">
+  <div class="nvpp-row">
+    <div class="nvpp-suite" data-part="rail">
+      <span class="nvpp-suite-bg" aria-hidden="true">
+        <img src={asset('nav-suite-colours.svg')} alt="" class="nvpp-colours" />
+        <img src={asset('nav-suite-image.svg')} alt="" class="nvpp-image" />
+      </span>
+      <Logo kind="mark" product="suite" size={96} label="" basePath={basePath} class="nvpp-suite-mark" />
+      <span class="nvpp-suite-text">
+        <span class="nvpp-suite-name"><b>IRON</b><span>SUITE</span></span>
+        <span class="nvpp-suite-desc">{content.suite.desc}</span>
+      </span>
+      <Button variant="primary" size="md" href={content.suite.cta.href ?? '#'}>{content.suite.cta.label}</Button>
+    </div>
+
+    <div class="nvpp-cols">
+      {content.columns.map((col) => (
+        <div class="nvpp-col" data-part="column">
+          <p class="nvp-h nvpp-h">{col.heading}</p>
+          <ul class="nvpp-list">
+            {col.products.map((p) => (
+              <li>
+                <a class="nvpp-prod" href={p.href ?? '#'}>
+                  <Logo kind="element" product={p.el} size={48} label="" basePath={basePath} class="nvpp-mark" />
+                  <span class="nvpp-text">
+                    <span class="nvpp-name">
+                      <b>IRON</b><span class={`nvpp-accent--${p.accent}`}>{p.suffix}</span>
+                    </span>
+                    <span class="nvpp-desc">{p.desc}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="nvpp-foot" data-part="column">
+    <p class="nvpp-donate">
+      {content.donate}
+      <img src={asset('nav-one-percent.png')} alt="1% for the Planet" width="66" height="28" />
+    </p>
+    <div class="nvpp-free">
+      <p class="nvp-h nvpp-free-h">{content.freeTools.heading}</p>
+      {content.freeTools.links.map((l) => (
+        <TextLink href={l.href ?? '#'} variant="underline" size="sm">{l.label}</TextLink>
+      ))}
+    </div>
+  </div>
+</NavPanel>
+
+<style is:global>
+  /* The card is shade here, not white: 8 of inset on three sides and none
+     below, because the footer row brings its own 16. */
+  .nvp.nvpp { padding: var(--spacing-xs) var(--spacing-xs) 0; background: var(--color-bg-shade); }
+
+  .nvpp-row { display: flex; align-items: stretch; gap: var(--spacing-xs); min-width: 0; }
+
+  /* The art card, 265 wide; its height is the collection's. */
+  .nvpp-suite {
+    position: relative; isolation: isolate; overflow: clip;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-xl);
+    width: 265px; flex-shrink: 0; box-sizing: border-box;
+    padding: var(--spacing-xl) var(--spacing-lg);
+    border-radius: var(--rounded-lg);
+  }
+  .nvpp-suite-bg { position: absolute; inset: 0; z-index: -1; }
+  .nvpp-suite-bg img { position: absolute; top: 0; bottom: 0; left: 0; height: 100%; max-width: none; }
+  .nvpp-colours { width: 100.18%; }
+  .nvpp-image { width: 273px; }
+  .nvpp-suite-mark { transition: rotate var(--duration-slow) var(--ease-emphasized), scale var(--duration-slow) var(--ease-emphasized); }
+  .nvpp-suite:hover .nvpp-suite-mark { rotate: -6deg; scale: 1.05; }
+  .nvpp-suite-text { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-micro); }
+  .nvpp-suite-name { font-size: var(--font-size-2xl); line-height: var(--leading-5); letter-spacing: var(--letter-spacing-tight); color: var(--color-text-on-light-heading); }
+  .nvpp-suite-name b { font-weight: var(--fw-btn-lg); }
+  .nvpp-suite-name span { font-weight: var(--fw-body); color: var(--color-primary); }
+  .nvpp-suite-desc { font-size: var(--font-size-sm); font-weight: var(--fw-label); line-height: var(--leading-5); color: var(--color-text-on-light-heading); }
+
+  /* The white collection: three columns of 282 with 16 a side at the canvas.
+     The panel is fluid below 1231, inside TopNav's viewport cap, so the columns
+     are a grid that drops a column rather than squashing one. 265 is MEASURED,
+     not chosen: a column's 16 + a row's 8 + the 48 mark + 12 + IRONWEBSCRAPER's
+     157 + 8 + 16. Squashed below it, the name is cut by its own ellipsis — at
+     1024 the three columns were 229 and `check:overflow` caught WEBSCRAPER and
+     BARCODE leaving their box. At 1440 the grid still gives three of 314. */
+  .nvpp-cols {
+    flex: 1 1 auto; min-width: 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); align-content: start;
+    border-radius: var(--rounded-lg); background: var(--color-bg-nav);
+  }
+  .nvpp-col { min-width: 0; box-sizing: border-box; padding: var(--spacing-lg) var(--spacing-md) var(--spacing-md); }
+  .nvpp-h { padding-left: var(--spacing-sm); }
+  .nvpp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-micro); }
+  .nvpp-prod {
+    display: flex; align-items: center; gap: var(--spacing-sm);
+    padding: var(--spacing-xs); border-radius: var(--rounded-lg); text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-default);
+  }
+  .nvpp-mark { transition: rotate var(--duration-slow) var(--ease-emphasized), scale var(--duration-slow) var(--ease-emphasized); }
+  .nvpp-prod:hover { background: var(--slate-50); }
+  .nvpp-prod:hover .nvpp-mark { rotate: -6deg; scale: 1.08; }
+  .nvpp-prod:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+  .nvpp-text { display: flex; flex-direction: column; gap: var(--spacing-micro); min-width: 0; }
+  .nvpp-name { font-size: var(--font-size-base); line-height: var(--leading-5); letter-spacing: var(--letter-spacing-tight); color: var(--color-text-on-light-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nvpp-name b { font-weight: var(--fw-btn-lg); }
+  .nvpp-name span { font-weight: var(--fw-label); }
+  .nvpp-accent--primary { color: var(--color-primary); }
+  .nvpp-accent--accent-1 { color: var(--color-accent-1); }
+  .nvpp-accent--accent-2 { color: var(--color-accent-2); }
+  .nvpp-accent--accent-3 { color: var(--color-accent-3); }
+  .nvpp-desc { font-size: var(--font-size-xs); font-weight: var(--fw-caption-sm); line-height: var(--leading-4); color: var(--color-text-on-light-heading); opacity: 0.75; }
+
+  /* The footer row: 16 above and below, 32 in. The 32 is MARGIN on the
+     children, not padding: closed, the panel is scaled to 0.98, and a child
+     flush with a padded edge then reads to check:layout as escaping it. */
+  .nvpp-foot { display: flex; align-items: center; gap: var(--spacing-md); padding: var(--spacing-md) 0; }
+  .nvpp-donate {
+    display: flex; align-items: center; gap: var(--spacing-micro);
+    margin: 0 0 0 var(--spacing-2xl);
+    font-size: var(--font-size-2xs); font-weight: var(--fw-label); line-height: var(--leading-3);
+    color: var(--color-text-on-light-heading);
+  }
+  .nvpp-free {
+    flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--spacing-md);
+    margin-right: var(--spacing-2xl);
+  }
+  .nvpp-free-h { padding-bottom: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nvpp-mark, .nvpp-suite-mark { transition-duration: 1ms; }
+    .nvpp-prod:hover .nvpp-mark, .nvpp-suite:hover .nvpp-suite-mark { rotate: none; scale: none; }
+  }
+</style>

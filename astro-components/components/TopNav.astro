@@ -760,4 +760,30 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
     width: 1200px;
     max-width: calc(100vw - var(--spacing-xl) * 2);
   }
+
+  /* ── The nav panels (`Top nav flyout`, 1852:1173) ───────────────────────────
+     The 1200 above is ProductFlyout's: that panel is fluid and fills whatever it
+     is given. The NavPanel set is drawn to its content, 464 to 1231 wide, each
+     centred on the page like the mega-menu, and a fixed 1200 stretched the
+     narrow ones into a white slab. PRODUCTS is 1231 at the canvas, and fluid
+     below it inside the same viewport cap. */
+  .tn [data-part='panel']:has(.nvp) { width: max-content; }
+  .tn [data-part='panel']:has(.nvpp) { width: 1231px; }
+  .tn .tn-lang-fm [data-part='panel']:has(.nvp) { width: max-content; }
+
+  /* The notch takes the colour of the panel it grows out of (Ball, 2026-12-02).
+     Every NavPanel is `surface/nav`. PRODUCTS repaints its card
+     `surface/background-shade`, and since the notch sits outside the panel's
+     `ds-onemode` pin, it names the light value the pin resolves that token to:
+     slate/100. */
+  .tn [data-part='panel']:has(.nvp) { --fm-notch-bg: var(--color-bg-nav); }
+  .tn [data-part='panel']:has(.nvpp) { --fm-notch-bg: var(--slate-100); }
+
+  /* Between the 16px trigger and the panel there is 12px of bar, and FlyoutMenu's
+     150ms close delay is all that keeps a slow hand from losing the panel there.
+     This invisible bridge makes that strip part of the panel. It stops below the
+     trigger row, so it never covers a trigger, its own or a neighbour's. */
+  .tn [data-part='flyout'] > [data-part='panel']::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--spacing-sm);
+  }
 </style>

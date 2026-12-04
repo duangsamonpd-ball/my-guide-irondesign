@@ -1082,7 +1082,7 @@ says "IRONSOFTWARE"), `class`.
 **The account trigger** (Figma `login-hubspot` `1245:1966`, added 2026-09-30)
 sits between Contact Us and the language picker: a 16px user-lock glyph and the
 caret, an icon-only FlyoutMenu whose `aria-label` is "Customer HUB Login". It
-opens `LoginFlyout` (`internal/`, from `FlyoutMenu-login` `1245:2088`) — 297
+opens `LoginFlyout` (`internal/`, from `Top nav flyout` Menu=Login `1856:903`) — 297
 wide, two tiles, **one mode** like the PRODUCTS panel (Ball, 2026-09-30: the
 product menu and the flyout menus have no dark mode). The
 panel hangs from the trigger's right edge (`align="end"`) because centred it runs
