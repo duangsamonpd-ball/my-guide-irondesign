@@ -416,7 +416,7 @@
           "name": "products",
           "type": "Product[]",
           "required": true,
-          "description": "The rows of the product list: `prefix`, `suffix` and `desc`, plus an optional `accent` colour for the suffix and an `href`."
+          "description": "The rows of the product list: `prefix`, `suffix` and `desc`, plus an optional `accent` colour for the suffix (left out, the product's own accent from `productAccents`) and an `href`."
         },
         {
           "name": "headingLevel",
@@ -1096,6 +1096,12 @@
           "description": "The coloured half of the wordmark, after IRON — `PDF` renders IRONPDF."
         },
         {
+          "name": "accent",
+          "type": "ProductAccent",
+          "required": false,
+          "description": "The coloured half's colour. Left out, the product's own accent from `productAccents`."
+        },
+        {
           "name": "runtime",
           "type": "string",
           "required": false,
@@ -1174,6 +1180,12 @@
           "required": false,
           "default": "'PDF'",
           "description": "The coloured half of the wordmark — the \"PDF\" in IRONPDF."
+        },
+        {
+          "name": "accent",
+          "type": "ProductAccent",
+          "required": false,
+          "description": "The coloured half's colour. Left out, the product's own accent from `productAccents` (pink for anything not one of the ten)."
         },
         {
           "name": "runtime",

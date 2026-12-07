@@ -174,6 +174,13 @@ the start.
 - **Never hardcode a colour** in a component — hex, `rgb()`, `hsl()`. Use a
   semantic token, or `color-mix()` over one so it follows into dark mode.
   `check:tokens` enforces this.
+- **A product name's coloured half takes its colour from `productAccents`**
+  in `astro-components/nav-content.ts` — the PDF in IRONPDF, the WORD in
+  IRONWORD. Read it there (or call `productAccent()` with any name the
+  product goes by); never default the colour to `--color-primary`. Pink is
+  right for two products of ten, so a component that defaults to it looks
+  right on the IronPDF demo and wrong everywhere else. ProductFooterMenu
+  shipped IRONOCR pink that way, with every gate green, on 2026-12-07.
 - **A component's own class must not be a Tailwind utility name.** Name a
   modifier `<block>--<mod>` (`tlink--md`), never a bare word. Every consumer's
   Tailwind scans the component file and emits the utility onto the element;

@@ -129,7 +129,7 @@ interface Product {
   prefix: string;   // e.g. "IRON"
   suffix: string;   // e.g. "PDF"
   desc: string;
-  accent?: string;  // CSS color for the suffix, e.g. "var(--iron-blue-500)"
+  accent?: string;  // CSS color for the suffix; left out, productAccents decides by the suffix
   href?: string;
 }
 
@@ -144,7 +144,7 @@ interface Props {
    * @figma `Product name`
    */
   productName?: string;
-  /** The rows of the product list: `prefix`, `suffix` and `desc`, plus an optional `accent` colour for the suffix and an `href`. */
+  /** The rows of the product list: `prefix`, `suffix` and `desc`, plus an optional `accent` colour for the suffix (left out, the product's own accent from `productAccents`) and an `href`. */
   products: Product[];
   /**
    * Heading level for the band's headline. The band is a section of a page, not a

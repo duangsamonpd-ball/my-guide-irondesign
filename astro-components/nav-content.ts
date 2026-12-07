@@ -30,11 +30,52 @@ export type ProductAccent = 'primary' | 'accent-1' | 'accent-2' | 'accent-3';
 export type ProductElement =
   | 'pdf' | 'word' | 'xl' | 'ppt' | 'ocr' | 'barcode' | 'qr' | 'zip' | 'print' | 'webscraper';
 
+/* ── PRODUCT ACCENTS — the ONE table ────────────────────────────────────────
+   The colour of a product name's coloured half: the PDF in IRONPDF. Read off
+   the Products flyout 1852:1167 and confirmed by Ball 2026-12-07 ("Iron > PDF
+   (สีชมพู), Word (สีฟ้า), Barcode (สีเขียว)"). Every component that draws a
+   product name takes its colour from here, never from its own default:
+   ProductFooterMenu painted IRONOCR pink for a day because it did.
+
+   `satisfies Record<ProductElement, …>` makes a product added to the union
+   without a colour a type error, not a silent pink. */
+export const productAccents = {
+  pdf: 'primary',
+  ppt: 'primary',
+  word: 'accent-3',
+  ocr: 'accent-3',
+  xl: 'accent-2',
+  barcode: 'accent-2',
+  qr: 'accent-2',
+  print: 'accent-1',
+  zip: 'accent-1',
+  webscraper: 'accent-1',
+} as const satisfies Record<ProductElement, ProductAccent>;
+
+/* Logo's short mark keys and the names a page writes, onto the element keys. */
+const PRODUCT_ALIASES: Record<string, ProductElement> = {
+  wd: 'word', bc: 'barcode', prt: 'print', ws: 'webscraper', excel: 'xl', powerpoint: 'ppt', scraper: 'webscraper',
+};
+
+/** A product's accent by any name it goes by — an element key (`word`), a
+ *  mark key (`wd`), or the displayed suffix (`WORD`, `IronWord`). Undefined
+ *  for anything that is not one of the ten products (the suite, the brand). */
+export function productAccent(name: string | undefined): ProductAccent | undefined {
+  if (!name) return undefined;
+  const k = name.toLowerCase().replace(/^iron/, '').replace(/[^a-z]/g, '');
+  const el = (k in productAccents ? k : PRODUCT_ALIASES[k]) as ProductElement | undefined;
+  return el ? productAccents[el] : undefined;
+}
+
+/** The CSS colour for an accent: `var(--color-primary)` or `var(--color-accent-n)`. */
+export const accentColor = (a: ProductAccent): string => (a === 'primary' ? 'var(--color-primary)' : `var(--color-${a})`);
+
 export interface ProductsContent {
   suite: { desc: string; cta: NavLink };
   columns: {
     heading: string;
-    products: { el: ProductElement; suffix: string; accent: ProductAccent; desc: string; href?: string }[];
+    /** `accent` overrides the colour; leave it out and `productAccents[el]` decides. */
+    products: { el: ProductElement; suffix: string; accent?: ProductAccent; desc: string; href?: string }[];
   }[];
   donate: string;
   freeTools: { heading: string; links: NavLink[] };
@@ -46,26 +87,26 @@ export const productsContent: ProductsContent = {
     {
       heading: 'Document Editing',
       products: [
-        { el: 'pdf', suffix: 'PDF', accent: 'primary', desc: 'Create, Edit, & Convert PDFs' },
-        { el: 'word', suffix: 'WORD', accent: 'accent-3', desc: 'Create & Edit DOCX Word Files' },
-        { el: 'xl', suffix: 'XL', accent: 'accent-2', desc: 'Read & Write Excel Spreadsheets' },
-        { el: 'ppt', suffix: 'PPT', accent: 'primary', desc: 'Create & Edit PPT Presentations' },
+        { el: 'pdf', suffix: 'PDF', desc: 'Create, Edit, & Convert PDFs' },
+        { el: 'word', suffix: 'WORD', desc: 'Create & Edit DOCX Word Files' },
+        { el: 'xl', suffix: 'XL', desc: 'Read & Write Excel Spreadsheets' },
+        { el: 'ppt', suffix: 'PPT', desc: 'Create & Edit PPT Presentations' },
       ],
     },
     {
       heading: 'Imaging & Recognition',
       products: [
-        { el: 'ocr', suffix: 'OCR', accent: 'accent-3', desc: 'OCR Image Text in 125 Languages' },
-        { el: 'barcode', suffix: 'BARCODE', accent: 'accent-2', desc: 'Read & Write Barcode Formats' },
-        { el: 'qr', suffix: 'QR', accent: 'accent-2', desc: 'Read & Write QR Codes' },
+        { el: 'ocr', suffix: 'OCR', desc: 'OCR Image Text in 125 Languages' },
+        { el: 'barcode', suffix: 'BARCODE', desc: 'Read & Write Barcode Formats' },
+        { el: 'qr', suffix: 'QR', desc: 'Read & Write QR Codes' },
       ],
     },
     {
       heading: 'Utilities',
       products: [
-        { el: 'print', suffix: 'PRINT', accent: 'accent-1', desc: 'Print Document' },
-        { el: 'zip', suffix: 'ZIP', accent: 'accent-1', desc: 'Zip & Unzip Archives' },
-        { el: 'webscraper', suffix: 'WEBSCRAPER', accent: 'accent-1', desc: 'Scrape Web Pages for Data' },
+        { el: 'print', suffix: 'PRINT', desc: 'Print Document' },
+        { el: 'zip', suffix: 'ZIP', desc: 'Zip & Unzip Archives' },
+        { el: 'webscraper', suffix: 'WEBSCRAPER', desc: 'Scrape Web Pages for Data' },
       ],
     },
   ],

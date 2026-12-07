@@ -815,7 +815,7 @@ A product's own footer menu, from Figma `Product footer menu` (`1823:1085`): the
 </ProductFooterMenu>
 ```
 
-Props: `product` (Logo's short key, default `'pdf'`), `productName` (the coloured half after IRON, default `'PDF'`), `runtime` (default `'for .NET'`; empty hides it), `tagline` (empty hides it), `columns` (`{ heading, links, slot? }[]`; a link is `{ label, href?, icon?, tone?, caret? }`, where `icon` is `nuget` / `download` / `windows` / `sparkles` / `key`), `basePath` (where the product mark lives, default `'assets'`), `label` (the `<nav>`'s name, default `Iron<productName>`), `class`.
+Props: `product` (Logo's short key, default `'pdf'`), `productName` (the coloured half after IRON, default `'PDF'`), `accent` (its colour; left out, the product's own from `productAccents`), `runtime` (default `'for .NET'`; empty hides it), `tagline` (empty hides it), `columns` (`{ heading, links, slot? }[]`; a link is `{ label, href?, icon?, tone?, caret? }`, where `icon` is `nuget` / `download` / `windows` / `sparkles` / `key`), `basePath` (where the product mark lives, default `'assets'`), `label` (the `<nav>`'s name, default `Iron<productName>`), `class`.
 
 Slots: `col-<n>` (1-based, or the column's own `slot` name) replaces that column's links and keeps its heading. Pass `<li>` elements, which are styled like the generated links because the stylesheet is global. `logo` replaces the lockup.
 
@@ -943,7 +943,7 @@ second tier of sub-navigation chips:
 />
 ```
 
-Props: `variant` (`default` | `submenu`), `product`, `productName`, `runtime`
+Props: `variant` (`default` | `submenu`), `product`, `productName`, `accent` (the product half's colour; left out, the product's own from `productAccents`), `runtime`
 (default `"for .NET"` — pass `""` to hide), `productHref`, `hasTrailingIcon`,
 `items` (`{ label, href?, active?, caret?, flyout?, flyoutOpen? }[]`), `subLead`, `subItems`,
 `showMenuItems2`, `subItemsTrailing`, `cta` (`nuget` | `button`), `ctaLabel`,

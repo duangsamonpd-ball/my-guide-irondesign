@@ -125,6 +125,7 @@ import NugetButton from './NugetButton.astro';
 import Button from './Button.astro';
 import FlyoutMenu from '../internal/FlyoutMenu.astro';
 import Logo from './Logo.astro';
+import { productAccent, accentColor, type ProductAccent } from '../nav-content';
 
 interface MenuItem {
   label: string;
@@ -158,6 +159,8 @@ interface Props {
   product?: string;
   /** The coloured half of the wordmark — the "PDF" in IRONPDF. */
   productName?: string;
+  /** The coloured half's colour. Left out, the product's own accent from `productAccents` (pink for anything not one of the ten). */
+  accent?: ProductAccent;
   /** The runtime label after the wordmark; pass `""` to hide it, since leaving it out falls back to "for .NET". */
   runtime?: string;
   /** Where the product lockup links to. */
@@ -260,6 +263,7 @@ const {
   variant = 'default',
   product = 'pdf',
   productName = 'PDF',
+  accent,
   runtime = 'for .NET',
   productHref = '/',
   hasTrailingIcon = true,
@@ -286,6 +290,7 @@ const {
 } = Astro.props;
 
 const markSrc = `${basePath}/mark-${product}.svg`;
+const nameAccent = accentColor(accent ?? productAccent(product) ?? productAccent(productName) ?? 'primary');
 const hasSub = variant === 'submenu';
 
 /* Same id scheme as TopNav's corporate menu and FooterBar's tools panel: the
@@ -313,7 +318,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
     )}
     <a class="pm-brand" href={productHref}>
       <img class="pm-mark" src={markSrc} alt="" width="40" height="40" />
-      <span class="pm-name"><b>IRON</b><span class="pm-name-hl">{productName}</span></span>
+      <span class="pm-name"><b>IRON</b><span class="pm-name-hl" style={`--pm-accent:${nameAccent}`}>{productName}</span></span>
       {runtime && <span class="pm-runtime">{runtime}</span>}
       {hasTrailingIcon && (
         <svg class="pm-caret" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path}/></svg>
@@ -536,7 +541,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
   .pm-mark { display: block; width: 40px; height: 40px; flex-shrink: 0; }
   .pm-name { font-size: var(--font-size-xl); line-height: 1; letter-spacing: -0.04em; white-space: nowrap; }
   .pm-name b { font-weight: var(--fw-btn-lg); }
-  .pm-name-hl { font-weight: var(--fw-body); color: var(--color-primary); text-transform: uppercase; }
+  .pm-name-hl { --pm-accent: var(--color-primary); font-weight: var(--fw-body); color: var(--pm-accent); text-transform: uppercase; }
   .pm-runtime { font-size: var(--font-size-sm); font-weight: var(--fw-body); color: var(--color-text-on-light-heading); white-space: nowrap; }
   .pm-caret { width: 14px; height: 14px; flex-shrink: 0; }
   /* The MENU caret only. `507:5519` is a `size-[16px]` box holding a 14px glyph,

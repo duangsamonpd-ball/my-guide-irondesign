@@ -60,11 +60,13 @@
  * content, where ten elements agreeing prove nothing. A hard-coded box already
  * carries its number in source where a reader can see it.
  */
+import { productAccent, accentColor } from '../nav-content';
+
 export interface Product {
   prefix: string;   // e.g. "IRON"
   suffix: string;   // e.g. "PDF"
   desc: string;
-  accent?: string;  // CSS color for the suffix, e.g. "var(--iron-blue-500)"
+  accent?: string;  // CSS color for the suffix; left out, productAccents decides by the suffix
   href?: string;
 }
 
@@ -81,6 +83,8 @@ interface Props {
 }
 
 const { product: p, logoSrc, class: className } = Astro.props;
+const known = productAccent(p.suffix);
+const accent = p.accent ?? (known ? accentColor(known) : undefined);
 ---
 
 {/* EVERY NUMBER BELOW IS THE NODE'S, and the row is where Footer's whole
@@ -131,7 +135,7 @@ const { product: p, logoSrc, class: className } = Astro.props;
 <li class:list={[className]}>
   <a class="group flex items-center flex-wrap leading-7 gap-micro pl-[calc(24px+var(--spacing-micro))] no-underline text-inherit focus-visible:outline-[length:var(--border-width-2)] focus-visible:outline-solid focus-visible:outline-border-focus focus-visible:outline-offset-[2px] focus-visible:rounded-sm" href={p.href ?? '#'}>
     <span class="w-[24px] h-[24px] shrink-0 flex items-center ml-[calc(-24px-var(--spacing-micro))]"><img class="w-[24px] h-[24px] block opacity-0 transition-opacity duration-[var(--duration-base)] group-hover:opacity-100 group-focus-visible:opacity-100" src={logoSrc} alt="" /></span>
-    <span class="text-xl leading-[inherit] font-bold tracking-tight text-text-on-dark-heading flex items-baseline">{p.prefix}<span class="font-normal" style={p.accent ? { color: p.accent } : undefined}>{p.suffix}</span></span>
+    <span class="text-xl leading-[inherit] font-bold tracking-tight text-text-on-dark-heading flex items-baseline">{p.prefix}<span class="font-normal" style={accent ? { color: accent } : undefined}>{p.suffix}</span></span>
     {/* Ball's ruling 2026-08-24: `support` at rest, `body` on hover — and the
         DASH follows the description rather than the name, which is what he
         changed in Figma. It used to hover to `text-on-dark-heading`, i.e. white.

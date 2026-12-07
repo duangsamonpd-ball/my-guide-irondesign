@@ -77,6 +77,9 @@ import {
   type FooterMenuColumn,
   type FooterMenuIcon,
   type ProductMark,
+  type ProductAccent,
+  productAccent,
+  accentColor,
 } from '../nav-content';
 
 interface Props {
@@ -84,6 +87,8 @@ interface Props {
   product?: ProductMark;
   /** The coloured half of the wordmark, after IRON — `PDF` renders IRONPDF. */
   productName?: string;
+  /** The coloured half's colour. Left out, the product's own accent from `productAccents`. */
+  accent?: ProductAccent;
   /** The line after the wordmark, `for .NET` in Figma; empty hides it. */
   runtime?: string;
   /** The sentence under the logo. Empty hides it. */
@@ -101,6 +106,7 @@ interface Props {
 const {
   product = 'pdf',
   productName = 'PDF',
+  accent,
   runtime = 'for .NET',
   tagline = 'When you need your PDF to look like HTML, fast.',
   columns = productFooterMenuColumns,
@@ -117,6 +123,7 @@ const GLYPH: Record<FooterMenuIcon, keyof typeof icons> = {
   key: 'keyFooter',
 };
 const caret = icons.caretDownSolid;
+const nameAccent = accentColor(accent ?? productAccent(product) ?? productAccent(productName) ?? 'primary');
 
 /* A slot named in a .map() is not filled by Astro's `<slot name={…}>` here,
    so each column's slot is rendered up front and set as HTML. */
@@ -134,7 +141,7 @@ const slotted = await Promise.all(
         <p class="pfm-lockup" data-part="logo">
           <Logo kind="mark" product={product} size={64} basePath={basePath} />
           <span class="pfm-wordmark">
-            <span class="pfm-name"><b>IRON</b><span class="pfm-name-hl">{productName}</span></span>
+            <span class="pfm-name"><b>IRON</b><span class="pfm-name-hl" style={`--pfm-accent:${nameAccent}`}>{productName}</span></span>
             {runtime && <span class="pfm-runtime">{runtime}</span>}
           </span>
         </p>
@@ -225,7 +232,7 @@ const slotted = await Promise.all(
     letter-spacing: calc(var(--letter-spacing-tighter) * 2 / 3);
   }
   .pfm-name b { font-weight: var(--fw-body-title); }
-  .pfm-name-hl { font-weight: var(--fw-body); color: var(--color-primary); }
+  .pfm-name-hl { --pfm-accent: var(--color-primary); font-weight: var(--fw-body); color: var(--pfm-accent); }
   .pfm-runtime { font-size: var(--font-size-2xl); font-weight: var(--fw-body); }
 
   .pfm-tagline {

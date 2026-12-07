@@ -30,7 +30,7 @@ import Logo from '../components/Logo.astro';
 import Button from '../components/Button.astro';
 import TextLink from '../components/TextLink.astro';
 import NavPanel from './NavPanel.astro';
-import { productsContent, type ProductsContent } from '../nav-content';
+import { productsContent, productAccents, type ProductsContent } from '../nav-content';
 
 interface Props {
   /** Every label and href in the panel. Defaults to the Figma frame's copy. */
@@ -65,7 +65,7 @@ const asset = (file: string) => `${basePath}/${file}`;
                   <Logo kind="element" product={p.el} size={48} label="" basePath={basePath} class="nvpp-mark" />
                   <span class="nvpp-text">
                     <span class="nvpp-name">
-                      <b>IRON</b><span class={`nvpp-accent--${p.accent}`}>{p.suffix}</span>
+                      <b>IRON</b><span class={`nvpp-accent--${p.accent ?? productAccents[p.el]}`}>{p.suffix}</span>
                     </span>
                     <span class="nvpp-desc">{p.desc}</span>
                   </span>

@@ -28,7 +28,7 @@
 import Button from '../components/Button.astro';
 import { icons } from '../icons';
 import {
-  productsContent, enterpriseContent, licensingContent, aboutContent, contactContent, languageContent, hubContent,
+  productsContent, productAccents, enterpriseContent, licensingContent, aboutContent, contactContent, languageContent, hubContent,
   type ProductsContent, type EnterpriseContent, type LicensingContent, type NavLinkGroup, type ContactContent,
   type LanguageOption, type ProductElement,
 } from '../nav-content';
@@ -177,7 +177,7 @@ const faces = [
             {g.products.map((p) => (
               <li>
                 <a class:list={['psm-prod', { 'is-current': p.el === current }]} href={p.href ?? '#'} aria-current={p.el === current ? 'page' : undefined}>
-                  <span class="psm-pname"><b>IRON</b><span class={`psm-acc--${p.accent}`}>{p.suffix}</span></span>
+                  <span class="psm-pname"><b>IRON</b><span class={`psm-acc--${p.accent ?? productAccents[p.el]}`}>{p.suffix}</span></span>
                   <span class="psm-pdesc">{p.desc}</span>
                 </a>
               </li>
