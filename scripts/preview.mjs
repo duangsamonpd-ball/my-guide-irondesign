@@ -269,6 +269,11 @@ const KNOWN = new Map([
    * green and orange are the ones that do not. Nothing about the earlier
    * decision predicted these rows, so they are recorded on their own.
    *
+   * 2026-12-07: ProductFlyout was deleted; NavProductsPanel, which replaced it,
+   * puts the same accents on the same white, so the rest rows still fire. The
+   * hovered-row keys (on #F1F5F9) and the 1% strip over the rail artwork went
+   * with it, because nothing draws those pairs any more.
+   *
    * The alternatives were measured before they were declined, so nobody has to
    * re-derive them. To clear 4.5:1 on white each accent would have to leave its
    * own ramp position: sky 500 → iron-sky-800 #46688D-ish (6.07), green 500 →
@@ -295,13 +300,6 @@ const KNOWN = new Map([
       "Ball's call, 2026-08-19: the product accents stay on brand.",
   ],
   [
-    '#89D3DF on #F1F5F9',
-    'The same accent on a HOVERED row — --color-bg-shade rather than the panel surface. 1.54:1. ' +
-      'Listed separately because the hover fill is a different backdrop and the anti-rot rule should ' +
-      'notice if either stops happening. Same ruling. Was 1.59 over --color-bg-card-alt #F2F9FE until ' +
-      'Ball moved the row hover to background-shade on 2026-08-20; re-measured, not re-decided.',
-  ],
-  [
     '#63C1A0 on #FFFFFF',
     'IRONXL, IRONBARCODE and IRONQR, 18px/400 — brand/accent-2 (Iron Green 500). 2.17:1. The nearest ' +
       'passing step is iron-green-700 #44806B at 4.62, two down the ramp. ' +
@@ -315,33 +313,6 @@ const KNOWN = new Map([
       'the worst of the three families on white because orange is the lightest. iron-orange-800 ' +
       '#7B520B clears at 6.88 and reads brown, not orange. ' +
       "Ball's call, 2026-08-19: the product accents stay on brand.",
-  ],
-  [
-    '#FDA509 on #F1F5F9',
-    'The same accent on a hovered row. 1.81:1. Same ruling; separate key for the same reason as the ' +
-      'sky pair above. Was 1.87 over #F2F9FE before the 2026-08-20 fill change.',
-  ],
-  [
-    '#E01A59 on #F1F5F9',
-    'IRONPDF on a HOVERED row — Iron Pink 500 over --color-bg-shade. 4.30:1, and it is the near miss ' +
-      'of the set: the same colour on the panel surface is 4.71:1 and passes, so this row exists ONLY ' +
-      'because the hover fill is darker than the panel. iron-pink-600 would clear at 5.97. Fixing it ' +
-      'would mean either a darker pink on one state only, or a hover fill chosen for one product out ' +
-      "of ten. Ball's call, 2026-08-19: neither, the accents stay on brand. The gap WIDENED on " +
-      '2026-08-20 when the fill moved from --color-bg-card-alt #F2F9FE (4.43) to background-shade ' +
-      '#F1F5F9 (4.30). Same ruling, re-measured — the miss is 0.20 now, not 0.07.',
-  ],
-  [
-    '#E5E5E5 on #3987BF',
-    'The 1%-for-the-Planet strip, 10px/600 — --color-text-on-dark-body over the blue block of the ' +
-      "mega-menu's rail artwork. 3.09:1 where 4.5 is needed. This backdrop is SAMPLED, and the drift " +
-      'the tolerance exists for showed up on the very first CI run: ubuntu-latest samples #3A87BF ' +
-      'where this machine gives #3987BF, one level on the red channel, same commit. ' +
-      'Unfixable by darkening the text — it is already near-white, and the rail is a full-bleed ' +
-      'gradient whose lightest band is this one. Making the strip legible would mean a scrim over the ' +
-      'artwork the whole rail exists to show. It repeats the FooterBar strip, which carries the same ' +
-      'text over the same family of artwork. ' +
-      "Ball's call, 2026-08-19.",
   ],
 ]);
 
@@ -386,7 +357,6 @@ const SAMPLED = new Set([
   '#E01A59 on #58321E',
   '#E01A59 on #1E0818',
   '#2693EC on #2A2A3A',
-  '#E5E5E5 on #3987BF',
 ]);
 
 /**
@@ -1163,11 +1133,14 @@ if (opts['self-test']) {
     ['…but NOT a backdrop that is a different part of the artwork', knownFor('#E01A59 on #58321E') !== '#E01A59 on #1E0818'],
     ['…and not an unrelated backdrop at all', knownFor('#E01A59 on #FFFFFF') === null],
     /* The tolerance applies to SAMPLED backdrops only. #F1F5F9 and #FFFFFF are
-       14/10/6 levels apart — inside it — so without the split the hovered-row
-       exemption would excuse the panel surface too. The first row proves the
-       declared pair still matches itself; the second proves it does not reach. */
-    ['a DECLARED backdrop still matches itself', knownFor('#E01A59 on #F1F5F9') === '#E01A59 on #F1F5F9'],
-    ['…but does not stretch to a near-identical declared one', knownFor('#E01A59 on #FEFEFE') === null],
+       14/10/6 levels apart — inside it — so without the split the exemption
+       for the panel surface would excuse a hovered row too. The first row
+       proves the declared pair still matches itself; the second proves it does
+       not reach. (Keyed to the IRONWORD accent on white since 2026-12-07: the
+       pink hovered-row key it used went with ProductFlyout, and its hover pair
+       is now exactly the one that must stay unexcused.) */
+    ['a DECLARED backdrop still matches itself', knownFor('#89D3DF on #FFFFFF') === '#89D3DF on #FFFFFF'],
+    ['…but does not stretch to a near-identical declared one', knownFor('#89D3DF on #F1F5F9') === null],
     ['every SAMPLED key is a real KNOWN key', [...SAMPLED].every((k) => KNOWN.has(k))],
     ['…and never across different foregrounds', knownFor('#2693EC on #1E0818') === null],
     /* A SCOPED key is a decision about one element, not a colour pair. */

@@ -586,22 +586,22 @@ Ships its own `<script>` for the hover-with-a-gap interaction (JS open/close wit
 
 ### `FlyoutMenu.astro` — moved
 
-**Not a public component as of 2026-08-19.** The Figma frame that landed
-(`FlyoutMenu-product`) settled that it is the PRODUCTS mega-menu on the corporate
-strip and nothing else, so it moved to `astro-components/internal/` alongside
-`ProductFlyout.astro`, which fills its panel.
+**Not a public component as of 2026-08-19.** It is the disclosure behind
+TopNav's flyouts and nothing else, so it lives in `astro-components/internal/`.
 
-Reach for it through `TopNav` instead: give a nav item a `flyout` and put the
-panel in the slot it names.
+Reach for it through `TopNav` instead: give a nav item a `flyout`. TopNav
+renders its own DS panel for the six names it knows (`products`, `enterprise`,
+`licensing`, `about`, `contact`, `language`); for any other name, or to replace
+one, put the panel in the slot it names.
 
 ```astro
-<TopNav items={[{ label: 'Products', flyout: 'products' }, { label: 'Enterprise', href: '/enterprise' }]}>
-  <ProductFlyout slot="products" categories={categories} suite={{}} />
+<TopNav items={[{ label: 'Products', flyout: 'products' }, { label: 'Careers', flyout: 'careers' }]}>
+  <MyCareersPanel slot="careers" />
 </TopNav>
 ```
 
-The panel is the consumer's content, which is why it is a slot and not a prop — a
-corporate nav bar has no business knowing ten product names.
+The old PRODUCTS mega-menu, `ProductFlyout`, was deleted on 2026-12-07 with its
+Figma node; `NavProductsPanel` replaced it.
 
 **Since 2026-12-04 `ProductMenu` uses it too**, the same way: an item's `flyout`
 or the `ctaFlyout` prop names a slot, filled with `internal/MenuPanel` (see
