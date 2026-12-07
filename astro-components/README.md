@@ -829,9 +829,10 @@ The default columns are `productFooterMenuColumns` in `nav-content.ts`. Links ar
 The three logo families from Figma section `471:112` behind one prop API:
 
 ```astro
-<!-- marks — 12 products × colour/mono -->
+<!-- marks — 12 products × brand/black/white -->
 <Logo product="pdf" />
-<Logo product="pdf" mono />
+<Logo product="pdf" tone="black" />
+<Logo product="pdf" tone="white" />
 <Logo product="suite" size={96} />
 
 <!-- wordmarks — iron: default/ondark/mono · suite: default/ondark -->
@@ -847,7 +848,7 @@ The three logo families from Figma section `471:112` behind one prop API:
 ```
 
 Props: `kind` (`mark` | `wordmark` | `element`, default `mark`), `product`, `brand`
-(`iron` | `suite`), `variant` (`default` | `ondark` | `mono` | `onhero`), `mono` (mark only),
+(`iron` | `suite`), `variant` (`default` | `ondark` | `mono` | `onhero`), `tone` (mark only: `brand` | `black` | `white`), `mono` (deprecated, = `tone="black"`),
 `size` (`16` | `24` | `32` | `48` | `64` | `72` | `96` | `144` | `192`, default `48`), `height` (wordmark only, default `32`),
 `href` (renders an `<a>` with `aria-label`), `label` (alt override — pass `""` for
 decorative use), `basePath` (default `assets`), `class`.
@@ -1292,11 +1293,12 @@ the same way. Do not "unify" them:**
   control state while an error message is content. A checkbox is not "in error";
   it is in an invalid selection. **Use `error` when there is a message to show,
   `invalid` when the control itself is the signal.**
-- **`Logo.mono` (boolean) vs `variant="mono"`.** `kind="mark"` takes
-  `mono?: boolean` because a mark is only ever colour or mono; `kind="wordmark"`
-  takes `variant` because a wordmark also has an on-dark form, which a boolean
-  cannot express. Figma models it identically — `Product` × `Mono` on the marks,
-  `Variant=Default|Ondark|Mono` on the wordmark.
+- **`Logo.tone` vs `variant="mono"`.** `kind="mark"` takes `tone` —
+  `brand` | `black` | `white` — matching Figma `New logo` → `Color` (2026-12-07;
+  it was a `mono` boolean, which had no white, so nothing could put a one-colour
+  mark on a dark ground). `mono` is kept and means `tone="black"`.
+  `kind="wordmark"` takes `variant`, and its `mono` is WHITE — the same word for
+  the opposite colour, left as is until Figma's wordmark is renamed.
 
 ## Shared field styles
 

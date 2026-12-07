@@ -60,7 +60,11 @@ const band = 'width:100%;padding:26px 32px;';
     </div>
 
     <div data-demo="marks-mono">
-      {marks.map(([p, name]) => <Logo product={p} mono size={48} label={`${name}, mono`} />)}
+      {marks.map(([p, name]) => <Logo product={p} tone="black" size={48} label={`${name}, black`} />)}
+    </div>
+
+    <div data-demo="marks-white">
+      {marks.map(([p, name]) => <Logo product={p} tone="white" size={48} label={`${name}, white`} />)}
     </div>
 
     <div data-demo="sizes">

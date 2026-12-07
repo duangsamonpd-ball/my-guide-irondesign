@@ -49,7 +49,9 @@ interface Props {
    *  In Figma the wordmark is one TEXT bound to `text/on dark/heading` — the
    *  same variable IRON already used — rather than a raw white. */
   variant?: 'default' | 'ondark' | 'mono' | 'onhero' | 'basic' | 'stack';
-  /** kind="mark" only — swaps to the black knockout artwork. */
+  /** kind="mark" only — the mark's colour: `brand` (full colour), `black` or `white`. `white` is for dark grounds and photography. Figma `New logo` → `Color` (Brand / Black / White, 2026-12-07). */
+  tone?: 'brand' | 'black' | 'white';
+  /** Deprecated — `tone="black"`. Kept so existing pages do not change; `tone` wins when both are given. */
   mono?: boolean;
   /** kind="mark" / "element" — the standard icon ladder, where what each rung
    *  costs in crispness is measured by `check:logo-grid` rather than enforced.
@@ -200,6 +202,7 @@ const {
   brand = 'iron',
   variant = 'default',
   mono = false,
+  tone,
   size = 48,
   height = 32,
   href,
@@ -253,7 +256,10 @@ if (kind === 'lockup') {
   alt = `${key.charAt(0).toUpperCase()}${key.slice(1)}`;
 } else {
   const key = product as Product;
-  file = `mark-${key}${mono ? '-mono' : ''}`;
+  /* Black and white are the same one-colour artwork with real cut-outs, so
+     either sits on any ground; `-mono` is the black file's historical name. */
+  const t = tone ?? (mono ? 'black' : 'brand');
+  file = `mark-${key}${t === 'black' ? '-mono' : t === 'white' ? '-white' : ''}`;
   alt = PRODUCT_NAMES[key] ?? PRODUCT_NAMES.iron;
 }
 

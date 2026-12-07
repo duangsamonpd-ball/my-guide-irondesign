@@ -845,11 +845,17 @@
           "description": "Figma's variant axis, scoped to the kind: wordmark takes default/ondark/mono/onhero (`mono` and `onhero` are iron-only — suite has neither in Figma); lockup takes basic/stack. `onhero` is the colour mark beside an ALL-WHITE wordmark, added 2026-08-21 (Figma `Main logo` variant `Onhero`). It exists because `ondark` is not enough over PHOTOGRAPHY: it keeps SOFTWARE on `brand/primary`, which measures 1.21:1 against a warm image. That is not fixable by treating the image — the colour's luminance is 0.173, so it reaches only 4.46:1 against pure black and can never clear the 4.5 bar on any dark ground. `mono` solves it by discarding all four brand colours; `onhero` keeps them and whitens only the wordmark. Over `bg-dark-shade` use `ondark`: SOFTWARE clears 4.04:1 there, and the pink is the point. In Figma the wordmark is one TEXT bound to `text/on dark/heading` — the same variable IRON already used — rather than a raw white."
         },
         {
+          "name": "tone",
+          "type": "'brand' | 'black' | 'white'",
+          "required": false,
+          "description": "kind=\"mark\" only — the mark's colour: `brand` (full colour), `black` or `white`. `white` is for dark grounds and photography. Figma `New logo` → `Color` (Brand / Black / White, 2026-12-07)."
+        },
+        {
           "name": "mono",
           "type": "boolean",
           "required": false,
           "default": "false",
-          "description": "kind=\"mark\" only — swaps to the black knockout artwork."
+          "description": "Deprecated — `tone=\"black\"`. Kept so existing pages do not change; `tone` wins when both are given."
         },
         {
           "name": "size",

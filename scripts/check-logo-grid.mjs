@@ -92,7 +92,10 @@ const bold = (s) => `\x1b[1m${s}\x1b[0m`;
  * prefixes, so a fifth kind cannot quietly fall outside the sweep.
  */
 const FAMILIES = {
-  mark: (f) => f.startsWith('mark-'),
+  /* `-white` is `-mono` with the fill swapped (2026-12-07, tone="white"): the
+     same path data byte for byte. Counting it would weigh the black drawing
+     twice and move every share in the table, though no geometry changed. */
+  mark: (f) => f.startsWith('mark-') && !f.endsWith('-white.svg'),
   element: (f) => /^logo-\d/.test(f),
 };
 
