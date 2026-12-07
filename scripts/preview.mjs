@@ -259,6 +259,15 @@ const KNOWN = new Map([
       "Ball's call, 2026-08-19: the bar keeps the brand pink.",
   ],
 
+  [
+    '#E01A59 on #171717',
+    "ProductFooterMenu's NuGet download, 14px/600 — brand/primary on --color-bg-footer, at rest and on " +
+      'hover. 3.81:1 against a 4.5 bar; pink/300 #F08DAC would clear at 7.78 and was offered. ' +
+      "Ball's call, 2026-12-07: the NuGet row stays brand pink, as Figma 1823:1085 draws it. SCOPED to " +
+      '[data-part="tone-primary"], because until this key existed the pair was excused by the SAMPLED ' +
+      "Footer key '#E01A59 on #1E0818' reaching #171717 inside its tolerance — by accident, not by ruling.",
+  ],
+
   /* ── The PRODUCTS mega-menu, Ball's call 2026-08-19 ──────────────────────────
    *
    * This is a NEW ruling and not an extension of the 2026-08-12 Footer one, even
@@ -375,6 +384,7 @@ const SAMPLED = new Set([
  */
 const SCOPED = new Map([
   ['#E5242A on #F1F5F9', 'wordmark'],
+  ['#E01A59 on #171717', 'tone-primary'],
   ['#2693EC on #F1F5F9', 'help'],
 ]);
 

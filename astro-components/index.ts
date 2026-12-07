@@ -35,6 +35,7 @@ export { default as Logo } from './components/Logo.astro';
 export { default as Notice } from './components/Notice.astro';
 export { default as NugetButton } from './components/NugetButton.astro';
 export { default as PasswordChecklist } from './components/PasswordChecklist.astro';
+export { default as ProductFooterMenu } from './components/ProductFooterMenu.astro';
 export { default as ProductMenu } from './components/ProductMenu.astro';
 export { default as Prose } from './components/Prose.astro';
 export { default as Radio } from './components/Radio.astro';

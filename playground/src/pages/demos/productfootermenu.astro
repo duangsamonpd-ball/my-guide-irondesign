@@ -1,0 +1,56 @@
+---
+/**
+ * Demo source for docs/component-productfootermenu.html.
+ *
+ * `preview` is Figma `Product footer menu` 1823:1085 with no props at all — the
+ * defaults ARE that frame. `figma` is the same band held to Figma's 1440, which
+ * is where `@figma-size` measures it. `custom` swaps the product and the tagline and
+ * passes three columns of its own; `slotted` keeps the data columns and
+ * replaces one column's links through its slot.
+ */
+import { ProductFooterMenu } from '@iron-software/astro-components';
+
+const ocrColumns = [
+  { heading: 'Documentation', links: [{ label: 'Features' }, { label: 'Get Started' }, { label: 'Code Examples' }, { label: 'API Reference' }] },
+  { heading: 'Languages', links: [{ label: '125 Languages' }, { label: 'Custom Training' }] },
+  {
+    heading: 'Try IronOCR Free',
+    links: [
+      { label: 'Download on NuGet', icon: 'nuget' as const, tone: 'primary' as const },
+      { label: 'Start Free Trial', icon: 'key' as const },
+    ],
+  },
+];
+---
+
+<html lang="en">
+  <body>
+    <div data-demo="preview">
+      <ProductFooterMenu basePath="assets" />
+    </div>
+
+    <div data-demo="figma">
+      <ProductFooterMenu basePath="assets" label="IronPDF at 1440" />
+    </div>
+
+    <div data-demo="custom">
+      <ProductFooterMenu
+        basePath="assets"
+        product="ocr"
+        productName="OCR"
+        runtime="for .NET"
+        tagline="Read text from images and scans in 125 languages."
+        columns={ocrColumns}
+      />
+    </div>
+
+    <div data-demo="slotted">
+      <ProductFooterMenu basePath="assets">
+        <Fragment slot="col-2">
+          <li><a href="#">Your own link</a></li>
+          <li><a href="#">Any markup in an li</a></li>
+        </Fragment>
+      </ProductFooterMenu>
+    </div>
+  </body>
+</html>

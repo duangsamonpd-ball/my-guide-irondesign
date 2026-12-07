@@ -344,3 +344,45 @@ export const hubContent: NavLinkGroup = {
   heading: 'Customer HUB',
   links: links('View your Ticket', 'View your License'),
 };
+
+/* ── PRODUCT FOOTER MENU — `Product footer menu` 1823:1085 ─────────────────
+   The IronPDF footer menu, as the frame draws it. Every label is the frame's
+   own; the hrefs are not drawn, so they are left out (rendered as `#`). */
+
+/** A footer-menu link's leading glyph, from `icons.ts` (exported off 1823:1085). */
+export type FooterMenuIcon = 'nuget' | 'download' | 'windows' | 'sparkles' | 'key';
+
+export interface FooterMenuLink extends NavLink {
+  /** A 14px glyph before the label. */
+  icon?: FooterMenuIcon;
+  /** `primary` paints the row in brand pink, as the frame does the NuGet download. */
+  tone?: 'primary';
+  /** A solid caret after the label, as the frame draws on Download DLL. */
+  caret?: boolean;
+}
+
+export interface FooterMenuColumn {
+  heading: string;
+  links: FooterMenuLink[];
+  /** The slot that may replace this column's links; `col-<n>` (1-based) when unset. */
+  slot?: string;
+}
+
+/** The frame's five columns — ProductFooterMenu's default `columns`. The
+ *  lockup and tagline defaults are literal props on the component itself. */
+export const productFooterMenuColumns: FooterMenuColumn[] = [
+    { heading: 'Documentation', links: links('Features', 'Get Started', 'AI Agents', 'Code Examples', 'How-Tos', 'API Reference', 'Demos', 'Blog', 'Product Brochure', 'AI-Friendly Product Fact Sheet') },
+    { heading: 'Tutorials', links: links('HTML to PDF', 'Creating PDFs', 'Converting PDFs', 'Editing PDFs', 'Organize PDFs', 'Sign and Secure PDFs') },
+    { heading: 'VS Alternatives', links: links('IronPDF vs Aspose', 'IronPDF vs Syncfusion', 'IronPDF vs iText', 'IronPDF vs Apryse', 'IronPDF vs QuestPDF', 'IronPDF vs Nutrient', 'IronPDF vs PuppeteerSharp') },
+    { heading: 'Licensing', links: links('Buy a License', 'Enterprise', 'Renewals & Upgrades', 'EULA', 'Using License Keys', 'Find a Reseller') },
+    {
+      heading: 'Try IronPDF Free',
+      links: [
+        { label: 'Download on NuGet', icon: 'nuget', tone: 'primary' },
+        { label: 'Download DLL', icon: 'download', caret: true },
+        { label: 'Download Windows Installer', icon: 'windows' },
+        { label: 'AI Agent Skill.md', icon: 'sparkles' },
+        { label: 'Start Free Trial', icon: 'key' },
+      ],
+    },
+];

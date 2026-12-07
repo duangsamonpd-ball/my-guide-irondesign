@@ -37,8 +37,8 @@ this package right now, and they do not have the same requirements:
 
 | | Styled by | You need |
 |---|---|---|
-| **Converted** (16 of 24) | Tailwind utility classes | Tailwind, or the pre-compiled stylesheet |
-| **Not yet converted** (8 of 24) | their own scoped `<style>` | the tokens, nothing else |
+| **Converted** (16 of 25) | Tailwind utility classes | Tailwind, or the pre-compiled stylesheet |
+| **Not yet converted** (9 of 25) | their own scoped `<style>` | the tokens, nothing else |
 
 Every converted component's section below carries a **Needs Tailwind** note, and
 `npm run check:exports` fails if one is missing or stale — the list above is not
@@ -794,6 +794,33 @@ Props: `items` (required — `{ label, href? }[]`, root first; the last crumb ne
 
 From Figma's `breadcrumb menu` section (`1647:2505`), which draws two frames rather than a variant set, and promoted from page-experiments' `shared/Breadcrumb.astro`. A linked crumb is SemiBold `--color-text-link`; the separator is drawn by CSS, so a screen reader reads crumbs and not "slash", in the body colour at 50% on a page and 75% on the strip; the current page is the heading colour. A linked crumb hovers to `--color-text-link-hover` on both variants — the `link-hover` token, by Ball's ruling, although it is 3.8:1 on `--color-bg-footer`. With `dark` (2026-11-23), the default trail uses TextLink `dark`'s colours instead: `--color-text-dark-link` #67B3F2, hovering to `--color-text-dark-link-hover` #F08DAC, with a white current page and the strip's 75% separator. These pass AA on `bg-dark`, `bg-dark-card` and `bg-footer`.
 
+### `ProductFooterMenu.astro`
+
+A product's own footer menu, from Figma `Product footer menu` (`1823:1085`): the product lockup and its one-line pitch, a rainbow rule, and columns of links. It sits above `FooterBar` on a product's pages. It uses the Default mode only and does not follow the theme. With no props it renders the frame, IronPDF's:
+
+```astro
+<ProductFooterMenu
+  product="ocr"
+  productName="OCR"
+  tagline="Read text from images and scans in 125 languages."
+  columns={[
+    { heading: 'Documentation', links: [{ label: 'Get Started', href: '/docs/' }] },
+    { heading: 'Try IronOCR Free', links: [
+      { label: 'Download on NuGet', icon: 'nuget', tone: 'primary' },
+      { label: 'Start Free Trial', icon: 'key' },
+    ] },
+  ]}
+>
+  <Fragment slot="col-1"><li><a href="/docs/">Your own link</a></li></Fragment>
+</ProductFooterMenu>
+```
+
+Props: `product` (Logo's short key, default `'pdf'`), `productName` (the coloured half after IRON, default `'PDF'`), `runtime` (default `'for .NET'`; empty hides it), `tagline` (empty hides it), `columns` (`{ heading, links, slot? }[]`; a link is `{ label, href?, icon?, tone?, caret? }`, where `icon` is `nuget` / `download` / `windows` / `sparkles` / `key`), `basePath` (where the product mark lives, default `'assets'`), `label` (the `<nav>`'s name, default `Iron<productName>`), `class`.
+
+Slots: `col-<n>` (1-based, or the column's own `slot` name) replaces that column's links and keeps its heading. Pass `<li>` elements, which are styled like the generated links because the stylesheet is global. `logo` replaces the lockup.
+
+The default columns are `productFooterMenuColumns` in `nav-content.ts`. Links are `text/default/link`'s Default value, `--color-secondary` (#2693EC, 5.52:1 on the band), and hover to `--color-primary`. The `tone: 'primary'` link is pink at rest and on hover: 3.81:1, below AA, kept by Ball's ruling of 2026-12-07. The rule under the tagline is Figma's `Rainbow` component (`1506:3307`), drawn as a gradient over its twelve palette steps.
+
 ### `Logo.astro`
 
 > **Needs Tailwind.** This component has no `<style>` of its own — every value
@@ -1228,7 +1255,7 @@ survives a third option; `filled={true}` does not.
 ### Defaults and required props
 
 - **Give every prop a default that has an obvious "plain" value**, in the
-  destructure rather than the interface. Only 11 of 24 components take a required
+  destructure rather than the interface. Only 11 of 25 components take a required
   prop at all, and each one is genuinely un-defaultable content: `Notice.title`,
   `Select.options`, `Radio.name`/`value`, `TextLink.href`, `Footer.products`,
   `Tooltip.body`, `VideoThumbnail.label`, `PasswordChecklist.for`, `Breadcrumb.items`, and the card components' labels.
@@ -1335,11 +1362,11 @@ There's no permanent Astro app in this repo to preview against. Before committin
 
 For a refactor that is meant to change nothing — the `icons.ts` extraction was one — save the rendered HTML **before** the change and diff it after. Two ids regenerate on every build and will always differ: `Select`'s `randomUUID()` and `Checkbox`'s `Math.random()` fallback. Normalise those two, and the rest of the document should match byte for byte.
 
-## 24 components ported
+## 25 components ported
 
 Button, NugetButton, TextLink, Prose, Input, PasswordChecklist, Textarea, FileUpload, Select, Checkbox,
 Radio, Badge, Notice, Table, Tooltip, FlyoutMenu, Product Footer, FooterBar, FormCard,
-TrialKeyCard, VideoThumbnail, Logo, TopNav, ProductMenu and Breadcrumb are all available. `TopNav` + `ProductMenu` together are the full
+TrialKeyCard, VideoThumbnail, Logo, TopNav, ProductMenu, Breadcrumb and ProductFooterMenu are all available. `TopNav` + `ProductMenu` together are the full
 two-bar site header, and `Footer` + `FooterBar` the full two-band site footer. If
 the design system docs (`docs/component-*.html`) gain a new
 variant or pattern, check it here too — the docs' own Code-tab samples have

@@ -43,7 +43,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { NAV } from '../../../../scripts/lib/nav.mjs';
-import { Badge, Breadcrumb, Button, Checkbox, FileUpload, Footer, FooterBar, FormCard, Input, Logo, Notice, NugetButton, PasswordChecklist, ProductMenu, Prose, Radio, Select, Table, TextLink, Textarea, Tooltip, TopNav, TrialKeyCard, VideoThumbnail } from '@iron-software/astro-components';
+import { Badge, Breadcrumb, Button, Checkbox, FileUpload, Footer, FooterBar, FormCard, Input, Logo, Notice, NugetButton, PasswordChecklist, ProductFooterMenu, ProductMenu, Prose, Radio, Select, Table, TextLink, Textarea, Tooltip, TopNav, TrialKeyCard, VideoThumbnail } from '@iron-software/astro-components';
 
 const DOCS = join(dirname(fileURLToPath(import.meta.url)), '../../../../docs');
 
@@ -138,6 +138,7 @@ const cards: Record<string, { kind?: 'wide' | 'band' }> = {
   'component-productmenu.html': { kind: 'band' },
   'component-breadcrumb.html': {},
   'component-footer.html': { kind: 'band' },
+  'component-productfootermenu.html': { kind: 'band' },
   'component-footerbar.html': { kind: 'band' },
   'component-tooltip.html': {},
   'component-formcard.html': { kind: 'wide' },
@@ -309,6 +310,7 @@ const entries = [
                   <Breadcrumb variant="footer" items={[{ label: 'Iron Software', href: '#' }, { label: 'Suite' }]} label="Breadcrumb strip example" />
                 </div>
               )}
+              {c.href === 'component-productfootermenu.html' && <ProductFooterMenu basePath="assets" label="Product footer menu example" />}
               {c.href === 'component-footer.html' && (
                 /* Relative paths, for the reason written in demos/footer.astro:
                    the component defaults to site-root paths and these docs are

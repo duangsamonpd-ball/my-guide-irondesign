@@ -10,7 +10,7 @@
  * claim one selector, or if any selector starts with a bare tag — Astro
  * scoping makes both harmless in the component and neither is harmless here.
  *
- * 23 components with a <style> block.
+ * 24 components with a <style> block.
  */
 
 /* ── FileUpload ──────────────────────────────────────────────────
@@ -247,6 +247,150 @@
   .notice--filled { background: var(--notice-fill); }
   .notice-icon { color: var(--notice-accent); }
   .notice--bordered { border-left-color: var(--notice-accent); }
+
+/* ── ProductFooterMenu ───────────────────────────────────────────
+   astro-components/components/ProductFooterMenu.astro */
+.pfm {
+    --pfm-n: 5;
+    --pfm-min: 160px;
+    box-sizing: border-box;
+    background: var(--color-bg-footer);
+    padding: var(--spacing-3xl) var(--layout-margin);
+    font-family: var(--font-sans);
+  }
+  .pfm-inner {
+    box-sizing: border-box;
+    max-width: calc(var(--size-container-max) - 2 * var(--layout-margin-desktop));
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3xl);
+  }
+  .pfm-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+    text-align: center;
+  }
+  .pfm-top p { margin: 0; }
+  .pfm-lockup {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing-lg) * 2 / 3);
+  }
+  .pfm-wordmark {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing-xs) * 2 / 3);
+    color: var(--color-text-dark-heading);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .pfm-name {
+    font-size: 32px;  
+    letter-spacing: calc(var(--letter-spacing-tighter) * 2 / 3);
+  }
+  .pfm-name b { font-weight: var(--fw-body-title); }
+  .pfm-name-hl { font-weight: var(--fw-body); color: var(--color-primary); }
+  .pfm-runtime { font-size: var(--font-size-2xl); font-weight: var(--fw-body); }
+  .pfm-tagline {
+    color: var(--color-text-on-dark-body);
+    font-size: var(--font-size-body-lg);
+    line-height: var(--leading-7);
+    font-weight: var(--fw-body-lg);
+  }
+  .pfm-rule {
+    height: 3px;
+    border-radius: var(--rounded-lg);
+    background: linear-gradient(
+      to right,
+      var(--iron-blue-400) 0 14.136%,
+      var(--iron-purple-400) 0 24.346%,
+      var(--iron-purple-500) 0 28.797%,
+      var(--iron-violet-800) 0 33.246%,
+      var(--iron-red-600) 0 48.953%,
+      var(--iron-pink-500) 0 61.256%,
+      var(--iron-sky-500) 0 71.728%,
+      var(--iron-green-600) 0 75.130%,
+      var(--iron-orange-500) 0 82.722%,
+      var(--iron-orange-600) 0 88.221%,
+      var(--iron-orange-500) 0 97.382%,
+      var(--iron-orange-600) 0
+    );
+  }
+  .pfm-sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xl);
+  }
+  .pfm-cols {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(max(var(--pfm-min), (100% - (var(--pfm-n) - 1) * var(--spacing-lg)) / var(--pfm-n)), 1fr)
+    );
+    gap: var(--spacing-2xl) var(--spacing-lg);
+    align-items: start;   
+  }
+  .pfm-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    min-width: 0;
+  }
+  .pfm-heading {
+    margin: 0;
+    color: var(--color-text-on-dark-heading);
+    font-size: var(--font-size-overline);
+    line-height: var(--leading-4);
+    font-weight: var(--fw-overline);
+    letter-spacing: var(--letter-spacing-overline);
+    text-transform: uppercase;
+  }
+  .pfm-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+  .pfm-links > li { display: flex; }
+  .pfm-links a {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+    color: var(--color-secondary);
+    font-size: var(--font-size-btn);
+    line-height: var(--leading-4);
+    font-weight: var(--fw-btn);
+    letter-spacing: var(--letter-spacing-btn);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    border-radius: 2px;
+    transition: color var(--duration-fast) ease;
+  }
+  .pfm-links a:hover { color: var(--color-primary); }
+  .pfm-links a:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 3px;
+  }
+  .pfm-links .pfm-link--primary { color: var(--color-primary); }
+  .pfm-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 1px;
+  }
+  .pfm-caret {
+    flex: none;
+    align-self: center;
+    width: 11px;
+    height: 7px;
+    margin-left: calc(var(--spacing-micro) - var(--spacing-xs));
+  }
 
 /* ── ProductMenu ─────────────────────────────────────────────────
    astro-components/components/ProductMenu.astro */

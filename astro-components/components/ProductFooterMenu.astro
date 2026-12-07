@@ -1,0 +1,330 @@
+---
+/**
+ * A product's own footer menu — the lockup, its one-line pitch, a rainbow rule,
+ * and the columns of links under it. Built to Figma `Product footer menu`
+ * `1823:1085` (IronPDF); every default here is that frame's copy, so
+ * `<ProductFooterMenu />` alone renders it.
+ *
+ * NOT `Footer` (the violet Iron Suite band, `346:330`) and NOT `FooterBar` (the
+ * company footer). This one sits ABOVE them on a product's pages and changes
+ * with the product.
+ *
+ * DEFAULT MODE ONLY — this band does not follow the theme (Ball, 2026-12-07).
+ * Figma pins it to `color/ui` Default, and every colour here is one that does
+ * not flip under `.dark`: a link is `text/default/link`'s Default value
+ * (`--color-secondary`, #2693EC, 5.52:1 on #171717) and hovers to brand pink
+ * (`--color-primary`). The one `tone: 'primary'` link — the NuGet download —
+ * is pink at rest and on hover. Pink on the band is 3.81:1, below AA; Ball
+ * kept it the same day, and `preview.mjs` excuses it only inside
+ * the `tone-primary` part (a data-part on that link).
+ *
+ * The rule under the tagline is Figma's `Rainbow` component `1506:3307`, the
+ * twelve segments bound to palette steps, drawn here as hard-stop gradient
+ * stops at the segments' own x / 1440.
+ *
+ * Two ways to change the columns, which compose:
+ *   - `columns` — data: any number of columns, any links, with an optional
+ *     glyph, the brand tone and a caret per link;
+ *   - a named slot per column, `col-1` … `col-n` (or the column's own `slot`
+ *     name), which REPLACES that column's links and keeps its heading. Put
+ *     `<li>` elements in it; they are styled like the generated ones, because
+ *     the stylesheet is global — Astro's scoping cannot reach slotted markup.
+ * A `logo` slot replaces the lockup the same way.
+ *
+ * The columns never pass five across (Figma's 230.4 at 1440) and wrap below a
+ * column of 160, which fits two across on a 390 phone. The minimum is the
+ * column the longest link still wraps cleanly in, not a round breakpoint.
+ *
+ * The lockup is Figma's `Product logo` / Basic at 2/3 scale (494×96 → 331×64),
+ * so its type is the scale's values × 2/3: 48 → 32 and 36 → 24 and the
+ * spacing-lg gap → 13.33. No fixed 48 token exists (`--font-size-6xl` is fluid),
+ * hence the arithmetic.
+ *
+ * @figma-size band
+ *   node   1823:1085
+ *   frame  Product footer menu
+ *   page   component-productfootermenu.html
+ *   region figma
+ *   select .pfm
+ *   at     1440
+ *   height 627
+ *   why    48 + logo 64 + 12 + 28 + 48 + rule 3 + 32 + the 10-link column 344 + 48
+ *
+ * @figma-size column
+ *   node   1823:1104
+ *   frame  Documentation header
+ *   page   component-productfootermenu.html
+ *   region figma
+ *   select .pfm-col:first-child
+ *   at     1440
+ *   height 344
+ *   why    heading 16 + 24 + ten links of 16 with nine gaps of 16
+ *
+ * @figma-size icon-column
+ *   node   1823:1145
+ *   frame  Try IronPDF Free
+ *   page   component-productfootermenu.html
+ *   region figma
+ *   select .pfm-col:last-child
+ *   at     1440
+ *   height 184
+ *   why    heading 16 + 24 + five glyph rows of 16 with four gaps of 16; a wrapped row adds 16 here first
+ */
+import Logo from './Logo.astro';
+import { icons } from '../icons';
+import {
+  productFooterMenuColumns,
+  type FooterMenuColumn,
+  type FooterMenuIcon,
+  type ProductMark,
+} from '../nav-content';
+
+interface Props {
+  /** The mark, by Logo's short product key (`pdf`, `wd`, `xl`, …). */
+  product?: ProductMark;
+  /** The coloured half of the wordmark, after IRON — `PDF` renders IRONPDF. */
+  productName?: string;
+  /** The line after the wordmark, `for .NET` in Figma; empty hides it. */
+  runtime?: string;
+  /** The sentence under the logo. Empty hides it. */
+  tagline?: string;
+  /** The link columns, in order. Each may be replaced by a slot named `col-<n>` (1-based) or by its own `slot`. */
+  columns?: FooterMenuColumn[];
+  /** Where the product mark's artwork lives. */
+  basePath?: string;
+  /** The `<nav>` landmark's name. */
+  label?: string;
+  /** Extra classes on the outermost element, after the component's own. */
+  class?: string;
+}
+
+const {
+  product = 'pdf',
+  productName = 'PDF',
+  runtime = 'for .NET',
+  tagline = 'When you need your PDF to look like HTML, fast.',
+  columns = productFooterMenuColumns,
+  basePath = 'assets',
+  label = `Iron${productName}`,
+  class: className,
+} = Astro.props;
+
+const GLYPH: Record<FooterMenuIcon, keyof typeof icons> = {
+  nuget: 'nugetSquare',
+  download: 'downloadTray',
+  windows: 'windowsLogo',
+  sparkles: 'sparkles',
+  key: 'keyFooter',
+};
+const caret = icons.caretDownSolid;
+
+/* A slot named in a .map() is not filled by Astro's `<slot name={…}>` here,
+   so each column's slot is rendered up front and set as HTML. */
+const slotted = await Promise.all(
+  columns.map(async (col, i) => {
+    const name = col.slot ?? `col-${i + 1}`;
+    return Astro.slots.has(name) ? await Astro.slots.render(name) : null;
+  }),
+);
+---
+<section class:list={['pfm', className]}>
+  <div class="pfm-inner">
+    <div class="pfm-top" data-part="top">
+      <slot name="logo">
+        <p class="pfm-lockup" data-part="logo">
+          <Logo kind="mark" product={product} size={64} basePath={basePath} />
+          <span class="pfm-wordmark">
+            <span class="pfm-name"><b>IRON</b><span class="pfm-name-hl">{productName}</span></span>
+            {runtime && <span class="pfm-runtime">{runtime}</span>}
+          </span>
+        </p>
+      </slot>
+      {tagline && <p class="pfm-tagline" data-part="tagline">{tagline}</p>}
+    </div>
+
+    <div class="pfm-sections">
+    <div class="pfm-rule" aria-hidden="true"></div>
+
+    <nav class="pfm-cols" aria-label={label} style={`--pfm-n:${columns.length}`} data-part="columns">
+      {columns.map((col, i) => (
+        <div class="pfm-col">
+          <h2 class="pfm-heading">{col.heading}</h2>
+          {slotted[i] !== null ? (
+            <ul class="pfm-links" set:html={slotted[i]} />
+          ) : (
+          <ul class="pfm-links">
+              {col.links.map((link) => (
+                <li>
+                  <a href={link.href ?? '#'} class:list={['pfm-link', link.tone === 'primary' && 'pfm-link--primary']} data-part={link.tone === 'primary' ? 'tone-primary' : undefined}>
+                    {link.icon && (
+                      <svg class="pfm-icon" viewBox={icons[GLYPH[link.icon]].viewBox} aria-hidden="true">
+                        <path d={icons[GLYPH[link.icon]].path} fill="currentColor" fill-rule="evenodd" />
+                      </svg>
+                    )}
+                    <span>{link.label}</span>
+                    {link.caret && (
+                      <svg class="pfm-caret" viewBox={caret.viewBox} aria-hidden="true">
+                        <path d={caret.path} fill="currentColor" />
+                      </svg>
+                    )}
+                  </a>
+                </li>
+              ))}
+          </ul>
+          )}
+        </div>
+      ))}
+    </nav>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .pfm {
+    --pfm-n: 5;
+    --pfm-min: 160px;
+    box-sizing: border-box;
+    background: var(--color-bg-footer);
+    padding: var(--spacing-3xl) var(--layout-margin);
+    font-family: var(--font-sans);
+  }
+  .pfm-inner {
+    box-sizing: border-box;
+    max-width: calc(var(--size-container-max) - 2 * var(--layout-margin-desktop));
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3xl);
+  }
+  .pfm-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+    text-align: center;
+  }
+  .pfm-top p { margin: 0; }
+
+  /* The lockup — Product logo / Basic at 2/3. */
+  .pfm-lockup {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing-lg) * 2 / 3);
+  }
+  .pfm-wordmark {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing-xs) * 2 / 3);
+    color: var(--color-text-dark-heading);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .pfm-name {
+    font-size: 32px;  /* Figma's 48 × 2/3; no fixed token holds either */
+    letter-spacing: calc(var(--letter-spacing-tighter) * 2 / 3);
+  }
+  .pfm-name b { font-weight: var(--fw-body-title); }
+  .pfm-name-hl { font-weight: var(--fw-body); color: var(--color-primary); }
+  .pfm-runtime { font-size: var(--font-size-2xl); font-weight: var(--fw-body); }
+
+  .pfm-tagline {
+    color: var(--color-text-on-dark-body);
+    font-size: var(--font-size-body-lg);
+    line-height: var(--leading-7);
+    font-weight: var(--fw-body-lg);
+  }
+
+  /* Figma `Rainbow` 1506:3307 — each stop is a segment's x / 1440. */
+  .pfm-rule {
+    height: 3px;
+    border-radius: var(--rounded-lg);
+    background: linear-gradient(
+      to right,
+      var(--iron-blue-400) 0 14.136%,
+      var(--iron-purple-400) 0 24.346%,
+      var(--iron-purple-500) 0 28.797%,
+      var(--iron-violet-800) 0 33.246%,
+      var(--iron-red-600) 0 48.953%,
+      var(--iron-pink-500) 0 61.256%,
+      var(--iron-sky-500) 0 71.728%,
+      var(--iron-green-600) 0 75.130%,
+      var(--iron-orange-500) 0 82.722%,
+      var(--iron-orange-600) 0 88.221%,
+      var(--iron-orange-500) 0 97.382%,
+      var(--iron-orange-600) 0
+    );
+  }
+  .pfm-sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2xl);
+  }
+
+  .pfm-cols {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(max(var(--pfm-min), (100% - (var(--pfm-n) - 1) * var(--spacing-lg)) / var(--pfm-n)), 1fr)
+    );
+    gap: var(--spacing-2xl) var(--spacing-lg);
+    align-items: start;   /* each column hugs its links, as Figma's do; a stretched row hid the icon column's height */
+  }
+  .pfm-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    min-width: 0;
+  }
+  .pfm-heading {
+    margin: 0;
+    color: var(--color-text-on-dark-heading);
+    font-size: var(--font-size-overline);
+    line-height: var(--leading-4);
+    font-weight: var(--fw-overline);
+    letter-spacing: var(--letter-spacing-overline);
+    text-transform: uppercase;
+  }
+  .pfm-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+  .pfm-links > li { display: flex; }
+  .pfm-links a {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+    color: var(--color-secondary);
+    font-size: var(--font-size-btn);
+    line-height: var(--leading-4);
+    font-weight: var(--fw-btn);
+    letter-spacing: var(--letter-spacing-btn);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    border-radius: 2px;
+    transition: color var(--duration-fast) ease;
+  }
+  .pfm-links a:hover { color: var(--color-primary); }
+  .pfm-links a:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 3px;
+  }
+  .pfm-links .pfm-link--primary { color: var(--color-primary); }
+  .pfm-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 1px;
+  }
+  .pfm-caret {
+    flex: none;
+    align-self: center;
+    width: 11px;
+    height: 7px;
+    margin-left: calc(var(--spacing-micro) - var(--spacing-xs));
+  }
+</style>
