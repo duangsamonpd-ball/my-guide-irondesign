@@ -12,8 +12,9 @@
  * the page-experiments nav-menus trial. It replaces ProductFlyout, which stays
  * until the room's seven pages have moved off it.
  *
- * The donate line is 10px Montserrat. The frame sets it in Gotham Medium 10,
- * outside the DS ramp, so `--font-size-2xs` is the nearest rung on the scale.
+ * The donate line is `1850:3760`: Montserrat Medium 10/16, heading, tracking
+ * normal, every value bound (Ball rebound it 2026-12-07; it was Gotham Medium
+ * 10 with a raw -0.105 tracking, outside the DS ramp).
  *
  * @figma-size panel
  *   node   1852:1167
@@ -152,7 +153,10 @@ const asset = (file: string) => `${basePath}/${file}`;
   .nvpp-accent--accent-1 { color: var(--color-accent-1); }
   .nvpp-accent--accent-2 { color: var(--color-accent-2); }
   .nvpp-accent--accent-3 { color: var(--color-accent-3); }
-  .nvpp-desc { font-size: var(--font-size-xs); font-weight: var(--fw-caption-sm); line-height: var(--leading-4); color: var(--color-text-on-light-body); opacity: 0.75; }
+  /* text/default/muted, solid (Ball, 2026-12-07). It was on-light-body under
+     opacity 0.75, which rendered #5C5C5C, a colour the palette does not have;
+     the PDF row 1850:3677 showed the ruling, the other nine follow. */
+  .nvpp-desc { font-size: var(--font-size-xs); font-weight: var(--fw-caption-sm); line-height: var(--leading-4); color: var(--color-text-muted); }
 
   /* The footer row: 16 above and below, 32 in. The 32 is MARGIN on the
      children, not padding: closed, the panel is scaled to 0.98, and a child
@@ -161,7 +165,7 @@ const asset = (file: string) => `${basePath}/${file}`;
   .nvpp-donate {
     display: flex; align-items: center; gap: var(--spacing-micro);
     margin: 0 0 0 var(--spacing-2xl);
-    font-size: var(--font-size-2xs); font-weight: var(--fw-label); line-height: var(--leading-3);
+    font-size: var(--font-size-2xs); font-weight: var(--fw-label); line-height: var(--leading-4);
     color: var(--color-text-on-light-heading);
   }
   .nvpp-free {
