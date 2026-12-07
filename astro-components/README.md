@@ -835,7 +835,7 @@ The three logo families from Figma section `471:112` behind one prop API:
 <Logo product="pdf" tone="white" />
 <Logo product="suite" size={96} />
 
-<!-- wordmarks — iron: default/ondark/mono · suite: default/ondark -->
+<!-- wordmarks — iron: default/ondark/white/onhero · suite: default/ondark -->
 <Logo kind="wordmark" brand="iron" />
 <Logo kind="wordmark" brand="iron" variant="ondark" height={40} />
 
@@ -848,7 +848,7 @@ The three logo families from Figma section `471:112` behind one prop API:
 ```
 
 Props: `kind` (`mark` | `wordmark` | `element`, default `mark`), `product`, `brand`
-(`iron` | `suite`), `variant` (`default` | `ondark` | `mono` | `onhero`), `tone` (mark only: `brand` | `black` | `white`), `mono` (deprecated, = `tone="black"`),
+(`iron` | `suite`), `variant` (`default` | `ondark` | `white` | `onhero`; `mono` = `white`), `tone` (mark only: `brand` | `black` | `white`), `mono` (deprecated, = `tone="black"`),
 `size` (`16` | `24` | `32` | `48` | `64` | `72` | `96` | `144` | `192`, default `48`), `height` (wordmark only, default `32`),
 `href` (renders an `<a>` with `aria-label`), `label` (alt override — pass `""` for
 decorative use), `basePath` (default `assets`), `class`.
@@ -858,7 +858,7 @@ Figma `Main logo` variant `Onhero`, added 2026-08-21). It exists because `ondark
 is not enough over photography: `ondark` keeps SOFTWARE on `brand/primary`, which
 measures **1.21:1** against a warm image and cannot be rescued by treating the
 image — that colour's luminance is 0.173, so it reaches only 4.46:1 against pure
-black. `mono` fixes the contrast by discarding all four brand colours; `onhero`
+black. `white` fixes the contrast by discarding all four brand colours; `onhero`
 keeps them and whitens only the wordmark. Over `bg-dark-shade` use `ondark`,
 where SOFTWARE clears 4.04:1 and the pink is the point. On `brand="suite"` it
 falls back to `ondark`, which is the nearest artwork suite has.
@@ -912,8 +912,10 @@ Two naming traps worth knowing:
   `logo-13-freetools.svg`) — the numbering is a Figma export artefact, and several
   docs pages already link them, so they were not renamed when the `mark-*.svg`
   family was added. `ELEMENT_FILES` in the component maps over it.
-- **Iron Suite has no mono wordmark in Figma.** `brand="suite" variant="mono"`
-  falls back to `default` rather than requesting a file that doesn't exist.
+- **Iron Suite has no white or onhero wordmark in Figma.** `brand="suite"` with
+  either falls back to `ondark`, the nearest on-dark artwork, rather than
+  requesting a file that doesn't exist (until 2026-12-07 `mono` fell back to
+  `default`, dark text on a dark ground).
 
 ### `ProductMenu.astro`
 
@@ -1293,12 +1295,13 @@ the same way. Do not "unify" them:**
   control state while an error message is content. A checkbox is not "in error";
   it is in an invalid selection. **Use `error` when there is a message to show,
   `invalid` when the control itself is the signal.**
-- **`Logo.tone` vs `variant="mono"`.** `kind="mark"` takes `tone` —
+- **`Logo.tone` vs `variant="white"`.** `kind="mark"` takes `tone` —
   `brand` | `black` | `white` — matching Figma `New logo` → `Color` (2026-12-07;
   it was a `mono` boolean, which had no white, so nothing could put a one-colour
   mark on a dark ground). `mono` is kept and means `tone="black"`.
-  `kind="wordmark"` takes `variant`, and its `mono` is WHITE — the same word for
-  the opposite colour, left as is until Figma's wordmark is renamed.
+  `kind="wordmark"` takes `variant`; its all-white form is `white`, renamed from
+  `mono` on 2026-12-07 with Figma `Main logo` (`Variant=White`) so that no word
+  means black on one and white on the other. `variant="mono"` is still accepted.
 
 ## Shared field styles
 
