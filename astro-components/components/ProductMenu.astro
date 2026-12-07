@@ -1154,7 +1154,12 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
       });
     });
   }
-  initDrops();
+  /* On DOMContentLoaded, as initProductMenu and initLayers. It ran at once
+     until 2026-12-07, before the docs' `?frame=` preview clones the region at
+     DOMContentLoaded: the clone kept the `data-drops-init` stamp and the
+     `--pm-dd-x` measured on the full page, lost every listener, and opened the
+     Docs sheet 302px right of its tab and 228px past the bar at 900. */
+  document.addEventListener('DOMContentLoaded', initDrops);
   document.addEventListener('astro:page-load', initDrops);
 </script>
 
