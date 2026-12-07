@@ -1,0 +1,612 @@
+---
+/**
+ * ProductSiteMenu — the CONTENT of ProductMenu's phone site menu (`site` slot),
+ * which the bar's # tab opens below 769: TopNav's six flyouts, folded into one
+ * dark full-screen sheet that drills one level in. ProductMenu owns the shell
+ * (the dialog, the focus ring, Escape, the scroll lock); this is the levels and
+ * the drilling between them.
+ *
+ * Moved 2026-12-04 from the stakeholder-approved page-experiments trial
+ * (`SiteMenu`). No Figma frame. Sources, in the order they win:
+ *   1. Ball's flow image, screens 2 and 3 — the root list (Products ›
+ *      Enterprise › Licensing › About Us › Contact Us › Customer Hub Login ›,
+ *      then the language), the "‹ Menu  Products  ✕" head of a level, the Iron
+ *      Suite card on Products, the current product marked, Start Free Trial +
+ *      Contact Sales pinned at the foot.
+ *   2. The canvas's rules (claude.ai "Iron Mobile Menu Wireframes"): rows 56
+ *      at the root, 48 for links; Back names where it goes ("Menu"; "Back to
+ *      IRONPDF" returns to the product drawer); one "you are here" marker.
+ *   3. TopNav's own panel content for WHAT each level lists — the same exports
+ *      from nav-content.ts, so a link renamed there is renamed on the phone.
+ *
+ * Colours are fixed primitives, not semantic tokens, because this surface is
+ * dark in BOTH themes, as the strip it replaces is: canvas --neutral-900, rules
+ * --neutral-800, rows --color-text-on-dark-body, group labels --neutral-400.
+ * Pink is --iron-pink-400 (5.0:1 on neutral-900); the brand #E01A59 is 4.46:1
+ * there and fails AA. The other three accents clear AA on neutral-900 as they are.
+ */
+import Button from '../components/Button.astro';
+import { icons } from '../icons';
+import {
+  productsContent, enterpriseContent, licensingContent, aboutContent, contactContent, languageContent, hubContent,
+  type ProductsContent, type EnterpriseContent, type LicensingContent, type NavLinkGroup, type ContactContent,
+  type LanguageOption, type ProductElement,
+} from '../nav-content';
+
+interface Props {
+  /** The product this page is about: its row is marked, and the way back to the drawer names it. */
+  current?: ProductElement;
+  /** The suffix after IRON on "Back to IRON…" — the bar's own product name. */
+  productName?: string;
+  products?: ProductsContent;
+  enterprise?: EnterpriseContent;
+  licensing?: LicensingContent;
+  about?: NavLinkGroup[][];
+  contact?: ContactContent;
+  languages?: LanguageOption[];
+  hub?: NavLinkGroup;
+  /** The pinned foot's two buttons. */
+  trial?: { label: string; href?: string };
+  sales?: { label: string; href?: string };
+  /** Where the CJK language subsets are served from, as NavLanguagePanel's `basePath`. */
+  basePath?: string;
+}
+
+const {
+  current = 'pdf',
+  productName = 'PDF',
+  products = productsContent,
+  enterprise = enterpriseContent,
+  licensing = licensingContent,
+  about = aboutContent,
+  contact = contactContent,
+  languages = languageContent.languages,
+  hub = hubContent,
+  trial = { label: 'Start Free Trial' },
+  sales = { label: 'Contact Sales' },
+  basePath = 'assets',
+} = Astro.props;
+
+/* The root's six drill rows, in the flow's order. */
+const levels = [
+  { id: 'products', label: 'Products' },
+  { id: 'enterprise', label: 'Enterprise' },
+  { id: 'licensing', label: 'Licensing' },
+  { id: 'about', label: 'About Us' },
+  { id: 'contact', label: 'Contact Us' },
+  { id: 'hub', label: 'Customer Hub Login' },
+] as const;
+
+const aboutGroups = about.flat();
+const licensingGroups = licensing.columns.flat();
+const lang = languages.find((l) => l.current) ?? languages[0];
+const freeHeading = products.freeTools.heading.replace(/:$/, '');
+
+/* The same self-hosted CJK subsets NavLanguagePanel loads, declared here too so
+   the sheet does not depend on the desktop panel being on the page. */
+const face = (family: string, file: string) =>
+  `@font-face{font-family:'${family}';font-weight:600;font-display:swap;src:url('${basePath}/${file}') format('woff2')}`;
+const faces = [
+  face('Nav Lang JP', 'nav-lang-jp-600.woff2'),
+  face('Nav Lang KR', 'nav-lang-kr-600.woff2'),
+  face('Nav Lang SC', 'nav-lang-sc-600.woff2'),
+  face('Nav Lang TC', 'nav-lang-tc-600.woff2'),
+].join('');
+---
+
+<style set:html={faces}></style>
+
+<div class="psm" data-level="root">
+  <header class="psm-head">
+    <a class="psm-brand" href="#" data-show="root">
+      {/* TopNav's own # glyph (`.tn-mark`), white on the dark head. */}
+      <svg class="psm-mark" viewBox="0 0 16.0002 13.3333" fill="currentColor" aria-hidden="true">
+        <path d="M6.60254 7.74121L5.10417 13.3333H2.41781L3.22152 10.3335L0 10.3338L0.695313 7.7391L6.60254 7.74121Z" />
+        <path d="M14.0353 10.3328H10.8177L10.0169 13.3333H7.33089L8.82927 7.74121L14.7303 7.73812L14.0353 10.3328Z" />
+        <path d="M7.17643 5.59733L1.27165 5.59456L1.96696 3.00033L5.1862 2.99967L5.9904 0H8.67676L7.17643 5.59733Z" />
+        <path d="M12.7783 2.99951H16.0002L15.3052 5.59424L9.39616 5.59701L10.8963 0H13.5824L12.7783 2.99951Z" />
+      </svg>
+      <span><b>IRON</b>SOFTWARE</span>
+    </a>
+    <button type="button" class="psm-back" data-go="root" data-show="level">
+      <svg class="psm-chev psm-chev--back" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+      Menu
+    </button>
+    <h2 class="psm-title" data-show="level" aria-live="polite"></h2>
+    <button type="button" class="psm-close" aria-label="Close menu" data-pm-close>
+      <svg viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
+    </button>
+  </header>
+
+  <nav class="psm-scroll" aria-label="Iron Software">
+    <div class="psm-level" data-level-id="root">
+      <button type="button" class="psm-return" data-pm-open="drawer">
+        <svg class="psm-chev psm-chev--back" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+        Back to <b>IRON<span>{productName}</span></b>
+      </button>
+      <ul class="psm-list">
+        {levels.map((l) => (
+          <li>
+            <button type="button" class="psm-row" data-go={l.id}>
+              {l.label}
+              <svg class="psm-chev psm-chev--fwd" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+            </button>
+          </li>
+        ))}
+        <li>
+          <details class="psm-lang">
+            <summary class="psm-row psm-row--lang">
+              <span class="psm-lang-label">
+                <svg class="psm-globe" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <circle cx="9" cy="9" r="7.5" />
+                  <path d="M1.5 9h15M9 1.5c2.5 2.2 2.5 12.8 0 15M9 1.5c-2.5 2.2-2.5 12.8 0 15" />
+                </svg>
+                {lang.label}
+              </span>
+              <svg class="psm-chev psm-chev--down" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+            </summary>
+            <ul class="psm-langs">
+              {languages.map((l) => (
+                <li>
+                  <a class="psm-link psm-lang-link" href={l.href ?? '#'} lang={l.lang} aria-current={l.current ? 'true' : undefined}>
+                    {l.label}
+                    {l.current && (
+                      <svg class="psm-tick" viewBox={icons.check.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.check.path} /></svg>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </li>
+      </ul>
+    </div>
+
+    <div class="psm-level" data-level-id="products" data-title="Products" hidden>
+      <a class="psm-suite" href={products.suite.cta.href ?? '#'}>
+        <span class="psm-suite-text">
+          <span class="psm-pname"><b>IRON</b><span class="psm-acc--primary">SUITE</span></span>
+          <span class="psm-pdesc">{products.suite.desc}</span>
+        </span>
+        <svg class="psm-chev psm-chev--fwd" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+      </a>
+      {products.columns.map((g) => (
+        <section class="psm-group" aria-label={g.heading}>
+          <p class="psm-label">{g.heading}</p>
+          <ul class="psm-list">
+            {g.products.map((p) => (
+              <li>
+                <a class:list={['psm-prod', { 'is-current': p.el === current }]} href={p.href ?? '#'} aria-current={p.el === current ? 'page' : undefined}>
+                  <span class="psm-pname"><b>IRON</b><span class={`psm-acc--${p.accent}`}>{p.suffix}</span></span>
+                  <span class="psm-pdesc">{p.desc}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <section class="psm-group" aria-label={freeHeading}>
+        <p class="psm-label">{freeHeading}</p>
+        <ul class="psm-list">
+          {products.freeTools.links.map((t) => <li><a class="psm-link" href={t.href ?? '#'}>{t.label}</a></li>)}
+        </ul>
+      </section>
+    </div>
+
+    <div class="psm-level" data-level-id="enterprise" data-title="Enterprise" hidden>
+      <section class="psm-group" aria-label={enterprise.heading}>
+        <p class="psm-label">{enterprise.heading}</p>
+        <ul class="psm-list">
+          <li>
+            <a class="psm-prod" href={enterprise.suiteCta.href ?? '#'}>
+              <span class="psm-pname"><b>IRON</b><span class="psm-acc--primary">SUITE</span></span>
+              <span class="psm-pdesc">{enterprise.suiteCta.label}</span>
+            </a>
+          </li>
+          <li>
+            <a class="psm-prod" href={enterprise.secureDoc.href ?? '#'}>
+              <span class="psm-pname"><b>IRON</b><span class="psm-acc--accent-1">SECUREDOC</span></span>
+              <span class="psm-pdesc">{enterprise.secureDoc.desc}</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+      <section class="psm-group" aria-label={enterprise.procurement.heading}>
+        <p class="psm-label">{enterprise.procurement.heading}</p>
+        <ul class="psm-list">
+          {enterprise.procurement.links.map((t) => <li><a class="psm-link" href={t.href ?? '#'}>{t.label}</a></li>)}
+        </ul>
+      </section>
+      <section class="psm-group" aria-label={enterprise.sales.heading}>
+        <p class="psm-label">{enterprise.sales.heading}</p>
+        <ul class="psm-list">
+          <li><a class="psm-link" href={enterprise.sales.cta.href ?? '#'}>{enterprise.sales.title} <span class="psm-note">{enterprise.sales.sub}</span></a></li>
+          <li><a class="psm-link" href={enterprise.sales.cta.href ?? '#'}>{enterprise.sales.cta.label}</a></li>
+        </ul>
+      </section>
+      <div class="psm-cta">
+        <span>{enterprise.strip.prompt}</span>
+        <a class="psm-cta-link" href={enterprise.strip.link.href ?? '#'}>{enterprise.strip.link.label}</a>
+      </div>
+    </div>
+
+    <div class="psm-level" data-level-id="licensing" data-title="Licensing" hidden>
+      <section class="psm-group" aria-label={licensing.heading}>
+        <p class="psm-label">{licensing.heading}</p>
+        <ul class="psm-list">
+          {[licensing.suite, licensing.enterprise].map((t) => <li><a class="psm-link" href={t.href ?? '#'}>{t.label}</a></li>)}
+        </ul>
+      </section>
+      <section class="psm-group" aria-label={licensing.pricing.label}>
+        <p class="psm-label">{licensing.pricing.label}</p>
+        <ul class="psm-list psm-list--2">
+          {licensing.products.map((p) => <li><a class="psm-link" href={p.href ?? '#'}>{p.label}</a></li>)}
+        </ul>
+      </section>
+      {licensingGroups.map((g) => (
+        <section class="psm-group" aria-label={g.heading}>
+          <p class="psm-label">{g.heading}</p>
+          <ul class="psm-list">
+            {g.links.map((t) => <li><a class="psm-link" href={t.href ?? '#'}>{t.label}</a></li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <div class="psm-level" data-level-id="about" data-title="About Us" hidden>
+      {aboutGroups.map((g) => (
+        <section class="psm-group" aria-label={g.heading}>
+          <p class="psm-label">{g.heading}</p>
+          <ul class="psm-list">
+            {g.links.map((t) => <li><a class="psm-link" href={t.href ?? '#'}>{t.label}</a></li>)}
+          </ul>
+        </section>
+      ))}
+    </div>
+
+    <div class="psm-level" data-level-id="contact" data-title="Contact Us" hidden>
+      <section class="psm-group" aria-label={contact.heading}>
+        <p class="psm-label">{contact.heading}</p>
+        <ul class="psm-list">
+          {contact.links.map((t) => <li><a class="psm-link" href={t.href ?? '#'}>{t.label}</a></li>)}
+        </ul>
+      </section>
+      <section class="psm-group" aria-label="Get in Touch">
+        <p class="psm-label">Get in Touch</p>
+        <ul class="psm-list">
+          {contact.channels.map((c) => (
+            <li>
+              <a class:list={['psm-link', { 'psm-link--hot': c.hot }]} href={c.href ?? '#'}>
+                <span class="psm-ico" aria-hidden="true">
+                  <svg viewBox={icons[c.icon].viewBox} fill="currentColor"><path d={icons[c.icon].path} /></svg>
+                </span>
+                {c.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section class="psm-group" aria-label="Office">
+        <p class="psm-label">Office</p>
+        <p class="psm-text">{contact.address}</p>
+      </section>
+    </div>
+
+    <div class="psm-level" data-level-id="hub" data-title="Customer Hub Login" hidden>
+      <section class="psm-group" aria-label={hub.heading}>
+        <p class="psm-label">{hub.heading}</p>
+        <ul class="psm-list">
+          {hub.links.map((t) => <li><a class="psm-link" href={t.href ?? '#'}>{t.label}</a></li>)}
+        </ul>
+      </section>
+    </div>
+  </nav>
+
+  <div class="psm-foot">
+    <Button variant="primary" size="md" href={trial.href ?? '#'} class="psm-foot-btn">{trial.label}</Button>
+    <Button variant="ondark" size="md" href={sales.href ?? '#'} class="psm-foot-btn">{sales.label}</Button>
+  </div>
+</div>
+
+<style is:global>
+  /* GLOBAL, prefixed `psm-`: DS Button markup is not this component's to scope. */
+  .psm {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--neutral-900);
+    color: var(--color-text-on-dark-body);
+    font-family: var(--font-sans);
+  }
+  .psm [hidden] { display: none !important; }
+
+  /* The head: brand + ✕ at the root; "‹ Menu", the level's name and ✕ inside
+     one. 56 tall, as the canvas draws both. */
+  .psm-head {
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    min-height: 56px;
+    padding: 0 var(--spacing-micro) 0 var(--spacing-md);
+    box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--neutral-800);
+  }
+  .psm[data-level='root'] [data-show='level'],
+  .psm:not([data-level='root']) [data-show='root'] { display: none; }
+  .psm-brand {
+    grid-column: 1 / 3;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    color: var(--color-text-on-dark-heading);
+    text-decoration: none;
+    font-size: var(--font-size-base);
+    letter-spacing: 0.02em;
+  }
+  .psm-brand b { font-weight: var(--fw-btn-lg); }
+  .psm-mark { width: 20px; height: 17px; }
+  .psm-back {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-micro);
+    min-height: 44px;
+    margin-left: calc(-1 * var(--spacing-xs));
+    padding: 0 var(--spacing-xs);
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--fw-body);
+    color: var(--color-text-on-dark-heading);
+    cursor: pointer;
+  }
+  .psm-title {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--fw-btn-lg);
+    color: var(--color-text-on-dark-heading);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .psm-close {
+    grid-column: 3;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-on-dark-heading);
+    cursor: pointer;
+  }
+  .psm-close svg { width: 18px; height: 18px; }
+
+  .psm-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .psm-level:not([hidden]) { animation: psm-in var(--duration-base) var(--ease-emphasized); }
+  @keyframes psm-in {
+    from { opacity: 0; translate: 12px 0; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  .psm-list { list-style: none; margin: 0; padding: 0; }
+  .psm-list--2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .psm-chev { width: 14px; height: 14px; flex-shrink: 0; }
+  .psm-chev--fwd { rotate: -90deg; }
+  .psm-chev--back { rotate: 90deg; }
+  .psm-chev--down { transition: rotate var(--duration-slow) var(--ease-emphasized); }
+  .psm-lang[open] .psm-chev--down { rotate: 180deg; }
+
+  /* "Back to IRONPDF" — the canvas's way home to the product drawer. */
+  .psm-return {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--spacing-xl);
+    border: 0;
+    background: var(--neutral-800);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--fw-body);
+    color: var(--color-text-on-dark-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .psm-return .psm-chev { color: var(--iron-pink-400); }
+  .psm-return b { font-weight: var(--fw-btn-lg); color: var(--color-text-on-dark-heading); }
+  .psm-return b span { font-weight: var(--fw-body); color: var(--iron-pink-400); }
+
+  /* Root rows: 56, caps, a rule under each. */
+  .psm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 56px;
+    box-sizing: border-box;
+    padding: 0 var(--spacing-xl);
+    border: 0;
+    background: none;
+    box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--neutral-800);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--fw-btn-lg);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-on-dark-body);
+    text-align: left;
+    cursor: pointer;
+    list-style: none;
+  }
+  .psm-row::-webkit-details-marker { display: none; }
+  .psm-row--lang { text-transform: none; letter-spacing: 0; }
+  .psm-lang-label { display: flex; align-items: center; gap: var(--spacing-sm); }
+  .psm-globe { width: 18px; height: 18px; }
+  .psm-langs { list-style: none; margin: 0; padding: var(--spacing-micro) 0 var(--spacing-sm); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* --fw-nav-sub, as NavLanguagePanel: its CJK subsets are 600 only, so a
+     lighter Latin row beside them looked like two weights. */
+  .psm-lang-link { justify-content: space-between; font-weight: var(--fw-nav-sub); }
+  .psm-tick { width: 14px; height: 14px; color: var(--color-accent-2); }
+  .psm-lang-link:lang(ja) { font-family: 'Montserrat', 'Nav Lang JP', sans-serif; }
+  .psm-lang-link:lang(ko) { font-family: 'Montserrat', 'Nav Lang KR', sans-serif; }
+  .psm-lang-link:lang(zh-Hans) { font-family: 'Montserrat', 'Nav Lang SC', sans-serif; }
+  .psm-lang-link:lang(zh-Hant) { font-family: 'Montserrat', 'Nav Lang TC', sans-serif; }
+
+  /* Inside a level: group labels, links 48, product rows 56+. */
+  .psm-group { padding-bottom: var(--spacing-xs); }
+  .psm-label {
+    margin: 0;
+    padding: var(--spacing-lg) var(--spacing-xl) var(--spacing-micro);
+    font-size: var(--font-size-xs);
+    font-weight: var(--fw-btn-lg);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--neutral-400);
+  }
+  .psm-link {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: 48px;
+    padding: 0 var(--spacing-xl);
+    font-size: var(--font-size-sm);
+    font-weight: var(--fw-body);
+    color: var(--color-text-on-dark-body);
+    text-decoration: none;
+  }
+  .psm-link--hot { color: var(--iron-pink-400); }
+  .psm-note { font-size: var(--font-size-xs); color: var(--color-accent-2); }
+  .psm-ico { display: inline-flex; width: 20px; justify-content: center; }
+  .psm-ico svg { width: 16px; height: 16px; }
+  .psm-text { margin: 0; padding: var(--spacing-xs) var(--spacing-xl); font-size: var(--font-size-sm); line-height: 1.5; color: var(--neutral-300); }
+
+  .psm-prod {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    padding: var(--spacing-xs) var(--spacing-xl);
+    color: var(--color-text-on-dark-body);
+    text-decoration: none;
+  }
+  /* The marker is an inset shadow, not a border, so the name stays on the
+     group label's 24px line. */
+  .psm-prod.is-current { box-shadow: inset var(--border-width-4) 0 0 var(--iron-pink-400); background: var(--neutral-800); }
+  .psm-pname { font-size: var(--font-size-base); letter-spacing: 0.02em; color: var(--color-text-on-dark-heading); }
+  .psm-pname b { font-weight: var(--fw-btn-lg); }
+  .psm-pname span { font-weight: var(--fw-body); }
+  .psm-pdesc { font-size: var(--font-size-xs); line-height: 1.4; color: var(--neutral-300); }
+  .psm-acc--primary { color: var(--iron-pink-400); }
+  .psm-acc--accent-1 { color: var(--color-accent-1); }
+  .psm-acc--accent-2 { color: var(--color-accent-2); }
+  .psm-acc--accent-3 { color: var(--color-accent-3); }
+
+  .psm-suite {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: var(--spacing-md) var(--spacing-xl) var(--spacing-micro);
+    padding: var(--spacing-sm) var(--spacing-md);
+    min-height: 64px;
+    box-sizing: border-box;
+    border: var(--border-width-2) solid var(--iron-pink-400);
+    border-radius: var(--rounded-xl);
+    color: var(--color-text-on-dark-heading);
+    text-decoration: none;
+  }
+  .psm-suite-text { display: flex; flex-direction: column; gap: 2px; }
+  .psm-suite .psm-chev { color: var(--iron-pink-400); }
+
+  .psm-cta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    margin: var(--spacing-sm) var(--spacing-xl) var(--spacing-md);
+    padding: var(--spacing-md);
+    border: var(--border-width-1) solid var(--neutral-700);
+    border-radius: var(--rounded-xl);
+    font-size: var(--font-size-sm);
+    color: var(--neutral-300);
+  }
+  .psm-cta-link { font-weight: var(--fw-btn-lg); color: var(--color-text-on-dark-heading); }
+
+  .psm-row:hover,
+  .psm-link:hover,
+  .psm-prod:hover,
+  .psm-return:hover { background: var(--neutral-800); }
+  .psm-back:hover,
+  .psm-close:hover,
+  .psm-row:hover,
+  .psm-link:hover { color: var(--color-text-on-dark-heading); }
+  .psm a:focus-visible,
+  .psm button:focus-visible,
+  .psm summary:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+
+  .psm-foot {
+    flex: none;
+    display: flex;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-xl) var(--spacing-xl);
+    box-shadow: inset 0 var(--border-width-1) 0 var(--neutral-800);
+  }
+  .psm-foot-btn { flex: 1 1 0; min-width: 0; justify-content: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .psm-level:not([hidden]) { animation: none; }
+    .psm-chev--down { transition-duration: 1ms; }
+  }
+</style>
+
+<script>
+  /* Drilling. `[data-go]` opens a level (or "root"); the head swaps between
+     brand and "‹ Menu  <level>", focus moves to the new level's first link,
+     and going back puts it on the row that opened the level. Closing the sheet
+     (ProductMenu hides `.pm-site`) resets it to the root. */
+  function initSiteMenu() {
+    document.querySelectorAll<HTMLElement>('.psm:not([data-init])').forEach((sm) => {
+      sm.dataset.init = '1';
+      const title = sm.querySelector<HTMLElement>('.psm-title');
+      const scroll = sm.querySelector<HTMLElement>('.psm-scroll');
+      const levels = [...sm.querySelectorAll<HTMLElement>('.psm-level')];
+      const show = (id: string, from?: string, focus = true) => {
+        levels.forEach((l) => (l.hidden = l.dataset.levelId !== id));
+        sm.dataset.level = id;
+        const level = levels.find((l) => l.dataset.levelId === id);
+        if (title) title.textContent = level?.dataset.title ?? '';
+        if (scroll) scroll.scrollTop = 0;
+        if (!focus) return;
+        const target =
+          id === 'root' && from
+            ? sm.querySelector<HTMLElement>(`.psm-row[data-go="${from}"]`)
+            : level?.querySelector<HTMLElement>('a, button, summary');
+        target?.focus();
+      };
+      sm.addEventListener('click', (e) => {
+        const go = (e.target as HTMLElement).closest<HTMLElement>('[data-go]');
+        if (go) show(go.dataset.go!, sm.dataset.level);
+      });
+      const shell = sm.closest<HTMLElement>('.pm-site');
+      if (shell) {
+        new MutationObserver(() => {
+          if (shell.hidden && sm.dataset.level !== 'root') show('root', undefined, false);
+        }).observe(shell, { attributes: true, attributeFilter: ['hidden'] });
+      }
+    });
+  }
+  /* On DOMContentLoaded, as initProductMenu: the docs' `?frame=` preview clones
+     the region at that moment, and a clone keeps the init stamp but not the
+     listeners, so binding any earlier leaves the preview dead. */
+  document.addEventListener('DOMContentLoaded', initSiteMenu);
+  document.addEventListener('astro:page-load', initSiteMenu);
+</script>

@@ -1202,6 +1202,31 @@
           "description": "Renders the CTA's dropdown open on first paint — for docs and tests, never a live nav."
         },
         {
+          "name": "drawer",
+          "type": "string",
+          "required": false,
+          "description": "Names the slot that is the phone drawer. OPT-IN: without it nothing below changes. With it, below 769 the bar becomes the 56px phone bar and the burger opens this slot as a full-height modal drawer instead of the stacked menu. Fill it with `internal/ProductDrawer`."
+        },
+        {
+          "name": "site",
+          "type": "string",
+          "required": false,
+          "description": "Names the slot the phone bar's # tab opens, full screen (`internal/ProductSiteMenu`). Needs `drawer`."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "required": false,
+          "description": "Names the slot the phone bar's search glass opens under the bar (`internal/ProductSearch`). Needs `drawer`."
+        },
+        {
+          "name": "drawerLabel",
+          "type": "string",
+          "required": false,
+          "default": "`Iron${productName.charAt(0)}${productName.slice(1).toLowerCase()} menu`",
+          "description": "The drawer dialog's accessible name."
+        },
+        {
           "name": "showSearch",
           "type": "boolean",
           "required": false,
@@ -2406,6 +2431,64 @@
       ]
     },
     {
+      "name": "ProductDrawer",
+      "file": "astro-components/internal/ProductDrawer.astro",
+      "docs": null,
+      "interactive": true,
+      "figmaNodes": [],
+      "props": [
+        {
+          "name": "productName",
+          "type": "string",
+          "required": false,
+          "default": "'PDF'",
+          "description": "The product's name after IRON, for the landmark's name (\"IronPDF\")."
+        },
+        {
+          "name": "groups",
+          "type": "PhoneGroup[]",
+          "required": false,
+          "default": "phoneGroups",
+          "description": "The drawer's groups, in order."
+        },
+        {
+          "name": "platforms",
+          "type": "string[]",
+          "required": false,
+          "default": "['.NET', 'Java', 'Node.js', 'Python']",
+          "description": "The platform chips; the first is pressed. Choosing one rewrites the bar's runtime label."
+        },
+        {
+          "name": "homeHref",
+          "type": "string",
+          "required": false,
+          "default": "'#'",
+          "description": "Where Home goes. It carries the \"you are here\" marker."
+        },
+        {
+          "name": "cta",
+          "type": "MenuContent",
+          "required": false,
+          "default": "productMenuContent.cta",
+          "description": "Start for Free's options — the desktop CTA's content."
+        },
+        {
+          "name": "ctaLabel",
+          "type": "string",
+          "required": false,
+          "default": "'Start for Free'",
+          "description": "The pill's label."
+        },
+        {
+          "name": "demo",
+          "type": "{ label: string; href?: string }",
+          "required": false,
+          "default": "{ label: 'Book a Live Demo' }",
+          "description": "The second foot button."
+        }
+      ]
+    },
+    {
       "name": "ProductFlyout",
       "file": "astro-components/internal/ProductFlyout.astro",
       "docs": null,
@@ -2477,6 +2560,121 @@
           "name": "class",
           "type": "string",
           "required": false
+        }
+      ]
+    },
+    {
+      "name": "ProductSearch",
+      "file": "astro-components/internal/ProductSearch.astro",
+      "docs": null,
+      "interactive": true,
+      "figmaNodes": [],
+      "props": [
+        {
+          "name": "productName",
+          "type": "string",
+          "required": false,
+          "default": "'PDF'",
+          "description": "The product's name after \"Iron\", for the head and the field (\"IronPDF\")."
+        },
+        {
+          "name": "groups",
+          "type": "PhoneGroup[]",
+          "required": false,
+          "default": "phoneGroups",
+          "description": "What is searched: each group's rows, labelled with the group's name."
+        },
+        {
+          "name": "popular",
+          "type": "string[]",
+          "required": false,
+          "default": "['Get Started', 'License Keys', 'Code Examples', 'Migration', 'Benchmarks']",
+          "description": "The empty state's chips. Each should hit at least one row."
+        }
+      ]
+    },
+    {
+      "name": "ProductSiteMenu",
+      "file": "astro-components/internal/ProductSiteMenu.astro",
+      "docs": null,
+      "interactive": true,
+      "figmaNodes": [],
+      "props": [
+        {
+          "name": "current",
+          "type": "ProductElement",
+          "required": false,
+          "default": "'pdf'",
+          "description": "The product this page is about: its row is marked, and the way back to the drawer names it."
+        },
+        {
+          "name": "productName",
+          "type": "string",
+          "required": false,
+          "default": "'PDF'",
+          "description": "The suffix after IRON on \"Back to IRON…\" — the bar's own product name."
+        },
+        {
+          "name": "products",
+          "type": "ProductsContent",
+          "required": false,
+          "default": "productsContent"
+        },
+        {
+          "name": "enterprise",
+          "type": "EnterpriseContent",
+          "required": false,
+          "default": "enterpriseContent"
+        },
+        {
+          "name": "licensing",
+          "type": "LicensingContent",
+          "required": false,
+          "default": "licensingContent"
+        },
+        {
+          "name": "about",
+          "type": "NavLinkGroup[][]",
+          "required": false,
+          "default": "aboutContent"
+        },
+        {
+          "name": "contact",
+          "type": "ContactContent",
+          "required": false,
+          "default": "contactContent"
+        },
+        {
+          "name": "languages",
+          "type": "LanguageOption[]",
+          "required": false,
+          "default": "languageContent.languages"
+        },
+        {
+          "name": "hub",
+          "type": "NavLinkGroup",
+          "required": false,
+          "default": "hubContent"
+        },
+        {
+          "name": "trial",
+          "type": "{ label: string; href?: string }",
+          "required": false,
+          "default": "{ label: 'Start Free Trial' }",
+          "description": "The pinned foot's two buttons."
+        },
+        {
+          "name": "sales",
+          "type": "{ label: string; href?: string }",
+          "required": false,
+          "default": "{ label: 'Contact Sales' }"
+        },
+        {
+          "name": "basePath",
+          "type": "string",
+          "required": false,
+          "default": "'assets'",
+          "description": "Where the CJK language subsets are served from, as NavLanguagePanel's `basePath`."
         }
       ]
     }

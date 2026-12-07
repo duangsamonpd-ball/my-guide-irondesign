@@ -310,3 +310,37 @@ export const productMenuContent = {
     ],
   },
 } satisfies Record<string, MenuContent>;
+
+/* ── Phone menus (ProductMenu `drawer` / `site` / `search`) ──────────────────
+   Below 769 the product bar's burger opens a drawer, its # tab a site menu and
+   its glass a search sheet. Moved in 2026-12-04 from the stakeholder-approved
+   page-experiments trial. No Figma frame: Ball's mobile-menu canvas (claude.ai
+   "Iron Mobile Menu Wireframes") and the bar node mesMlipWEsPONvRRRHtVQP
+   13:2687 are the sources, and every label here comes from the desktop data
+   above, so a label renamed there is renamed on the phone too. */
+
+/** A drawer group's mask glyph, `nav-phone-<name>.svg` in `docs/assets/`; `null` uses `icons.bookOpenCover`. */
+export type PhoneGroupIcon = 'pricing' | 'features' | 'docs' | null;
+
+export interface PhoneGroup {
+  id: string;
+  label: string;
+  icon: PhoneGroupIcon;
+  rows: MenuRow[];
+  /** Docs fills two columns, DOWN the columns. */
+  cols: 1 | 2;
+}
+
+/** The drawer's four groups: the desktop dropdowns, flattened. Search reads the same list. */
+export const phoneGroups: PhoneGroup[] = [
+  { id: 'pricing', label: 'Pricing', icon: 'pricing', rows: productMenuContent.pricing.rows, cols: 1 },
+  { id: 'features', label: 'Features', icon: 'features', rows: [...productMenuContent.features.rows, ...productMenuContent.features.nested], cols: 1 },
+  { id: 'resources', label: 'Resources', icon: null, rows: productMenuContent.resources.rows, cols: 1 },
+  { id: 'docs', label: 'Docs', icon: 'docs', rows: [...productMenuContent.docs.rows, productMenuContent.docs.foot], cols: 2 },
+];
+
+/** The site menu's last level, the phone's Customer HUB Login (desktop: LoginFlyout). */
+export const hubContent: NavLinkGroup = {
+  heading: 'Customer HUB',
+  links: links('View your Ticket', 'View your License'),
+};

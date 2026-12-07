@@ -124,6 +124,7 @@ import { icons } from '../icons';
 import NugetButton from './NugetButton.astro';
 import Button from './Button.astro';
 import FlyoutMenu from '../internal/FlyoutMenu.astro';
+import Logo from './Logo.astro';
 
 interface MenuItem {
   label: string;
@@ -223,6 +224,19 @@ interface Props {
   /** Renders the CTA's dropdown open on first paint — for docs and tests, never a live nav. */
   ctaFlyoutOpen?: boolean;
   /**
+   * Names the slot that is the phone drawer. OPT-IN: without it nothing below
+   * changes. With it, below 769 the bar becomes the 56px phone bar and the
+   * burger opens this slot as a full-height modal drawer instead of the stacked
+   * menu. Fill it with `internal/ProductDrawer`.
+   */
+  drawer?: string;
+  /** Names the slot the phone bar's # tab opens, full screen (`internal/ProductSiteMenu`). Needs `drawer`. */
+  site?: string;
+  /** Names the slot the phone bar's search glass opens under the bar (`internal/ProductSearch`). Needs `drawer`. */
+  search?: string;
+  /** The drawer dialog's accessible name. */
+  drawerLabel?: string;
+  /**
    * Shows the 36px Search bubble.
    * @figma `Show Search` — on by default in both
    */
@@ -259,6 +273,10 @@ const {
   ctaHref = '#',
   ctaFlyout,
   ctaFlyoutOpen = false,
+  drawer,
+  site,
+  search,
+  drawerLabel = `Iron${productName.charAt(0)}${productName.slice(1).toLowerCase()} menu`,
   showSearch = true,
   showAskAi = true,
   searchLabel = 'Search',
@@ -274,10 +292,25 @@ const hasSub = variant === 'submenu';
    trigger has to point at the panel with aria-controls, and a page may carry
    more than one product header. */
 const menuId = `pmmenu-${Math.random().toString(16).slice(2, 10)}`;
+/* The phone layers' ids, for their triggers' aria-controls. `site` and
+   `search` only exist with a drawer: the phone bar they sit in is the drawer's. */
+const uid = Math.random().toString(16).slice(2, 10);
+const drawerId = `pmdrawer-${uid}`;
+const siteId = drawer && site ? `pmsite-${uid}` : undefined;
+const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
 ---
 
-<nav class:list={['pm', { 'pm--submenu': hasSub }, className]} aria-label="Product">
+<nav class:list={['pm', { 'pm--submenu': hasSub, 'pm--drawer': drawer }, className]} aria-label="Product">
   <div class="pm-bar">
+    {/* The phone bar's # tab, Figma mesMlipWEsPONvRRRHtVQP 13:2687
+        `Variant=Product`: on a phone the corporate strip folds into this tab,
+        which opens the site menu. Shown only below 769, and only with a drawer. */}
+    {drawer && (
+      <button type="button" class="pm-hash" aria-label="Iron Software menu" aria-haspopup={siteId ? 'dialog' : undefined} aria-expanded={siteId ? 'false' : undefined} aria-controls={siteId}>
+        <Logo kind="mark" product="iron" size={24} label="" basePath={basePath} class="pm-hash-mark" />
+        <svg class="pm-hash-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>
+      </button>
+    )}
     <a class="pm-brand" href={productHref}>
       <img class="pm-mark" src={markSrc} alt="" width="40" height="40" />
       <span class="pm-name"><b>IRON</b><span class="pm-name-hl">{productName}</span></span>
@@ -362,13 +395,39 @@ const menuId = `pmmenu-${Math.random().toString(16).slice(2, 10)}`;
           trigger turns it into a panel instead. It is the SAME `<ul>` at every
           width, inline above the breakpoint and a panel below it, so there is
           one set of links and no screen reader hears "Licensing" twice. */}
+      {/* The phone bar's search (13:2687 `IC_search`). The desktop bubble lives
+          in `.pm-center`, which the phone bar never shows. */}
+      {drawer && showSearch && (
+        <button class="pm-psearch" type="button" aria-label={searchLabel} aria-haspopup={searchId ? 'dialog' : undefined} aria-expanded={searchId ? 'false' : undefined} aria-controls={searchId}>
+          <svg viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"/></svg>
+        </button>
+      )}
       {items.length > 0 && (
-        <button type="button" class="pm-burger" aria-expanded="false" aria-controls={menuId} aria-label="Product menu">
+        <button type="button" class="pm-burger" aria-expanded="false" aria-controls={drawer ? drawerId : menuId} aria-label="Product menu">
           <svg class="pm-burger-icon" viewBox={icons.bars.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.bars.path}/></svg>
+          {drawer && <svg class="pm-burger-icon pm-burger-x" viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path}/></svg>}
         </button>
       )}
     </div>
   </div>
+
+  {/* The phone layers: `hidden` until their trigger opens them, a modal
+      dialog while open (see initLayers). */}
+  {drawer && (
+    <div class="pm-drawer" id={drawerId} role="dialog" aria-modal="true" aria-label={drawerLabel} hidden>
+      <slot name={drawer} />
+    </div>
+  )}
+  {searchId && (
+    <div class="pm-search" id={searchId} role="dialog" aria-modal="true" aria-label={searchLabel} hidden>
+      <slot name={search} />
+    </div>
+  )}
+  {siteId && (
+    <div class="pm-site" id={siteId} role="dialog" aria-modal="true" aria-label="Iron Software menu" hidden>
+      <slot name={site} />
+    </div>
+  )}
 
   {hasSub && (
     <div class="pm-sub">
@@ -920,6 +979,8 @@ const menuId = `pmmenu-${Math.random().toString(16).slice(2, 10)}`;
       }
       if (document.fonts?.ready) document.fonts.ready.then(fit);
 
+      // With a drawer the burger belongs to initLayers below.
+      if (pm.classList.contains('pm--drawer')) return;
       trigger.addEventListener('click', () => setOpen(!pm.classList.contains('pm-menu-open')));
       // Escape closes from anywhere in the bar and hands focus back, and a click
       // outside closes without stealing it — an open panel that survives a click
@@ -1095,4 +1156,231 @@ const menuId = `pmmenu-${Math.random().toString(16).slice(2, 10)}`;
   }
   initDrops();
   document.addEventListener('astro:page-load', initDrops);
+</script>
+
+<style is:global>
+  /* ── THE PHONE LAYERS (`drawer`, `site`, `search`) ──────────────────────────
+     Opt-in: every rule below is keyed to `.pm--drawer` or to an element that
+     only renders with it, so a ProductMenu without a `drawer` slot is untouched.
+     Moved 2026-12-04 from the stakeholder-approved page-experiments trial.
+
+     Below 769, the DS's own burger breakpoint (`--breakpoint-md` is 768; Ball:
+     "กว้างตามระบบที่เราใช้"), the burger opens a full-height drawer under the
+     bar instead of the stacked menu. Its top is the bar's bottom on screen,
+     measured when it opens (`--pm-drawer-top`), because TopNav above may or may
+     not still be in view. GLOBAL because `.pm-hash-mark` is Logo's root. */
+  .pm .pm-drawer,
+  .pm .pm-search,
+  .pm .pm-site,
+  .pm .pm-hash,
+  .pm .pm-psearch { display: none; }
+  /* The script writes the bar's measured bottom here on open; 72 is the
+     desktop bar's height, for the frame before it does. */
+  .pm.pm--drawer { --pm-drawer-top: 72px; }
+  @media (max-width: 768px) {
+    .pm.pm--drawer .pm-center { display: none; }
+    /* The site menu covers the bar too: its own head carries the brand and ✕. */
+    .pm .pm-site:not([hidden]) {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      animation: pm-site-in var(--duration-slow) var(--ease-emphasized);
+    }
+    .pm .pm-drawer:not([hidden]),
+    .pm .pm-search:not([hidden]) {
+      display: block;
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: var(--pm-drawer-top);
+      bottom: 0;
+      z-index: 50;
+      animation: pm-drawer-in var(--duration-slow) var(--ease-emphasized);
+    }
+    /* The glyph stays 20 so the bar's fit is untouched; the TARGET is 44, the
+       canvas's floor for anything tapped. */
+    .pm.pm--drawer .pm-burger { position: relative; }
+    .pm.pm--drawer .pm-burger::after { content: ''; position: absolute; inset: -10px; }
+    .pm .pm-burger-x { display: none; }
+    .pm.pm-drawer-open .pm-burger-x { display: block; }
+    .pm.pm-drawer-open .pm-burger-icon:not(.pm-burger-x) { display: none; }
+    /* NO CTA IN THE PHONE BAR (Ball, 2026-12-03: "ใน mobile ใช้งานไม่ได้ครับ
+       เหมาะกับ desktop มากกว่า"). Start for Free lives in the drawer's pinned
+       foot instead, one tap behind the burger. */
+    .pm.pm--drawer .pm-right > :not(.pm-burger, .pm-psearch) { display: none; }
+
+    /* THE PHONE BAR — Figma 13:2687 `Variant=Product`, 56 tall: the # tab (64
+       wide, dark, its right edge cut on the diagonal), then IRONPDF for .NET,
+       then search and the burger 12 apart, 16 from the edge. Its shadow is the
+       node's 0/4/12 at 8%, `--shadow-card-hover` to the pixel. The product mark
+       is not in the node, and neither is the chevron after the runtime (Ball,
+       2026-12-03: "ไม่จำเป็นสำหรับ mobile") — the drawer's chips pick it. */
+    .pm.pm--drawer { box-shadow: var(--shadow-card-hover); }
+    .pm.pm--drawer .pm-bar { min-height: 56px; padding: 0 var(--spacing-md) 0 0; gap: var(--spacing-micro); }
+    .pm.pm--drawer .pm-mark { display: none; }
+    .pm.pm--drawer .pm-brand > .pm-caret { display: none; }
+    .pm.pm--drawer .pm-brand { gap: var(--spacing-micro); }
+    .pm.pm--drawer .pm-right { gap: var(--spacing-sm); flex: none; }
+    /* The desktop splits brand and CTA columns 50/50 to centre the menu. A
+       phone has no menu to centre, and the even split cut "for .NET" off at
+       375 (the brand box ended at 212, the label at 221). */
+    .pm.pm--drawer .pm-brand { flex: 1 1 auto; }
+    .pm .pm-hash {
+      display: flex;
+      position: relative;
+      flex: none;
+      align-self: stretch;
+      width: 64px;
+      padding: 0;
+      border: 0;
+      background: var(--neutral-900);
+      clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+      color: var(--color-bg-nav);
+      cursor: pointer;
+    }
+    .pm .pm-hash-mark { position: absolute; left: 16px; top: 16px; width: 24px; height: 24px; }
+    .pm .pm-hash-caret { position: absolute; left: 36px; top: 34px; width: 10px; height: 10px; }
+    .pm .pm-hash:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -4px; }
+    .pm .pm-psearch {
+      display: inline-flex;
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--iron-blue-500);
+      cursor: pointer;
+    }
+    .pm .pm-psearch svg { width: 20px; height: 20px; }
+    .pm .pm-psearch::after { content: ''; position: absolute; inset: -10px; }
+    .pm .pm-psearch:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--rounded-full); }
+    .pm.pm--drawer .pm-burger-icon { width: 20px; height: 20px; }
+  }
+  @keyframes pm-site-in {
+    from { opacity: 0; translate: -16px 0; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes pm-drawer-in {
+    from { opacity: 0; translate: 0 -8px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pm .pm-drawer:not([hidden]),
+    .pm .pm-search:not([hidden]),
+    .pm .pm-site:not([hidden]) { animation: none; }
+  }
+</style>
+
+<script>
+  /* The three phone layers: the burger's drawer, the glass's search and the #
+     tab's site menu. Each is a modal dialog (WAI-ARIA APG):
+       · its trigger opens and closes it and owns aria-expanded; the burger
+         also swaps ☰ for ✕
+       · ONE LAYER AT A TIME (the canvas's first shared rule): opening one
+         closes the other; `[data-pm-open="<layer>"]` inside a layer ("Back to
+         IRONPDF", "open Docs") swaps straight across
+       · focus moves into it and Tab cycles inside it — the drawer's and the
+         search's rings include their trigger, which stays on screen; the site
+         menu covers the bar, so its ring is itself — Escape closes and hands
+         focus back to the trigger
+       · `[data-pm-close]` inside a layer closes it the same way
+       · the page behind does not scroll; a press outside the product bar
+         closes it; widening past 768 closes it */
+  function initLayers() {
+    document.querySelectorAll<HTMLElement>('.pm.pm--drawer:not([data-layers-init])').forEach((pm) => {
+      const burger = pm.querySelector<HTMLButtonElement>('.pm-burger');
+      const drawer = pm.querySelector<HTMLElement>('.pm-drawer');
+      if (!burger || !drawer) return;
+      pm.dataset.layersInit = '1';
+      const hash = pm.querySelector<HTMLButtonElement>('.pm-hash');
+      const site = pm.querySelector<HTMLElement>('.pm-site');
+      const searchBtn = pm.querySelector<HTMLButtonElement>('.pm-psearch');
+      const searchPanel = pm.querySelector<HTMLElement>('.pm-search');
+      const phone = window.matchMedia('(max-width: 768px)');
+      const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+
+      type Layer = { panel: HTMLElement; trigger: HTMLButtonElement; ringHasTrigger: boolean };
+      const layers: Record<string, Layer> = { drawer: { panel: drawer, trigger: burger, ringHasTrigger: true } };
+      if (site && hash) layers.site = { panel: site, trigger: hash, ringHasTrigger: false };
+      if (searchPanel && searchBtn) layers.search = { panel: searchPanel, trigger: searchBtn, ringHasTrigger: true };
+      const openName = () => Object.keys(layers).find((k) => !layers[k].panel.hidden);
+
+      const set = (name: string, open: boolean, focusTrigger = false) => {
+        const l = layers[name];
+        if (!l || open === !l.panel.hidden) return;
+        if (open) {
+          const other = openName();
+          if (other) set(other, false);
+          const top = Math.max(0, pm.querySelector('.pm-bar')!.getBoundingClientRect().bottom);
+          pm.style.setProperty('--pm-drawer-top', `${top}px`);
+        }
+        l.panel.hidden = !open;
+        l.trigger.setAttribute('aria-expanded', String(open));
+        if (name === 'drawer') {
+          pm.classList.toggle('pm-drawer-open', open);
+          burger.setAttribute('aria-label', open ? 'Close product menu' : 'Product menu');
+        }
+        document.documentElement.style.overflow = openName() ? 'hidden' : '';
+        // A layer with a field starts in it (search); the others on their first stop.
+        if (open) (l.panel.querySelector<HTMLElement>('input:not([type="hidden"])') ?? l.panel.querySelector<HTMLElement>(FOCUSABLE))?.focus();
+        else if (focusTrigger) l.trigger.focus();
+      };
+
+      burger.addEventListener('click', () => set('drawer', drawer.hidden !== false));
+      hash?.addEventListener('click', () => site && set('site', site.hidden !== false));
+      searchBtn?.addEventListener('click', () => searchPanel && set('search', searchPanel.hidden !== false));
+      pm.addEventListener('click', (e) => {
+        const t = e.target as HTMLElement;
+        const name = openName();
+        if (!name) return;
+        const opener = t.closest<HTMLElement>('[data-pm-open]');
+        if (opener) {
+          set(opener.dataset.pmOpen!, true);
+          return;
+        }
+        if (t.closest('[data-pm-close]')) set(name, false, true);
+      });
+      pm.addEventListener('keydown', (e) => {
+        const name = openName();
+        if (!name) return;
+        const l = layers[name];
+        if (e.key === 'Escape') {
+          set(name, false, true);
+          return;
+        }
+        if (e.key !== 'Tab') return;
+        // Only what is actually showing. checkVisibility, not getClientRects:
+        // Chrome lays out a closed <details>' content (content-visibility:
+        // hidden), so its links have boxes yet cannot take focus.
+        const ring = [...(l.ringHasTrigger ? [l.trigger] : []), ...l.panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) =>
+          el.checkVisibility(),
+        );
+        if (!ring.length) return;
+        // Every Tab is steered round the ring, not only the wrap at its ends:
+        // the search trigger is not last in the bar, so the browser's own next
+        // stop after it (the burger) lies outside the layer.
+        e.preventDefault();
+        const i = ring.indexOf(document.activeElement as HTMLElement);
+        const next = i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + ring.length) % ring.length;
+        ring[next].focus();
+      });
+      document.addEventListener('click', (e) => {
+        const name = openName();
+        if (name && !pm.contains(e.target as Node)) set(name, false);
+      });
+      phone.addEventListener('change', () => {
+        const name = openName();
+        if (!phone.matches && name) set(name, false);
+      });
+    });
+  }
+  /* On DOMContentLoaded, as initProductMenu: the docs' `?frame=` preview clones
+     the region at that moment, and a clone keeps the init stamp but not the
+     listeners, so binding any earlier leaves the preview dead. */
+  document.addEventListener('DOMContentLoaded', initLayers);
+  document.addEventListener('astro:page-load', initLayers);
 </script>

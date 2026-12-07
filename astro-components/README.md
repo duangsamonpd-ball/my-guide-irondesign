@@ -920,8 +920,8 @@ Props: `variant` (`default` | `submenu`), `product`, `productName`, `runtime`
 (default `"for .NET"` — pass `""` to hide), `productHref`, `hasTrailingIcon`,
 `items` (`{ label, href?, active?, caret?, flyout?, flyoutOpen? }[]`), `subLead`, `subItems`,
 `showMenuItems2`, `subItemsTrailing`, `cta` (`nuget` | `button`), `ctaLabel`,
-`ctaHref`, `ctaFlyout`, `ctaFlyoutOpen`, `showSearch`, `showAskAi`, `searchLabel`, `askAiLabel`, `basePath`
-(default `assets`), `class`.
+`ctaHref`, `ctaFlyout`, `ctaFlyoutOpen`, `drawer`, `site`, `search`, `drawerLabel`, `showSearch`, `showAskAi`,
+`searchLabel`, `askAiLabel`, `basePath` (default `assets`), `class`.
 
 **Dropdowns.** An item's `flyout` names a slot and turns the item into a
 dropdown trigger, the same contract as TopNav's `items[].flyout`; `ctaFlyout`
@@ -939,6 +939,33 @@ import { productMenuContent as menus } from '@iron-software/astro-components/nav
   <MenuPanel slot="cta" label="Start for Free" menu={menus.cta} shape="card" />
 </ProductMenu>
 ```
+
+**Phone menus (opt-in).** `drawer`, `site` and `search` each name a slot. With
+`drawer` set, below 769 the bar becomes the 56px phone bar (Figma
+mesMlipWEsPONvRRRHtVQP `13:2687`): a dark # tab, the product name, a search glass
+and the burger. The burger opens `drawer` as a full-height modal drawer under the
+bar instead of the stacked menu; the # tab opens `site` full screen; the glass
+opens `search` under the bar. One layer at a time, focus kept inside, Escape or a
+press outside to close, the page behind held still. `site` and `search` need
+`drawer`. Without `drawer`, nothing changes at any width. Fill them with the three
+internals, whose defaults read `nav-content.ts`, so the phone and the desktop
+menus share one set of labels:
+
+```astro
+---
+import ProductDrawer from '@iron-software/astro-components/internal/ProductDrawer.astro';
+import ProductSiteMenu from '@iron-software/astro-components/internal/ProductSiteMenu.astro';
+import ProductSearch from '@iron-software/astro-components/internal/ProductSearch.astro';
+---
+<ProductMenu items={items} drawer="drawer" site="site" search="search">
+  <ProductDrawer slot="drawer" />
+  <ProductSiteMenu slot="site" basePath="/assets" />
+  <ProductSearch slot="search" />
+</ProductMenu>
+```
+
+Hiding TopNav below 769, so the phone bar is the only header, is the page's call,
+not this component's.
 
 **The bar fits itself to its own content.** It sheds three things in order as
 room runs out — the runtime label, then the Search / Ask AI bubbles (the menu

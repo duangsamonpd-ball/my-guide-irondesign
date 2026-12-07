@@ -9,6 +9,9 @@
  */
 import { ProductMenu } from '@iron-software/astro-components';
 import MenuPanel from '@iron-software/astro-components/internal/MenuPanel.astro';
+import ProductDrawer from '@iron-software/astro-components/internal/ProductDrawer.astro';
+import ProductSiteMenu from '@iron-software/astro-components/internal/ProductSiteMenu.astro';
+import ProductSearch from '@iron-software/astro-components/internal/ProductSearch.astro';
 import { productMenuContent as menus } from '@iron-software/astro-components/nav-content';
 
 const items = [
@@ -26,7 +29,7 @@ const sub = { label: 'Submenu', href: '#' };
    a fifth. Each demo renders and opens one, because a docs page is static. */
 const drops = ['pricing', 'features', 'resources', 'docs', 'cta'] as const;
 type Drop = (typeof drops)[number];
-const dropItems = (open: Drop) => [
+const dropItems = (open: Drop | null) => [
   { label: 'Home', href: '#', active: true },
   ...(['pricing', 'features', 'resources', 'docs'] as const).map((k) => ({
     label: k[0].toUpperCase() + k.slice(1),
@@ -81,5 +84,35 @@ const dropItems = (open: Drop) => [
         </div>
       </div>
     ))}
+
+    {/* THE PHONE LAYERS, opt-in. At 1440 this renders the dropdown bar above,
+        unchanged; below 769 it is the 56px phone bar, and the burger, the #
+        tab and the glass open the three slots. The docs page shows it at 375
+        in its viewport preview, the only box with a viewport of its own. */}
+    <div data-demo="phone">
+      <div class="pmp-stage">
+        <ProductMenu items={dropItems(null)} ctaFlyout="cta" drawer="drawer" site="site" search="search">
+          <MenuPanel slot="pricing" label="Pricing" menu={menus.pricing} />
+          <MenuPanel slot="features" label="Features" menu={menus.features} />
+          <MenuPanel slot="resources" label="Resources" menu={menus.resources} />
+          <MenuPanel slot="docs" label="Docs" menu={menus.docs} />
+          <MenuPanel slot="cta" label="Start for Free" menu={menus.cta} shape="card" />
+          <ProductDrawer slot="drawer" />
+          <ProductSiteMenu slot="site" />
+          <ProductSearch slot="search" />
+        </ProductMenu>
+      </div>
+    </div>
+
+    {/* The three layers' CONTENT on its own, each in a 375 x 640 phone, because
+        the layers themselves only open below 769 and the frames above are
+        pinned to 1440. This is also what the overflow and layout sweeps see. */}
+    <div data-demo="phone-layers">
+      <div class="pmp-phones">
+        <div class="pmp-phone"><ProductDrawer /></div>
+        <div class="pmp-phone"><ProductSiteMenu /></div>
+        <div class="pmp-phone"><ProductSearch /></div>
+      </div>
+    </div>
   </body>
 </html>

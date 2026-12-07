@@ -101,11 +101,23 @@ function topLevelSelectors(css) {
   return out.filter(Boolean);
 }
 
-/** Selector preludes nested one level inside an at-rule, e.g. inside @media. */
+/**
+ * Selector preludes nested one level inside an at-rule, e.g. inside @media.
+ *
+ * Except inside @keyframes, whose `from` / `to` / `50%` are steps, not
+ * selectors: read as selectors they were a bare tag in every component and a
+ * collision between any two that animate. The NAME is what one flat file can
+ * collide on — two components each defining `fade-in` leaves whichever comes
+ * last — so a keyframes block is claimed as `@keyframes <name>` instead.
+ */
 function nestedSelectors(css) {
   const out = [];
-  for (const m of stripComments(css).matchAll(/@[\w-]+[^{]*\{([\s\S]*?)\n\s*\}/g)) {
-    out.push(...topLevelSelectors(m[1]));
+  for (const m of stripComments(css).matchAll(/@([\w-]+)([^{]*)\{([\s\S]*?)\n\s*\}/g)) {
+    if (/keyframes$/.test(m[1])) {
+      out.push(`@keyframes ${m[2].trim()}`);
+      continue;
+    }
+    out.push(...topLevelSelectors(m[3]));
   }
   return out;
 }
@@ -134,6 +146,11 @@ function collect(readFile = (p) => readFileSync(p, 'utf8')) {
       blocks.push({ name, rel, css });
 
       for (const list of [...topLevelSelectors(css), ...nestedSelectors(css)]) {
+        if (list.startsWith('@keyframes ')) {
+          if (!owner.has(list)) owner.set(list, []);
+          if (!owner.get(list).includes(name)) owner.get(list).push(name);
+          continue;
+        }
         if (list.startsWith('@')) continue;
         for (const compound of compounds(list)) {
           if (!owner.has(compound)) owner.set(compound, []);
@@ -211,6 +228,17 @@ if (SELF_TEST) {
     p.endsWith(`${victim}.astro`) ? '<style>@media (max-width: 640px) {\n  header { padding: 0; }\n}</style>' : real(p));
   results.push(['a bare tag nested inside @media is caught',
     withNestedBareTag.bareTags.some((b) => b.first === 'header'), 'not reported']);
+
+  // Keyframe steps are not selectors, and a shared keyframes NAME is a collision.
+  const anim = '<style>@keyframes zz-self-test {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}</style>';
+  const withSteps = collect((p) => (p.endsWith(`${victim}.astro`) ? anim : real(p)));
+  results.push(['`from` / `to` inside @keyframes are neither a bare tag nor a collision',
+    !withSteps.bareTags.some((b) => b.first === 'from' || b.first === 'to') && withSteps.collisions.length === 0,
+    `${withSteps.bareTags.length} bare, ${withSteps.collisions.length} collisions`]);
+  const second = clean.blocks[1].name;
+  const withTwin = collect((p) => (p.endsWith(`${victim}.astro`) || p.endsWith(`/${second}.astro`) ? anim : real(p)));
+  results.push(['two components defining one @keyframes name is caught',
+    withTwin.collisions.some(([sel]) => sel === '@keyframes zz-self-test'), 'not reported']);
 
   let failed = 0;
   console.log('');
