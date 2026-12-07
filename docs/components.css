@@ -1301,8 +1301,7 @@ ${fontFaces}
     justify-content: space-between;
     min-height: 56px;
     box-sizing: border-box;
-    padding: 0 var(--spacing-lg) 0 var(--spacing-md);
-    border-left: var(--border-width-4) solid transparent;
+    padding: 0 var(--spacing-lg) 0 calc(var(--spacing-md) + var(--spacing-micro));
     font-size: var(--font-size-base);
     font-weight: var(--fw-btn-lg);
     line-height: 1;
@@ -1315,11 +1314,6 @@ ${fontFaces}
   .mdr-top::-webkit-details-marker { display: none; }
   .mdr-top:hover { color: var(--iron-pink-600); }
   .mdr-top:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -4px; border-radius: var(--rounded-lg); }
-  .mdr-top.is-current {
-    border-left-color: var(--color-primary);
-    background: var(--iron-pink-50);
-    color: var(--iron-pink-600);
-  }
   .mdr-chev { width: 16px; height: 16px; flex-shrink: 0; transition: transform var(--duration-slow) var(--ease-emphasized); }
   .mdr-group[open] > .mdr-top .mdr-chev { transform: rotate(180deg); }
   .mdr-group[open] > .mdr-top { color: var(--iron-pink-600); }

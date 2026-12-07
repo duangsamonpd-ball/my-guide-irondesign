@@ -15,7 +15,8 @@
  *      `book-open-cover`, as the desktop row does.
  *   3. The canvas's rules (claude.ai "Iron Mobile Menu Wireframes"): rows 56 at
  *      the first level and 44 inside, one group open at a time, one "you are
- *      here" marker (bold, pink bar, tint, aria-current), targets >= 44.
+ *      here" marker, targets >= 44. The marker is aria-current only: Figma's
+ *      drawer (`90:7121`) draws Home like every row (Ball, 2026-12-07).
  *
  * Labels come from `phoneGroups` in nav-content.ts, the desktop dropdowns
  * flattened, so a label renamed there is renamed here.
@@ -41,7 +42,7 @@ interface Props {
   groups?: PhoneGroup[];
   /** The platform chips; the first is pressed. Choosing one rewrites the bar's runtime label. */
   platforms?: string[];
-  /** Where Home goes. It carries the "you are here" marker. */
+  /** Where Home goes. It carries aria-current="page". */
   homeHref?: string;
   /** Start for Free's options — the desktop CTA's content. */
   cta?: MenuContent;
@@ -77,7 +78,7 @@ const sfId = `pdrsf-${Math.random().toString(16).slice(2, 10)}`;
     </div>
     <ul class="mdr-list">
       <li>
-        <a class="mdr-top is-current" href={homeHref} aria-current="page">
+        <a class="mdr-top" href={homeHref} aria-current="page">
           <span class="mdr-top-label">
             <svg class="mdr-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true" set:html={phoneIcons.home} />
             Home
@@ -146,16 +147,18 @@ const sfId = `pdrsf-${Math.random().toString(16).slice(2, 10)}`;
     padding: 0;
   }
 
-  /* First level: 56 tall, 16px button-large type, a 4px bar on the left that
-     is transparent until the row is "here". */
+  /* First level: 56 tall, 16px button-large type. The current row (Home) is
+     drawn like the others, as Figma's drawer draws it (`90:7125`: white, no
+     marker, "Text Label black"): Ball, 2026-12-07, ruled out the trial's pink
+     4px bar and pink-50 tint. It says where you are with aria-current only.
+     20 to the glyph, which the bar's 4px used to make up. */
   .mdr-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     min-height: 56px;
     box-sizing: border-box;
-    padding: 0 var(--spacing-lg) 0 var(--spacing-md);
-    border-left: var(--border-width-4) solid transparent;
+    padding: 0 var(--spacing-lg) 0 calc(var(--spacing-md) + var(--spacing-micro));
     font-size: var(--font-size-base);
     font-weight: var(--fw-btn-lg);
     line-height: 1;
@@ -166,18 +169,11 @@ const sfId = `pdrsf-${Math.random().toString(16).slice(2, 10)}`;
     transition: color var(--duration-fast) var(--ease-default);
   }
   .mdr-top::-webkit-details-marker { display: none; }
-  /* Pink TEXT on these rows is Iron Pink 600, not the brand 500: 500 is
-     4.28:1 on the current row's pink-50 tint and 4.4988:1 on the drawer's
-     slate-50, both under AA's 4.5 (the trial shipped 500; the docs audit
-     caught "Home"). 600 is 5.76 and 6.06. The 4px bar stays brand pink — as a
-     non-text marker it needs 3:1, and 500 is 4.28 against the tint. */
+  /* Pink TEXT on these rows (hover, an open group) is Iron Pink 600, not the
+     brand 500: 500 is 4.4988:1 on the drawer's slate-50, under AA's 4.5. 600
+     is 6.06. */
   .mdr-top:hover { color: var(--iron-pink-600); }
   .mdr-top:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -4px; border-radius: var(--rounded-lg); }
-  .mdr-top.is-current {
-    border-left-color: var(--color-primary);
-    background: var(--iron-pink-50);
-    color: var(--iron-pink-600);
-  }
   .mdr-chev { width: 16px; height: 16px; flex-shrink: 0; transition: transform var(--duration-slow) var(--ease-emphasized); }
   .mdr-group[open] > .mdr-top .mdr-chev { transform: rotate(180deg); }
   .mdr-group[open] > .mdr-top { color: var(--iron-pink-600); }
