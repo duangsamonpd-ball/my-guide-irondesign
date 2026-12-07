@@ -305,6 +305,8 @@ const SELF_TEST_HTML = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-
   <div id="frow" class="box" style="display:flex;padding:0 24px"><div id="frow-child" style="flex:none;width:210px">flex item into the padding</div></div>
   <div id="fhang" class="box" style="display:flex;padding-left:26px"><div id="fhang-child" style="flex:none;margin-left:-26px">flex hang by a negative margin</div></div>
   <div id="bpad" class="box" style="padding:0 24px"><div id="bpad-child" style="width:210px">block child into the padding</div></div>
+  <div id="hid" class="box" style="visibility:hidden"><div id="hid-child" style="width:320px">wider, but visibility hidden</div></div>
+  <div id="op" class="box" style="opacity:0"><div id="op-child" style="width:320px">wider, at opacity zero</div></div>
 </div>
 </body></html>`;
 
@@ -374,6 +376,15 @@ function overflows() {
       const cs = getComputedStyle(el);
       if (cs.position === 'absolute' || cs.position === 'fixed') continue;
       if (cs.transform !== 'none') continue;
+      /* visibility: hidden content is not on screen, so it can neither spill
+         visibly nor be cut silently. A CLOSED FlyoutMenu panel is the case
+         (2026-12-07): TopNav renders its six DS panels by default, closed, at
+         scale(0.98) with their columns held 8px down for the opening move, and
+         every page carrying a TopNav reported the Enterprise faces spilling
+         5.88px — content nobody can see. The OPEN panel is still swept, in its
+         own docs demo. Only visibility counts here, not opacity 0: an element
+         fading in is still laid out where the reader will see it. */
+      if (!el.checkVisibility({ visibilityProperty: true })) continue;
       if (insideXScroller(el)) continue;
       const r = el.getBoundingClientRect();
       if (r.width === 0 && r.height === 0) continue;
@@ -583,7 +594,9 @@ if (opts['self-test']) {
     ['…by its excursion past the content box, 10px', Math.abs((row('flex item into the padding')?.by ?? 0) - 10) < 0.5],
     ['a flex item hung into the padding by a negative margin is NOT a finding', !row('flex hang')],
     ['a BLOCK child in its parent\'s padding is still NOT a finding', !row('block child into')],
-    ['exactly three findings, no more', found.length === 3],
+    ['a visibility:hidden child is NOT a finding (closed panels)', !row('visibility hidden')],
+    ['…but an opacity:0 one still is — fading in is still laid out', !!row('opacity zero')],
+    ['exactly four findings, no more', found.length === 4],
     ['the 320px overflow measures 120px against a 200px box', Math.abs((row('leaves the box')?.by ?? 0) - 120) < 0.5],
     ['the arming check sees an unfittable widener', armed.ok === true],
     ['…judged on the worst overflow, which a count would have missed here', armed.during > 1000],

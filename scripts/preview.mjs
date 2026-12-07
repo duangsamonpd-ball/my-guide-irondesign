@@ -532,6 +532,10 @@ const SELF_TEST_HTML = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-
   <img id="hidden-blank" style="display:none" width="40" height="40" alt="hidden blank"
     src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><rect width='40' height='40' fill='none'/></svg>">
   <img id="hidden-real" style="display:none" src="assets/logo-g2.svg" width="40" height="40" alt="hidden real">
+  <div style="visibility:hidden;position:absolute;top:9000px">
+    <img id="lazy-real" loading="lazy" src="assets/nav-sales-face-1.png" width="40" height="40" alt="lazy real">
+    <img id="lazy-missing" loading="lazy" src="assets/definitely-not-a-lazy-file.png" width="40" height="40" alt="lazy missing">
+  </div>
   <p class="failing" style="color:#999999;background:#fff">grey on white, known 2.85:1</p>
   <p class="passing" style="color:#595959;background:#fff">grey on white, known 7.0:1</p>
   <div class="group" style="opacity:0.5;background:#000"><span style="color:#fff">half-opacity group</span></div>
@@ -956,6 +960,19 @@ async function auditAssets(scopeSel) {
     for (const i of root.querySelectorAll('img')) imgs.add(i);
   }
 
+  // A LAZY image the page has not shown yet is not broken, it is unrequested.
+  // A closed FlyoutMenu panel is the case (2026-12-07): TopNav renders its six
+  // DS panels by default, and the Enterprise faces are loading="lazy" inside a
+  // closed panel below the fold, so Chrome never fetches them. Skipping them would
+  // also skip a lazy image whose file is really missing, so instead each one is
+  // switched to eager and waited for, and then judged like every other image.
+  await Promise.all([...imgs].filter((i) => !i.complete && i.loading === 'lazy').map((i) => new Promise((done) => {
+    i.addEventListener('load', done, { once: true });
+    i.addEventListener('error', done, { once: true });
+    setTimeout(done, 5000);
+    i.loading = 'eager';
+  })));
+
   const out = [];
   for (const img of imgs) {
     const rect = img.getBoundingClientRect();
@@ -1105,6 +1122,8 @@ if (opts['self-test']) {
   const hiddenReal = assets.find((a) => (a.src ?? '').includes('logo-g2') && a.hidden);
   const cases = [
     ['a 404 image is reported as broken', img('definitely-not-a-real-file')?.note === 'did not load'],
+    ['a lazy image in a hidden panel is loaded, not called broken', img('nav-sales-face-1')?.note == null && img('nav-sales-face-1')?.natural?.[0] > 0],
+    ['…but a lazy image whose file is missing still is', img('definitely-not-a-lazy-file')?.note === 'did not load'],
     ['a blank SVG loads', blank?.natural?.[0] > 0],
     ['…and is still caught, by painted pixels', blank?.painted === 0],
     ['a real SVG paints pixels', assets.some((a) => (a.src ?? '').includes('logo-g2') && !a.hidden && a.painted > 0)],

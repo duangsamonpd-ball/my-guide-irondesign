@@ -1081,26 +1081,25 @@ by sweeping 1px at a time, and each correct only for `IRONPDF` and
 ### `TopNav.astro`
 
 The 40px corporate utility strip that sits above `ProductMenu`, from Figma node
-`507:5349`:
+`507:5349`. **With no props it is the whole approved nav** (`1871:9011`, Ball
+2026-12-07): Products, Enterprise, Licensing, About Us and Contact Us, each
+opening its DS panel; the login icon; `EN` opening the language panel. The
+address and the right-hand Contact Us link are off. A page that fills a flyout
+slot replaces that one panel, and `basePath` says where the default panels
+load their artwork from.
 
 ```astro
 <!-- both strips belong inside the page's own <header> — see "Where these sit" -->
 <header>
-  <TopNav items={[
-    { label: 'Products', href: '/products' },
-    { label: 'Enterprise' },
-    { label: 'Solutions' },
-    { label: 'Resources' },
-    { label: 'About US' },
-  ]} />
+  <TopNav basePath="/assets/ds" />
   <ProductMenu product="pdf" productName="PDF" items={menu} />
 </header>
 
 <!-- over a hero image -->
-<TopNav variant="transparent" items={items} />
+<TopNav variant="transparent" basePath="/assets/ds" />
 
-<!-- region-neutral, single locale -->
-<TopNav items={items} showAddress={false} showLanguage={false} />
+<!-- your own menu, with the office line and Contact link back -->
+<TopNav items={items} showAddress contact={{ label: 'Contact Us', href: '/contact' }} />
 ```
 
 The office line renders as `<address>`, the element for the contact details of the nearest article or document. It costs two resets the component already carries — the UA italicises `<address>` and gives it block margins. Inside it are two links: the street line goes to a map and the number to a dialler, and **both hrefs are derived from the strings they label**, so changing `address` cannot leave the map pointing at Chicago. Pass `addressHref` / `phoneHref` to aim them somewhere else, or `''` to render that half as plain text.
@@ -1124,7 +1123,8 @@ WAI-ARIA disclosure pattern: it owns `aria-expanded`, points at the panel with
 outside without stealing focus.
 
 Props: `variant` (`default` | `transparent`), `items`
-(`{ label, href?, caret? }[]`, caret on by default), `showAddress` (Figma's own
+(`{ label, href?, caret?, flyout? }[]`, caret on by default; defaults to the five
+`1871:9011` items), `basePath` (artwork for the default panels), `showAddress` (Figma's own
 toggle, and it covers the number too — the node has no separate switch),
 `address`, `phone`, `addressHref`, `phoneHref`, `contact`, `language`,
 `showLanguage`, `showLogin`, `ticketHref`, `licenseHref`, `loginOpen`,

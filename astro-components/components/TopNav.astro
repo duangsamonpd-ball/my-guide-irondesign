@@ -7,9 +7,17 @@
  *   default    — filled with slate/800
  *   transparent — no fill, for sitting over a hero image or dark section
  *
- * A 40px strip: Iron Software lockup + corporate menu on the left, office
- * address, Contact Us and the language picker on the right. Pair it above
- * ProductMenu.astro for the full two-bar header.
+ * A 40px strip: Iron Software lockup + corporate menu on the left, the login
+ * icon and the language picker on the right. Pair it above ProductMenu.astro
+ * for the full two-bar header.
+ *
+ * DEFAULTS are `1871:9011` (Ball, 2026-12-07), and the Figma main component
+ * follows them: five menu items that each open their DS panel (Products,
+ * Enterprise, Licensing, About Us, Contact Us), the language picker opening
+ * its panel, the address and the right-hand Contact Us link off. `<TopNav />`
+ * with no props is the whole approved nav; a page that fills a flyout slot
+ * replaces that one panel. The address, phone and Contact link are still props
+ * (`showAddress`, `contact`) for a page that wants them back.
  *
  * ── The bands this component declares, and what draws them ────────────────
  *
@@ -78,16 +86,22 @@
  *   frame  Top Nav
  *   page   component-topnav.html
  *   region default
- *   select .tn-menu > li:not(.tn-menu-extra) .tn-item
+ *   select .tn-menu > li:not(.tn-menu-extra) [data-part='trigger']
  *   at     1440
  *   height 16
- *   why    the five _Menu Item instances the node draws in 231:1514
+ *   why    the five _Menu Item instances the node draws in 231:1514; flyout triggers since the defaults became 1871:9011
  *   count  5
  */
 
 import { icons } from '../icons';
 import FlyoutMenu from '../internal/FlyoutMenu.astro';
 import LoginFlyout from '../internal/LoginFlyout.astro';
+import NavProductsPanel from '../internal/NavProductsPanel.astro';
+import NavEnterprisePanel from '../internal/NavEnterprisePanel.astro';
+import NavLicensingPanel from '../internal/NavLicensingPanel.astro';
+import NavAboutPanel from '../internal/NavAboutPanel.astro';
+import NavContactPanel from '../internal/NavContactPanel.astro';
+import NavLanguagePanel from '../internal/NavLanguagePanel.astro';
 
 interface NavItem {
   label: string;
@@ -141,11 +155,19 @@ interface Props {
   brandHref?: string;
   /** The corporate menu, each `{ label, href?, caret?, flyout? }` — the caret is
    *  on by default, as Figma draws one on every item. `flyout` turns the item
-   *  into a panel trigger fed by the slot of that name. */
+   *  into a panel trigger fed by the slot of that name. Defaults to `1871:9011`
+   *  (Ball, 2026-12-07): Products, Enterprise, Licensing, About Us and Contact
+   *  Us, each opening its DS panel. Pass `[]` for no menu. */
   items?: NavItem[];
+  /**
+   * Where the default panels load their artwork from (product marks, faces,
+   * CJK subsets). Only read by a panel this component renders ITSELF, for a
+   * flyout whose slot the page left empty.
+   */
+  basePath?: string;
   /** Figma's `showAddress` toggle. Covers the phone number too — `231:1571`
    *  holds both, and the node has no separate switch for the number.
-   * @figma `Show Address` — on by default in both, and covers the phone number too
+   * @figma `Show Address` — off by default in both since 2026-12-07 (`1871:9011`), and covers the phone number too
    */
   showAddress?: boolean;
   /** The office address, linked to a map derived from this string so the two cannot disagree. */
@@ -166,9 +188,11 @@ interface Props {
   addressHref?: string;
   /** Overrides the derived `tel:` link; `''` renders the number as plain text. */
   phoneHref?: string;
-  /** The Contact Us link on the right of the strip; pass `null` to drop it — the nav-menus frame (`2981:8396`) does, and puts Contact Us in `items` instead. */
+  /** The Contact Us link on the right of the strip. Off (`null`) by default since 2026-12-07: Contact Us is the last menu item instead, as `1871:9011` draws it.
+   * @figma `Show Contact` — off by default in both
+   */
   contact?: NavItem | null;
-  /** The locale link, drawn after the globe icon. Its `flyout` makes it a trigger, as an item's does: the panel hangs from the right edge, like the login one. */
+  /** The locale link, drawn after the globe icon. Its `flyout` makes it a trigger, as an item's does: the panel hangs from the right edge, like the login one. Defaults to `EN` opening the language panel. */
   language?: NavItem;
   /**
    * Shows the globe and locale group.
@@ -197,14 +221,21 @@ const {
   variant = 'default',
   brandLabel = 'Iron Software',
   brandHref = '/',
-  items = [],
-  showAddress = true,
+  items = [
+    { label: 'Products', flyout: 'products', flyoutBare: true },
+    { label: 'Enterprise', flyout: 'enterprise', flyoutBare: true },
+    { label: 'Licensing', flyout: 'licensing', flyoutBare: true },
+    { label: 'About Us', flyout: 'about', flyoutBare: true },
+    { label: 'Contact Us', flyout: 'contact', flyoutBare: true },
+  ],
+  basePath = 'assets',
+  showAddress = false,
   address = '205 N. Michigan Ave. Chicago, IL 60611, USA',
   phone = '+1 (312) 500-3060',
   addressHref,
   phoneHref,
-  contact = { label: 'Contact Us' },
-  language = { label: 'EN' },
+  contact = null,
+  language = { label: 'EN', flyout: 'language', flyoutBare: true },
   showLanguage = true,
   showLogin = true,
   ticketHref = '#',
@@ -286,7 +317,16 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
                    affordance on a link that goes somewhere. Rendering both would
                    put two carets on one trigger. */
                 <FlyoutMenu label={it.label} align="center" openOnHover notch bare={it.flyoutBare ?? false} open={it.flyoutOpen ?? false}>
-                  <slot name={it.flyout} />
+                  {/* Slot FALLBACK: Astro renders it only when the page passed
+                      nothing for this name, so a page's own panel always wins.
+                      Six names have a DS panel; any other renders nothing. */}
+                  <slot name={it.flyout}>
+                    {it.flyout === 'products' && <NavProductsPanel basePath={basePath} />}
+                    {it.flyout === 'enterprise' && <NavEnterprisePanel basePath={basePath} />}
+                    {it.flyout === 'licensing' && <NavLicensingPanel basePath={basePath} />}
+                    {it.flyout === 'about' && <NavAboutPanel />}
+                    {it.flyout === 'contact' && <NavContactPanel />}
+                  </slot>
                 </FlyoutMenu>
               ) : (
                 <a class="tn-item" href={it.href ?? '#'}>
@@ -362,7 +402,9 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
               like the login trigger beside it. */}
           {language.flyout ? (
             <FlyoutMenu class="tn-lang-fm" label={language.label} align="end" openOnHover notch bare={language.flyoutBare ?? false} open={language.flyoutOpen ?? false}>
-              <slot name={language.flyout} />
+              <slot name={language.flyout}>
+                {language.flyout === 'language' && <NavLanguagePanel basePath={basePath} />}
+              </slot>
             </FlyoutMenu>
           ) : (
             <a class="tn-item" href={language.href ?? '#'}>
