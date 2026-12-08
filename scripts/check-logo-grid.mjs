@@ -67,6 +67,7 @@ import { dirname, join } from 'node:path';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ASSETS = join(ROOT, 'docs/assets');
 const LOGO = join(ROOT, 'astro-components/components/Logo.astro');
+const README = join(ROOT, 'astro-components/README.md');
 const SELF_TEST = process.argv.includes('--self-test');
 const TABLE = process.argv.includes('--table');
 /* `--probe 32,40` answers "is this size absent by design or absent by oversight"
@@ -151,6 +152,37 @@ function unionSizes() {
  * percentage per size, and the header names the sizes — so both the row labels
  * and the columns come out of the prose and neither is assumed here.
  */
+/* The README carries the same table for a reader, as markdown. Until
+   2026-12-08 nothing compared it with anything, and it was a release behind
+   the day 20 and 80 joined the ladder. */
+function readmeTable(src = readFileSync(README, 'utf8')) {
+  const head = src.match(/^\|\s*\|((?:\s*\d+\s*\|)+)\s*$/m);
+  if (!head) return null;
+  const sizes = head[1].split('|').map((c) => c.trim()).filter(Boolean).map((c) => parseInt(c, 10));
+  const rows = {};
+  for (const family of Object.keys(FAMILIES)) {
+    const r = src.match(new RegExp(`^\\|\\s*${family}\\s*\\|((?:\\s*[\\d.]+%\\s*\\|)+)\\s*$`, 'm'));
+    if (!r) return null;
+    rows[family] = r[1].split('|').map((c) => c.trim()).filter(Boolean).map((c) => parseFloat(c));
+    if (rows[family].length !== sizes.length) return null;
+  }
+  return { sizes, rows };
+}
+
+/** Where two tables (or a table and the union) disagree, in words; [] if nowhere. */
+function ladderDiff(a, b, aName, bName) {
+  const out = [];
+  if (a.sizes.join() !== b.sizes.join())
+    out.push(`${aName} has columns ${a.sizes.join(', ')}; ${bName} has ${b.sizes.join(', ')}`);
+  else if (a.rows && b.rows)
+    for (const family of Object.keys(FAMILIES))
+      a.sizes.forEach((size, i) => {
+        if (Math.abs(a.rows[family][i] - b.rows[family][i]) > 0.05)
+          out.push(`${family} @ ${size}px: ${aName} says ${a.rows[family][i]}%, ${bName} says ${b.rows[family][i]}%`);
+      });
+  return out;
+}
+
 function jsdocTable() {
   const src = readFileSync(LOGO, 'utf8');
   const head = src.match(/^\s*\*\s{2,}((?:\d+px\s+)+\d+px)\s*$/m);
@@ -259,6 +291,21 @@ function selfTest() {
   const real = share('mark', 48);
   rows.push(['the table check can still see a disagreement', Math.abs(real - (real + 1)) > 0.05]);
 
+  /* A rung the union offers with no column in the table was invisible until
+     2026-12-08: the check walked the TABLE's columns, so a size added to the
+     union alone measured nothing and passed. */
+  if (t && u) {
+    rows.push(['the JSDoc columns are the union, and a dropped column is seen',
+      ladderDiff(t, u, 'table', 'union').length === 0 &&
+      ladderDiff({ sizes: t.sizes.slice(1) }, u, 'table', 'union').length === 1]);
+  }
+  const md = readmeTable();
+  rows.push(['the README table parses', !!md && md.sizes.length > 0]);
+  if (md && t) {
+    const planted = readmeTable(readFileSync(README, 'utf8').replace(/^(\|\s*mark\s*\|\s*)([\d.]+)%/m, (_, a, v) => `${a}${(+v + 1).toFixed(1)}%`));
+    rows.push(['a one-point drift in the README is seen', !!planted && ladderDiff(planted, t, 'README', 'JSDoc').length === 1]);
+  }
+
   const pass = rows.filter(([, ok]) => ok).length;
   for (const [what, ok] of rows) console.log(`  ${ok ? green('✔') : red('✖')}  ${what}`);
   console.log(pass === rows.length
@@ -330,6 +377,14 @@ if (!t) {
   }
 }
 
+/* 3 — the table covers the union: every offered rung is measured. */
+if (t) for (const d of ladderDiff(t, u, 'the JSDoc table', 'the size union')) problems.push(d);
+
+/* 4 — the README's copy of the table is the JSDoc's. */
+const md = readmeTable();
+if (!md) problems.push('the size table in astro-components/README.md could not be parsed — a copy nothing can read is a copy nothing checks.');
+else if (t) for (const d of ladderDiff(md, t, 'README.md', 'the JSDoc')) problems.push(d);
+
 if (PROBE) {
   console.log(dim(`\n  Is each size a local maximum of whole-pixel edges? Same rule the gate enforces:`));
   console.log(dim(`  a neighbour at ${NEIGHBOURS.join(', ')} counts only if it draws >= ${BEATEN_BY}x as many coordinates whole.\n`));
@@ -367,7 +422,7 @@ if (problems.length) {
 
 const counts = Object.fromEntries(Object.keys(FAMILIES).map((f) => [f, filesOf(f).length]));
 console.log(green(bold(
-  `\n✔  Logo offers ${u.sizes.length} sizes — ${u.sizes.join(', ')} — and the JSDoc table matches the artwork to 0.1%`)) +
+  `\n✔  Logo offers ${u.sizes.length} sizes — ${u.sizes.join(', ')} — and the JSDoc table (and README's copy) matches the artwork to 0.1%`)) +
   dim(`\n   across ${counts.mark} marks and ${counts.element} elements`));
 
 if (cost.length) {

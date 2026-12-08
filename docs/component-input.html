@@ -243,7 +243,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
             </button>
           </div>
         </div>
-        <script type="module">function e(){document.querySelectorAll(`[data-input-clear]:not([data-init])`).forEach(e=>{e.dataset.init=`1`;let t=e.parentElement?.querySelector(`input`);if(!t)return;let n=()=>e.hidden=t.value===``||t.disabled;t.addEventListener(`input`,n),e.addEventListener(`click`,()=>{t.value=``,t.dispatchEvent(new Event(`input`,{bubbles:!0})),t.focus()}),n()})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
+        <script type="module">function e(){document.querySelectorAll(`[data-input-clear]:not([data-init])`).forEach(e=>{e.dataset.init=`1`;let t=e.parentElement?.querySelector(`input`);if(!t)return;let n=()=>e.hidden=t.value===``||t.disabled;t.addEventListener(`input`,n),document.addEventListener(`reset`,e=>{e.target===t.form&&setTimeout(n)}),e.addEventListener(`click`,()=>{t.value=``,t.dispatchEvent(new Event(`input`,{bubbles:!0})),t.focus()}),n()})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
         <div class="flex flex-col gap-xs w-full relative demo-field">
           <label class="text-label font-label text-text-heading leading-label sr-only" for="search-filled">
             Search IronPDF

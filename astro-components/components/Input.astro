@@ -214,6 +214,11 @@ const describedBy = [descId, describedby].filter(Boolean).join(' ') || undefined
         if (!input) return;
         const sync = () => (btn.hidden = input.value === '' || input.disabled);
         input.addEventListener('input', sync);
+        /* A form reset changes the value without an `input` event, and left the ✕
+           on an empty field (found 2026-12-08). The value is restored after the
+           event, hence the next tick. Asked of the document, not of `input.form`
+           at bind time, so a field moved into a form later is still covered. */
+        document.addEventListener('reset', (e) => { if (e.target === input.form) setTimeout(sync); });
         btn.addEventListener('click', () => {
           input.value = '';
           input.dispatchEvent(new Event('input', { bubbles: true }));

@@ -869,7 +869,7 @@ there is no token that can stand in for it — so `basePath` is the escape hatch
 same idea as `Footer.astro`'s `*ImgSrc` props: point it at wherever you copied
 `docs/assets/` to.
 
-`size` is a closed union, and since 2026-08-31 it is the **standard icon ladder**
+`size` is a closed union, and since 2026-08-31 it is the **standard icon ladder** (20 and 80 joined it 2026-12-08, the nav panels' sizes)
 rather than a list of sizes this artwork renders well. That is a deliberate
 change of meaning: a ladder is an API about layout, and whether one drawing stays
 sharp across it is a property of the artwork.
@@ -877,10 +877,10 @@ sharp across it is a property of the artwork.
 What each rung costs is measured, not guessed — the share of path coordinates
 landing on a whole pixel, across everything this component ships:
 
-|  | 16 | 24 | 32 | 48 | 64 | 72 | 96 | 144 | 192 |
-|---|---|---|---|---|---|---|---|---|---|
-| mark | 5.7% | 11.4% | 5.7% | 18.9% | 5.7% | 11.4% | 18.9% | 18.9% | 19.0% |
-| element | 0.6% | 2.1% | 2.8% | 4.2% | 2.8% | 2.1% | 12.6% | 4.2% | 12.6% |
+|  | 16 | 20 | 24 | 32 | 48 | 64 | 72 | 80 | 96 | 144 | 192 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| mark | 5.7% | 1.9% | 11.4% | 5.7% | 18.9% | 5.7% | 11.4% | 5.7% | 18.9% | 18.9% | 19.0% |
+| element | 0.6% | 0.2% | 2.1% | 2.8% | 4.2% | 2.8% | 2.1% | 0.6% | 12.6% | 4.2% | 12.6% |
 
 `check:logo-grid` re-derives that table from the SVGs on every run and fails if
 the copy in `Logo.astro` has drifted from it, so re-exporting the artwork
