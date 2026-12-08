@@ -70,6 +70,7 @@ const VARS = args.includes('--vars');
 const REF = opt('ref', 'HEAD');
 const WIDTH = Number(opt('width', '1440'));
 const MAX = Number(opt('max', '10'));
+const BATCH = 400;
 const only = args.filter((a, i) => !a.startsWith('--') && !['--ref', '--width', '--max'].includes(args[i - 1]));
 
 
@@ -83,7 +84,7 @@ async function serve(dir, fixtures = {}) {
 }
 
 /** Every element under <body>: a short label and its full computed style, in document order. */
-const READ = () => {
+const READ = ([from, count]) => {
   /* Two things that differ between two loads of the SAME file, both found by
      the first full run, which flagged five untouched pages:
        · a running animation is read wherever it happens to be — a spinner's
@@ -91,10 +92,11 @@ const READ = () => {
          its start, on both sides, before anything is read.
        · a url() computes to an ABSOLUTE url, and the two trees are served from
          two ports. The origin is cut out of every value. */
-  for (const a of document.getAnimations()) { a.pause(); a.currentTime = 0; }
+  if (from === 0) for (const a of document.getAnimations()) { a.pause(); a.currentTime = 0; }
   const origin = location.origin;
   const out = [];
-  for (const el of document.body.querySelectorAll('*')) {
+  const all = document.body.querySelectorAll('*');
+  for (const el of [...all].slice(from, from + count)) {
     const cs = getComputedStyle(el);
     const v = {};
     for (let i = 0; i < cs.length; i++) v[cs[i]] = cs.getPropertyValue(cs[i]).split(origin).join('');
@@ -102,7 +104,7 @@ const READ = () => {
     const txt = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 28);
     out.push({ label: el.tagName.toLowerCase() + (cls ? '.' + cls : '') + (txt ? ` “${txt}”` : ''), v });
   }
-  return out;
+  return { total: all.length, out };
 };
 
 async function readPage(context, origin, file) {
@@ -110,7 +112,18 @@ async function readPage(context, origin, file) {
   await page.setViewportSize({ width: WIDTH, height: 900 });
   await page.goto(`${origin}/${file}`, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
-  const els = await page.evaluate(READ);
+  /* In batches. One evaluate of the whole page sent every computed value of
+     every element back in ONE message, and on component-productmenu that is
+     ~140 MB — past what the protocol carries, which Playwright reports as
+     "Execution context was destroyed, most likely because of a navigation".
+     Nothing navigated; that page had simply never been comparable
+     (found 2026-12-08). The self-test reads a page bigger than one batch. */
+  const els = [];
+  for (let from = 0, total = 1; from < total; from += BATCH) {
+    const r = await page.evaluate(READ, [from, BATCH]);
+    total = r.total;
+    els.push(...r.out);
+  }
   await page.close();
   return els;
 }
@@ -144,6 +157,7 @@ if (SELF_TEST) {
     '/var.html': BASE.replace('.a{letter-spacing:0px}', '.a{letter-spacing:0px;--x:1}'),
     '/grown.html': BASE.replace('<span>three</span>', '<span>three</span><i>four</i>'),
     '/empty.html': '<!doctype html><html><body></body></html>',
+    '/big.html': BASE.replace('<span>three</span>', '<span>three</span>' + '<b>x</b>'.repeat(1000)),
   };
   const { server, origin } = await serve(ROOT, fixtures);
   const browser = await launch();
@@ -166,6 +180,7 @@ if (SELF_TEST) {
   const spinB = await readPage(context, other.origin, 'spin.html');
   other.close();
   const empty = await readPage(context, origin, 'empty.html');
+  const big = await readPage(context, origin, 'big.html');
   await browser.close();
   server.close();
 
@@ -182,6 +197,7 @@ if (SELF_TEST) {
     ['a custom property alone is NOT a difference — it renders nothing', varOnly.diffs?.length === 0],
     ['an inserted element is a STRUCTURAL change, not a run of shifted pairs', typeof grown.structural === 'string'],
     ['an empty page reads as zero elements, which the run refuses as nothing compared', empty.length === 0],
+    ['a page bigger than one read batch is read whole, in order', big.length === 1003 && big[2].label.startsWith('span') && big[1002].label.startsWith('b')],
     ['the run touched no network', escapes.length === 0],
   ];
   let bad = 0;
