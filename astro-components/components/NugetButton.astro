@@ -8,9 +8,15 @@
  * brand mark and a trailing caret do not fit an API whose whole content is one
  * slot. Ball's call, 2026-08-17.
  *
- * Everything else is Button's: the same `button/primary` fill and hover, the
- * same magenta focus ring, the same `rounded-full`, the same disabled treatment,
- * the same `--size-btn-*` heights.
+ * Everything else is Button's: the same fill, hover and focus ring per
+ * `variant` (`primary` pink with the magenta ring, `secondary` blue with the
+ * blue one), the same `rounded-full`, the same disabled treatment, the same
+ * `--size-btn-*` heights.
+ *
+ * `variant` since 2026-12-08 (#13): Get Started draws its NuGet button as an
+ * instance of this set with the fill overridden to `button/secondary`, and the
+ * room forced the same with three `!important` utilities. Figma's set already
+ * had a `Variant` axis holding only `primary`; `secondary` is its second value.
  *
  * WHAT THIS REPLACED. `docs/component-button.html` had drawn a `.btn-nuget` by
  * hand since before the component existed, and it had drifted off the node on
@@ -76,6 +82,11 @@
  */
 interface Props {
   /**
+   * The fill, as Button's: `primary` pink, `secondary` blue — each with its own hover and focus ring.
+   * @figma `Variant` — same two values, same default
+   */
+  variant?: 'primary' | 'secondary';
+  /**
    * `lg` 56px (16/700 label) · `md` 48px (14/600). Figma draws only these two.
    * @figma `Size` — same two values, same default
    */
@@ -109,6 +120,7 @@ interface Props {
 }
 
 const {
+  variant = 'primary',
   size = 'lg',
   label = 'Free NuGet Download',
   subtext,
@@ -142,10 +154,15 @@ const LABEL = {
   md: 'text-btn font-btn leading-btn tracking-[0]',
 } as const;
 
+/** Button's own pairs for these two variants, fill → hover → focus ring. */
+const VARIANT = {
+  primary: 'bg-button-primary hover:bg-button-primary-hover focus-visible:shadow-focus-magenta',
+  secondary: 'bg-button-secondary hover:bg-button-secondary-hover focus-visible:shadow-[var(--focus-ring-blue)]',
+} as const;
+
 const BASE =
   'cursor-pointer inline-flex flex-col items-center justify-center font-sans no-underline overflow-hidden ' +
-  'border-0 outline-none rounded-full bg-button-primary text-primary-on ' +
-  'hover:bg-button-primary-hover focus-visible:shadow-focus-magenta ' +
+  'border-0 outline-none rounded-full text-primary-on ' +
   'transition-[background-color,box-shadow] duration-[var(--duration-fast)] whitespace-nowrap ' +
   /* Two rules rather than one, for the reason Button records: a class list has
      no way to say "or". */
@@ -156,7 +173,7 @@ const Tag = href ? 'a' : 'button';
 ---
 
 <Tag
-  class:list={[BASE, SIZE[size], className]}
+  class:list={[BASE, VARIANT[variant], SIZE[size], className]}
   href={href}
   type={href ? undefined : type}
   disabled={href ? undefined : disabled}

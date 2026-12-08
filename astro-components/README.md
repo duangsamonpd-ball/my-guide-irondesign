@@ -223,9 +223,10 @@ import NugetButton from '.../astro-components/components/NugetButton.astro';
 <NugetButton subtext="Total download 19,002,577" />
 <NugetButton size="md" subtext="Total download 19,002,577" href="/downloads" />
 <NugetButton label="Download for .NET" trailingIcon={false} />
+<NugetButton size="md" variant="secondary" subtext="Total download 19,002,577" />
 ```
 
-Props: `size` (`lg` | `md`, default `lg`), `label` (default `Free NuGet Download`),
+Props: `variant` (`primary` | `secondary`, default `primary` — Button's fill, hover and focus ring for each), `size` (`lg` | `md`, default `lg`), `label` (default `Free NuGet Download`),
 `subtext`, `trailingIcon` (default `true`), `disabled`, `type`, `href` (renders an
 `<a>` instead of `<button>`), `class`.
 
