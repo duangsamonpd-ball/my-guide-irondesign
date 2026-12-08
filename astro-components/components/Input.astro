@@ -26,7 +26,7 @@
  *   why    20 + 8 + the --size-input 44 + 8 + a 16 hint, label and all
  */
 import { fieldShell, fieldLabel, fieldRequiredMark, fieldControl, fieldBorder, fieldHint, fieldError, fieldErrorIcon, fieldId } from '../field';
-import { icons } from '../icons';
+import { icons, type IconName } from '../icons';
 
 interface Props {
   /**
@@ -84,6 +84,21 @@ interface Props {
   required?: boolean;
   /** Ids of more elements that describe the field, such as a `PasswordChecklist`, read after the hint or error. */
   describedby?: string;
+  /**
+   * A 16px icon before the text, from `icons.ts` — `magnifyingGlass` for a search field. Decorative: the label names the field.
+   */
+  icon?: IconName;
+  /**
+   * A ✕ after the text that empties the field and puts focus back in it. Shown only while there is text; it fires `input`, so a filter listening to the field reruns.
+   */
+  clearable?: boolean;
+  /** The clear button's accessible name. */
+  clearLabel?: string;
+  /**
+   * Keeps `label` for screen readers and hides it on screen — for a field whose purpose the layout already shows, such as a search bar. The label is still required.
+   * @figma `Show label` off, with the Label text still set
+   */
+  hideLabel?: boolean;
   /** Extra classes on the wrapper that holds label, field and message. */
   class?: string;
 }
@@ -102,8 +117,13 @@ const {
   disabled = false,
   required = false,
   describedby,
+  icon,
+  clearable = false,
+  clearLabel = 'Clear',
+  hideLabel = false,
   class: className,
 } = Astro.props;
+const glyph = icon ? icons[icon] : undefined;
 
 const inputId = fieldId(id, name, 'input');
 /* The message under the field is only read to a screen reader if the control
@@ -114,9 +134,14 @@ const descId = (error && errorMessage) || hint ? `${inputId}-desc` : undefined;
 const describedBy = [descId, describedby].filter(Boolean).join(' ') || undefined;
 ---
 
-<div class:list={[fieldShell, className]}>
+{/* `relative` with `hideLabel`: `sr-only` is `position: absolute`, and without a
+    positioned ancestor here the 1px label is placed against one far up the page
+    — outside any clipping box between — and widened the docs' ProductMenu page to
+    985 at a 375 viewport (check-layout H-SCROLL, 2026-12-08). The old local
+    copy in ProductSearch had a `position: relative` wrapper doing this. */}
+<div class:list={[fieldShell, hideLabel && 'relative', className]}>
   {label && (
-    <label class={fieldLabel} for={inputId}>
+    <label class:list={[fieldLabel, hideLabel && 'sr-only']} for={inputId}>
       {label}{required && <span class={fieldRequiredMark}> *</span>}
     </label>
   )}
@@ -126,13 +151,27 @@ const describedBy = [descId, describedby].filter(Boolean).join(' ') || undefined
       compiler dropped it silently — nothing rendered wrong, but the TS parse
       died on it, so every line after it in this file went unchecked. A JSX
       comment is only a comment in CHILD position. */}
+  {/* The icon and the clear button take the field's auto-layout slots in Figma
+      (`912:1819`'s row: padding spacing-sm, gap spacing-xs): a 16 slot before
+      the text and one after it. So the text moves in by 16 + spacing-xs on
+      that side — 36 from the edge — and the clear button, 32 for the pointer,
+      is centred on its 16 slot, which puts it spacing-micro from the edge. */}
   <div class="relative flex items-center">
+    {glyph && (
+      <svg class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox={glyph.viewBox} fill="currentColor" aria-hidden="true" data-part="icon"><path d={glyph.path} /></svg>
+    )}
     <input
       id={inputId}
       name={name}
       type={type}
       autocomplete={autocomplete}
-      class:list={['h-[var(--size-input)] px-sm', fieldControl, fieldBorder]}
+      class:list={[
+        'h-[var(--size-input)] px-sm',
+        glyph && 'pl-[calc(var(--spacing-sm)+16px+var(--spacing-xs))]',
+        clearable && 'pr-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:hidden',
+        fieldControl,
+        fieldBorder,
+      ]}
       placeholder={placeholder}
       value={value}
       disabled={disabled}
@@ -140,6 +179,19 @@ const describedBy = [descId, describedby].filter(Boolean).join(' ') || undefined
       aria-invalid={error ? 'true' : undefined}
       aria-describedby={describedBy}
     />
+    {clearable && (
+      <button
+        type="button"
+        class="absolute right-micro flex [&[hidden]]:hidden items-center justify-center size-[32px] p-0 border-0 rounded-full bg-transparent text-text-heading cursor-pointer hover:bg-bg-section-alt outline-none focus-visible:shadow-focus-blue"
+        aria-label={clearLabel}
+        aria-controls={inputId}
+        data-input-clear
+        data-part="clear"
+        hidden={!value || disabled}
+      >
+        <svg class="size-[12px]" viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
+      </button>
+    )}
   </div>
   {error && errorMessage ? (
     <span id={descId} class={fieldError}><svg class={fieldErrorIcon} viewBox={icons.circleExclamation.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.circleExclamation.path} /></svg>{errorMessage}</span>
@@ -147,3 +199,30 @@ const describedBy = [descId, describedby].filter(Boolean).join(' ') || undefined
     <span id={descId} class={fieldHint}>{hint}</span>
   ) : null}
 </div>
+
+{clearable && (
+  <script>
+    /* Clearable fields: the ✕ shows while the field has text. Clearing fires
+       `input` so whatever filters on the field (ProductSearch) reruns, and puts
+       focus back in the field. Bound on DOMContentLoaded, as ProductMenu's layers
+       are: the docs' `?frame=` preview clones a region at that moment, and a
+       clone keeps the stamp but not the listeners. */
+    function initClearable() {
+      document.querySelectorAll<HTMLButtonElement>('[data-input-clear]:not([data-init])').forEach((btn) => {
+        btn.dataset.init = '1';
+        const input = btn.parentElement?.querySelector<HTMLInputElement>('input');
+        if (!input) return;
+        const sync = () => (btn.hidden = input.value === '' || input.disabled);
+        input.addEventListener('input', sync);
+        btn.addEventListener('click', () => {
+          input.value = '';
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.focus();
+        });
+        sync();
+      });
+    }
+    document.addEventListener('DOMContentLoaded', initClearable);
+    document.addEventListener('astro:page-load', initClearable);
+  </script>
+)}

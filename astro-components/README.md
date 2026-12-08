@@ -348,7 +348,7 @@ Props: `dark` (the dark-surface colours), `class`.
 ```
 
 Props: `label`, `id`, `name`, `type` (default `text`), `autocomplete`, `placeholder`, `value`, `hint`,
-`error`, `errorMessage`, `disabled`, `required`, `describedby`, `class`. The field fills its container and sets no maximum width; set the width you want with `class` or a wrapper (the Figma frame is 340). Pass `autocomplete` on any field
+`error`, `errorMessage`, `disabled`, `required`, `describedby`, `icon` (a name from `icons.ts`, 16px before the text), `clearable` (a ✕ that empties the field, refocuses it and fires `input`), `clearLabel` (default `"Clear"`), `hideLabel` (label for screen readers only — still pass `label`), `class`. A search field is `<Input type="search" label="Search IronPDF" hideLabel icon="magnifyingGlass" clearable />`. The field fills its container and sets no maximum width; set the width you want with `class` or a wrapper (the Figma frame is 340). Pass `autocomplete` on any field
 that collects personal data (`email`, `name`, `tel`, `current-password` …) — it is what lets
 the browser fill it, and WCAG 1.3.5 asks for it. The field also points `aria-describedby`
 at its hint or error and sets `aria-invalid` when `error`. `describedby` adds more ids after

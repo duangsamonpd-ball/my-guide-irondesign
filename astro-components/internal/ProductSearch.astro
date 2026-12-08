@@ -17,8 +17,9 @@
  * that do not match: no HTML is built in the browser. A real site would swap
  * this index for its search service; the shape of the layer stays.
  *
- * THE FIELD is the DS Input. It has no leading icon, clear button or
- * hidden-label option (raised in #13), so those three are local, around it.
+ * THE FIELD is the DS Input, with its `icon`, `clearable` and `hideLabel`.
+ * Until 2026-12-08 those three were local here, around an Input that had none
+ * of them (#13); Input has them now, so the layer has nothing of its own.
  */
 import Input from '../components/Input.astro';
 import { icons } from '../icons';
@@ -58,11 +59,7 @@ const countId = `${inputId}-count`;
 
   <div class="pss-bar">
     <div class="pss-field">
-      <Input id={inputId} type="search" label={`Search ${name}`} placeholder={`Search ${name}`} autocomplete="off" describedby={countId} />
-      <svg class="pss-glass" viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z" /></svg>
-      <button type="button" class="pss-clear" aria-label="Clear search" hidden>
-        <svg viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
-      </button>
+      <Input id={inputId} type="search" label={`Search ${name}`} hideLabel icon="magnifyingGlass" clearable clearLabel="Clear search" placeholder={`Search ${name}`} autocomplete="off" describedby={countId} />
     </div>
   </div>
 
@@ -142,49 +139,7 @@ const countId = `${inputId}-count`;
   }
   .pss-close svg { width: 18px; height: 18px; }
 
-  /* The DS Input, with three local additions: its label kept for screen
-     readers only, a leading glass, and a clear button. */
   .pss-bar { flex: none; padding: var(--spacing-sm) var(--spacing-xl); box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--slate-200); }
-  .pss-field { position: relative; }
-  .pss-field label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .pss-field input { padding-inline: 40px 44px; }
-  .pss-field input::-webkit-search-cancel-button { appearance: none; display: none; }
-  .pss-glass {
-    position: absolute;
-    left: var(--spacing-sm);
-    top: 50%;
-    translate: 0 -50%;
-    width: 16px;
-    height: 16px;
-    color: var(--color-text-muted);
-    pointer-events: none;
-  }
-  .pss-clear {
-    position: absolute;
-    right: var(--spacing-micro);
-    top: 50%;
-    translate: 0 -50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--rounded-full);
-    background: none;
-    color: var(--color-text-heading);
-    cursor: pointer;
-  }
-  .pss-clear svg { width: 12px; height: 12px; }
-  .pss-clear:hover { background: var(--color-bg-section-alt); }
 
   .pss-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 
@@ -256,18 +211,16 @@ const countId = `${inputId}-count`;
     document.querySelectorAll<HTMLElement>('.pss:not([data-init])').forEach((ss) => {
       ss.dataset.init = '1';
       const input = ss.querySelector<HTMLInputElement>('input[type="search"]');
-      const clear = ss.querySelector<HTMLButtonElement>('.pss-clear');
       const empty = ss.querySelector<HTMLElement>('.pss-empty');
       const found = ss.querySelector<HTMLElement>('.pss-found');
       const count = ss.querySelector<HTMLElement>('.pss-count');
       const none = ss.querySelector<HTMLElement>('.pss-none');
       const noneQ = ss.querySelector<HTMLElement>('.pss-none-q');
       const rows = [...ss.querySelectorAll<HTMLElement>('.pss-results > li')];
-      if (!input || !clear || !empty || !found || !count || !none || !noneQ) return;
+      if (!input || !empty || !found || !count || !none || !noneQ) return;
 
       const run = () => {
         const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-        clear.hidden = input.value === '';
         empty.hidden = words.length > 0;
         found.hidden = words.length === 0;
         let n = 0;
@@ -280,16 +233,14 @@ const countId = `${inputId}-count`;
         none.hidden = !words.length || n > 0;
         noneQ.textContent = input.value.trim();
       };
+      /* Through the `input` event, not run() directly, so Input's own ✕ follows
+         a chip or an Escape the way it follows typing. */
       const set = (v: string) => {
         input.value = v;
-        run();
+        input.dispatchEvent(new Event('input', { bubbles: true }));
       };
 
       input.addEventListener('input', run);
-      clear.addEventListener('click', () => {
-        set('');
-        input.focus();
-      });
       ss.querySelectorAll<HTMLButtonElement>('.pss-chip').forEach((chip) =>
         chip.addEventListener('click', () => {
           set(chip.dataset.q ?? '');

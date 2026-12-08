@@ -707,7 +707,7 @@
       "name": "Input",
       "file": "astro-components/components/Input.astro",
       "docs": "docs/component-input.html",
-      "interactive": false,
+      "interactive": true,
       "figmaNodes": [
         "912:1819"
       ],
@@ -800,6 +800,34 @@
           "type": "string",
           "required": false,
           "description": "Ids of more elements that describe the field, such as a `PasswordChecklist`, read after the hint or error."
+        },
+        {
+          "name": "icon",
+          "type": "IconName",
+          "required": false,
+          "description": "A 16px icon before the text, from `icons.ts` — `magnifyingGlass` for a search field. Decorative: the label names the field."
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "A ✕ after the text that empties the field and puts focus back in it. Shown only while there is text; it fires `input`, so a filter listening to the field reruns."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "default": "'Clear'",
+          "description": "The clear button's accessible name."
+        },
+        {
+          "name": "hideLabel",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keeps `label` for screen readers and hides it on screen — for a field whose purpose the layout already shows, such as a search bar. The label is still required.",
+          "figma": "`Show label` off, with the Label text still set"
         },
         {
           "name": "class",

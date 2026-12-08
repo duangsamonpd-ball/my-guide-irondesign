@@ -662,11 +662,17 @@
 .right-0 {
   right: 0px;
 }
+.right-micro {
+  right: var(--spacing-micro);
+}
 .left-0 {
   left: 0px;
 }
 .left-1\/2 {
   left: calc(1 / 2 * 100%);
+}
+.left-sm {
+  left: var(--spacing-sm);
 }
 .z-\[5\] {
   z-index: 5;
@@ -745,6 +751,10 @@
 .size-\[28px\] {
   width: 28px;
   height: 28px;
+}
+.size-\[32px\] {
+  width: 32px;
+  height: 32px;
 }
 .size-\[64px\] {
   width: 64px;
@@ -1269,6 +1279,9 @@
 .pr-3xl {
   padding-right: var(--spacing-3xl);
 }
+.pr-\[calc\(var\(--spacing-sm\)\+16px\+var\(--spacing-xs\)\)\] {
+  padding-right: calc(var(--spacing-sm) + 16px + var(--spacing-xs));
+}
 .pr-xl {
   padding-right: var(--spacing-xl);
 }
@@ -1280,6 +1293,9 @@
 }
 .pl-\[calc\(24px\+var\(--spacing-micro\)\)\] {
   padding-left: calc(24px + var(--spacing-micro));
+}
+.pl-\[calc\(var\(--spacing-sm\)\+16px\+var\(--spacing-xs\)\)\] {
+  padding-left: calc(var(--spacing-sm) + 16px + var(--spacing-xs));
 }
 .pl-xl {
   padding-left: var(--spacing-xl);
@@ -1932,6 +1948,9 @@
   .hover\:bg-\[var\(--ondark-tint-hover\)\]:hover {
     background-color: var(--ondark-tint-hover);
   }
+  .hover\:bg-bg-section-alt:hover {
+    background-color: var(--color-bg-section-alt);
+  }
   .hover\:bg-button-outline-hover:hover {
     background-color: var(--color-button-outline-hover);
   }
@@ -1994,6 +2013,10 @@
 }
 .focus-visible\:shadow-\[var\(--focus-ring-white\)\]:focus-visible {
   --tw-shadow: var(--focus-ring-white);
+  box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+.focus-visible\:shadow-focus-blue:focus-visible {
+  --tw-shadow: 0 0 0 3px var(--tw-shadow-color, rgba(38, 147, 236, 0.25));
   box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
 }
 .focus-visible\:shadow-focus-magenta:focus-visible {
@@ -2239,6 +2262,12 @@
 .\[\&\.selected\]\:text-text-heading.selected {
   color: var(--color-text-heading);
 }
+.\[\&\:\:-webkit-search-cancel-button\]\:hidden::-webkit-search-cancel-button {
+  display: none;
+}
+.\[\&\:\:-webkit-search-cancel-button\]\:appearance-none::-webkit-search-cancel-button {
+  appearance: none;
+}
 .\[\&\:not\(\.selected\)\.active\]\:bg-bg-shade:not(.selected).active {
   background-color: var(--color-bg-shade);
 }
@@ -2284,6 +2313,9 @@
 .\[\&\>li\+li\]\:before\:content-\[\'\/\'\] > li + li::before {
   --tw-content: '/';
   content: var(--tw-content);
+}
+.\[\&\[hidden\]\]\:hidden[hidden] {
+  display: none;
 }
 :root {
   --iron-pink-50: #FDF1F5;

@@ -227,6 +227,48 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
       </div>
     </div>
 
+    <div class="sect" id="search"><h2 class="sect-h">Icon, clear button &amp; hidden label</h2>
+      <div class="sect-sub"><code>icon</code> puts a 16px glyph from <code>icons.ts</code> before the text; <code>clearable</code> adds a ✕ while there is text, which empties the field, puts focus back in it and fires <code>input</code>; <code>hideLabel</code> keeps the label for screen readers only. Together they make a search field. Type in the second one, then clear it.</div>
+      <div class="canvas col" style="max-width:420px;margin:0 auto;">
+        <!-- demo:search -->
+        <div class="flex flex-col gap-xs w-full relative demo-field">
+          <label class="text-label font-label text-text-heading leading-label sr-only" for="search-empty">
+            Search IronPDF
+          </label>
+          <div class="relative flex items-center">
+            <svg class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true" data-part="icon"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
+            <input id="search-empty" name="search-empty" type="search" autocomplete="off" class="h-[var(--size-input)] px-sm pl-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] pr-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] [&amp;::-webkit-search-cancel-button]:appearance-none [&amp;::-webkit-search-cancel-button]:hidden w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" placeholder="Search IronPDF">
+            <button type="button" class="absolute right-micro flex [&amp;[hidden]]:hidden items-center justify-center size-[32px] p-0 border-0 rounded-full bg-transparent text-text-heading cursor-pointer hover:bg-bg-section-alt outline-none focus-visible:shadow-focus-blue" aria-label="Clear search" aria-controls="search-empty" data-input-clear data-part="clear" hidden>
+              <svg class="size-[12px]" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
+            </button>
+          </div>
+        </div>
+        <script type="module">function e(){document.querySelectorAll(`[data-input-clear]:not([data-init])`).forEach(e=>{e.dataset.init=`1`;let t=e.parentElement?.querySelector(`input`);if(!t)return;let n=()=>e.hidden=t.value===``||t.disabled;t.addEventListener(`input`,n),e.addEventListener(`click`,()=>{t.value=``,t.dispatchEvent(new Event(`input`,{bubbles:!0})),t.focus()}),n()})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
+        <div class="flex flex-col gap-xs w-full relative demo-field">
+          <label class="text-label font-label text-text-heading leading-label sr-only" for="search-filled">
+            Search IronPDF
+          </label>
+          <div class="relative flex items-center">
+            <svg class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true" data-part="icon"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
+            <input id="search-filled" name="search-filled" type="search" autocomplete="off" class="h-[var(--size-input)] px-sm pl-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] pr-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] [&amp;::-webkit-search-cancel-button]:appearance-none [&amp;::-webkit-search-cancel-button]:hidden w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" value="license keys">
+            <button type="button" class="absolute right-micro flex [&amp;[hidden]]:hidden items-center justify-center size-[32px] p-0 border-0 rounded-full bg-transparent text-text-heading cursor-pointer hover:bg-bg-section-alt outline-none focus-visible:shadow-focus-blue" aria-label="Clear search" aria-controls="search-filled" data-input-clear data-part="clear">
+              <svg class="size-[12px]" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-col gap-xs w-full demo-field">
+          <label class="text-label font-label text-text-heading leading-label" for="email-icon">
+            Email address
+          </label>
+          <div class="relative flex items-center">
+            <svg class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true" data-part="icon"><path d="M61.4 64C27.5 64 0 91.5 0 125.4 0 126.3 0 127.1 .1 128L0 128 0 384c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-256-.1 0c0-.9 .1-1.7 .1-2.6 0-33.9-27.5-61.4-61.4-61.4L61.4 64zM464 192.3L464 384c0 8.8-7.2 16-16 16L64 400c-8.8 0-16-7.2-16-16l0-191.7 154.8 117.4c31.4 23.9 74.9 23.9 106.4 0L464 192.3zM48 125.4C48 118 54 112 61.4 112l389.2 0c7.4 0 13.4 6 13.4 13.4 0 4.2-2 8.2-5.3 10.7L280.2 271.5c-14.3 10.8-34.1 10.8-48.4 0L53.3 136.1c-3.3-2.5-5.3-6.5-5.3-10.7z"></path></svg>
+            <input id="email-icon" name="email-icon" type="email" autocomplete="email" class="h-[var(--size-input)] px-sm pl-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" placeholder="you@example.com">
+          </div>
+        </div>
+        <!-- /demo:search -->
+      </div>
+    </div>
+
     <div class="sect"><h2 class="sect-h">Compositions</h2>
       <div class="sect-sub">Label, required marker, and error message — combine as needed.</div>
       <div class="canvas col" style="max-width:420px;margin:0 auto;">
@@ -476,6 +518,10 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
         <tr><td class="ptable-name">disabled</td><td class="ptable-figma"><code>State=Disabled</code></td><td class="ptable-type">boolean</td><td class="ptable-default">false</td><td class="ptable-notes">Disables the field and greys it out.</td></tr>
         <tr><td class="ptable-name">required</td><td class="ptable-figma"><span class="ptable-none">code only</span></td><td class="ptable-type">boolean</td><td class="ptable-default">false</td><td class="ptable-notes">Marks the field required — native form validation, and a <code>*</code> after the label.</td></tr>
         <tr><td class="ptable-name">describedby</td><td class="ptable-figma"><span class="ptable-none">code only</span></td><td class="ptable-type">string</td><td class="ptable-default"><span class="ptable-none">—</span></td><td class="ptable-notes">Ids of more elements that describe the field, such as a <code>PasswordChecklist</code>, read after the hint or error.</td></tr>
+        <tr><td class="ptable-name">icon</td><td class="ptable-figma"><span class="ptable-none">code only</span></td><td class="ptable-type">IconName</td><td class="ptable-default"><span class="ptable-none">—</span></td><td class="ptable-notes">A 16px icon before the text, from <code>icons.ts</code> — <code>magnifyingGlass</code> for a search field.</td></tr>
+        <tr><td class="ptable-name">clearable</td><td class="ptable-figma"><span class="ptable-none">code only</span></td><td class="ptable-type">boolean</td><td class="ptable-default">false</td><td class="ptable-notes">A ✕ after the text that empties the field and puts focus back in it.</td></tr>
+        <tr><td class="ptable-name">clearLabel</td><td class="ptable-figma"><span class="ptable-none">code only</span></td><td class="ptable-type">string</td><td class="ptable-default">'Clear'</td><td class="ptable-notes">The clear button's accessible name.</td></tr>
+        <tr><td class="ptable-name">hideLabel</td><td class="ptable-figma"><code>Show label</code> off, with the Label text still set</td><td class="ptable-type">boolean</td><td class="ptable-default">false</td><td class="ptable-notes">Keeps <code>label</code> for screen readers and hides it on screen — for a field whose purpose the layout already shows, such as a search bar.</td></tr>
         <tr><td class="ptable-name">class</td><td class="ptable-figma"><span class="ptable-none">code only</span></td><td class="ptable-type">string</td><td class="ptable-default"><span class="ptable-none">—</span></td><td class="ptable-notes">Extra classes on the wrapper that holds label, field and message.</td></tr>
       </tbody></table></div>
       <!-- /props:Input -->
