@@ -64,9 +64,9 @@ interface Props {
    *  Share of path coordinates landing on a whole pixel, across all the artwork
    *  this component ships:
    *
-   *              16px    24px    32px    48px    64px    72px    96px   144px   192px
-   *    mark      5.7%   11.4%    5.7%   18.9%    5.7%   11.4%   18.9%   18.9%   19.0%
-   *    element   0.6%    2.1%    2.8%    4.2%    2.8%    2.1%   12.6%    4.2%   12.6%
+   *              16px    20px    24px    32px    48px    64px    72px    80px    96px   144px   192px
+   *    mark      5.7%    1.9%   11.4%    5.7%   18.9%    5.7%   11.4%    5.7%   18.9%   18.9%   19.0%
+   *    element   0.6%    0.2%    2.1%    2.8%    4.2%    2.8%    2.1%    0.6%   12.6%    4.2%   12.6%
    *
    *  THE LADDER IS THE STANDARD ONE — Ball's call, 2026-08-31. 16/24/32/48/64
    *  plus the large end this component already served. It is what a consumer
@@ -140,6 +140,13 @@ interface Props {
    *  by the same rule as 16 and 32, chosen once, for everyone. 56 is not, and a
    *  frame that wants 56 is still a frame that dragged a handle.
    *
+   *  20 AND 80 JOINED 2026-12-08 (#13), by the same rule: they are Tailwind's
+   *  rungs (`size-5`, `size-20`), and the final nav frames draw the product marks
+   *  at 20 in Licensing's grid and the Iron Suite mark at 80 on the Enterprise
+   *  card, where the panels had fallen back to a plain `<img>`. What they cost is
+   *  in the table: 20 is the softest rung on the ladder (mark 1.9%), 80 sits
+   *  with 64 (5.7%). Solid blocks, no hairline — the same reading as 16.
+   *
    *  THE ELEMENT ROW MOVED UNDER THIS COMMENT ONCE. Until 2026-08-24 it read a
    *  flat 0.3% at every size, with the conclusion that the grid rule is
    *  meaningless for the elements. That was TRUE when written (`1a6cff6`) and
@@ -186,7 +193,7 @@ interface Props {
    *  Off-grid edges are visible on a hairline and these marks have none — they
    *  are solid colour blocks. Still: reach for a ladder size anywhere one will
    *  do, because the mark is where the difference is real. */
-  size?: 16 | 24 | 32 | 48 | 64 | 72 | 96 | 144 | 192;
+  size?: 16 | 20 | 24 | 32 | 48 | 64 | 72 | 80 | 96 | 144 | 192;
   /** kind="wordmark" / "lockup" — rendered height in px; width follows the aspect ratio. */
   height?: number;
   /** Renders an `<a>` with an `aria-label` instead of a `<span>`. */

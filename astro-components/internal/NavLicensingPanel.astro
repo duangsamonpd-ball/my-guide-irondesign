@@ -8,8 +8,9 @@
  * below with its grid filled across the rows. Under the card is "Need help
  * choosing a license?" with a TextLink.
  *
- * The product marks are the DS's own `mark-*.svg`, drawn at 20. `Logo` sizes
- * stop at 16 and 24, so they are plain <img>s. The Enterprise glyph is FA 7
+ * The product marks are `Logo` at 20 — a rung since 2026-12-08 (#13); until
+ * then they were plain <img>s of the same `mark-*.svg`, since the ladder went
+ * 16 → 24. The Enterprise glyph is FA 7
  * Duotone Regular `buildings`, painted as the frame paints it: two named
  * colours, purple/200 behind and purple/500 in front, not one colour at half
  * opacity.
@@ -26,6 +27,7 @@
  *   width  994
  *   why    4 + the 410 shade column + two 288 columns (240 + 24 a side) + 4
  */
+import Logo from '../components/Logo.astro';
 import TextLink from '../components/TextLink.astro';
 import NavPanel from './NavPanel.astro';
 import NavLinkGroup from './NavLinkGroup.astro';
@@ -50,7 +52,7 @@ const { content = licensingContent, basePath = 'assets' } = Astro.props;
         <ul class="nvlp-top">
           <li>
             <a class="nvlp-prod" href={content.suite.href ?? '#'}>
-              <img src={`${basePath}/mark-suite.svg`} alt="" width="20" height="20" class="nvlp-glyph" />
+              <Logo product="suite" size={20} label="" basePath={basePath} class="nvlp-glyph" />
               {content.suite.label}
             </a>
           </li>
@@ -73,7 +75,7 @@ const { content = licensingContent, basePath = 'assets' } = Astro.props;
             {content.products.map((p) => (
               <li>
                 <a class="nvlp-prod" href={p.href ?? '#'}>
-                  <img src={`${basePath}/mark-${p.mark}.svg`} alt="" width="20" height="20" class="nvlp-glyph" />
+                  <Logo product={p.mark} size={20} label="" basePath={basePath} class="nvlp-glyph" />
                   {p.label}
                 </a>
               </li>

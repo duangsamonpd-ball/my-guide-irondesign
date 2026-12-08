@@ -9,8 +9,8 @@
  * Sales (four faces, an outline button). Below them is a strip with a rule
  * above it, spanning the right column only.
  *
- * The suite mark is drawn at 80, which is not a `Logo` size (72, then 96), so it
- * is the DS's own `mark-suite.svg` as a plain <img>. The four faces are cropped
+ * The suite mark is `Logo` at 80 — a rung since 2026-12-08 (#13); until then
+ * it was a plain <img> of `mark-suite.svg`, since the ladder went 72 → 96. The four faces are cropped
  * as the frame crops them: the offsets are raw, written in the set's description.
  *
  * INTERNAL: TopNav renders it inside a `bare` FlyoutMenu. Ported 2026-12-04 from
@@ -59,7 +59,7 @@ const faces = [
       <p class="nvp-h nvep-h-inset">{content.heading}</p>
       <div class="nvep-suite">
         <span class="nvep-suite-logo">
-          <img src={`${basePath}/mark-suite.svg`} alt="" width="80" height="80" class="nvep-mark" />
+          <Logo product="suite" size={80} label="" basePath={basePath} class="nvep-mark" />
           <span class="nvep-suite-name"><b>IRON</b><span>SUITE</span></span>
         </span>
         <Button variant="primary" size="md" href={content.suiteCta.href ?? '#'}>{content.suiteCta.label}</Button>
