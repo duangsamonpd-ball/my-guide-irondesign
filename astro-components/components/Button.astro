@@ -2,7 +2,7 @@
 import { icons } from '../icons';
 
 /**
- * ── Why this component declares no `figma-size` band ──────────────────────
+ * ── Why this component declares no HEIGHT band ────────────────────────────
  *
  * Every height it has is a token — `--size-btn-lg`, `--size-btn-md` and
  * `--size-btn-sm`, 56/48/36 on `231:1406`, each reaching the element as an
@@ -19,6 +19,47 @@ import { icons } from '../icons';
  * those three numbers is `check:theme`, which compares the token against
  * `tokens.w3c.json`, and that is the right instrument for a value that is
  * declared rather than emergent.
+ *
+ * ── The bands it DOES declare are widths ──────────────────────────────────
+ *
+ * Since 2026-12-08 the border sits inside the padding as Figma draws it (see
+ * SIZE), so the width is the number worth holding: padding + label, every
+ * variant of a size one width. These read the `sizes` region, whose three
+ * buttons carry Figma's default label, against the `primary` default node of
+ * each size. Before that date all three would have failed by exactly 4.
+ *
+ * @figma-size lg
+ *   node   231:1407
+ *   frame  button
+ *   page   component-button.html
+ *   region sizes
+ *   select button:nth-of-type(1)
+ *   at     1440
+ *   width  213
+ *   within 1
+ *   why    "Explore Iron Suite" at 16/700 is 149 in Figma; slack for the runner's glyphs
+ *
+ * @figma-size md
+ *   node   231:1411
+ *   frame  button
+ *   page   component-button.html
+ *   region sizes
+ *   select button:nth-of-type(2)
+ *   at     1440
+ *   width  176
+ *   within 1
+ *   why    "Explore Iron Suite" at 14/600 is 128 in Figma; slack for the runner's glyphs
+ *
+ * @figma-size sm
+ *   node   265:1481
+ *   frame  button
+ *   page   component-button.html
+ *   region sizes
+ *   select button:nth-of-type(3)
+ *   at     1440
+ *   width  149
+ *   within 1.5
+ *   why    label 115.7 where Figma's 12/600 run with 0.4 tracking is 117 (its auto widths are whole); the whole 1.3 is text
  */
 interface Props {
   /**
@@ -84,10 +125,19 @@ const {
  * weight through arbitrary-property syntax, because `font-[…]` is ambiguous
  * between family and weight.
  */
+/* THE BORDER IS INSIDE THE PADDING, as Figma draws it (Ball, 2026-12-08, #13 —
+   the ruling #8 made for Checkbox). Every stroke in `231:1406` is INSIDE and
+   bound to `border-width-2` (lg, md) or `border-width-1-5` (sm), and every
+   variant of one size is one width: lg 213, md 176, sm 149 with the default
+   label. So the inline padding here is Figma's padding LESS the border, and the
+   border box comes out at Figma's width on every variant — the ones that paint
+   their border and the ones that keep it transparent alike. Until this date the
+   border sat outside the padding and every Button measured 4px wider than its
+   node ("View Enterprise Licensing" 239.2 against 236). */
 const SIZE = {
-  lg: 'px-2xl gap-sm text-btn-lg font-btn-lg leading-btn-lg tracking-[0]',
-  md: 'px-xl gap-xs text-btn font-btn leading-btn tracking-[0]',
-  sm: 'px-md gap-micro text-btn-sm font-btn leading-btn-sm tracking-[0.4px]',
+  lg: 'border-[length:var(--border-width-2)] px-[calc(var(--spacing-2xl)-var(--border-width-2))] gap-sm text-btn-lg font-btn-lg leading-btn-lg tracking-[0]',
+  md: 'border-[length:var(--border-width-2)] px-[calc(var(--spacing-xl)-var(--border-width-2))] gap-xs text-btn font-btn leading-btn tracking-[0]',
+  sm: 'border-[length:var(--border-width-1-5)] px-[calc(var(--spacing-md)-var(--border-width-1-5))] gap-micro text-btn-sm font-btn leading-btn-sm tracking-[0.4px]',
 } as const;
 
 /**
@@ -105,10 +155,11 @@ const HEIGHT = {
   sm: 'h-[var(--size-btn-sm)]',
 } as const;
 
+/* Less the border too, for the reason SIZE says. */
 const WRAP_HEIGHT = {
-  lg: 'min-h-[var(--size-btn-lg)] py-sm',
-  md: 'min-h-[var(--size-btn-md)] py-xs',
-  sm: 'min-h-[var(--size-btn-sm)] py-micro',
+  lg: 'min-h-[var(--size-btn-lg)] py-[calc(var(--spacing-sm)-var(--border-width-2))]',
+  md: 'min-h-[var(--size-btn-md)] py-[calc(var(--spacing-xs)-var(--border-width-2))]',
+  sm: 'min-h-[var(--size-btn-sm)] py-[calc(var(--spacing-micro)-var(--border-width-1-5))]',
 } as const;
 
 /**
@@ -173,32 +224,10 @@ const VARIANT = {
 
 const BASE =
   'cursor-pointer inline-flex items-center justify-center font-sans no-underline ' +
-  /* THE BORDER IS RESERVED ON EVERY VARIANT, INCLUDING THE ONES THAT PAINT NONE,
-     and that is why a borderless button measures 4px wider than its Figma node.
-     Measured here 2026-08-21 on docs/component-button.html at 1440, setting
-     border-width to 0 on each and re-reading the box: every variant bw=2, every
-     delta exactly 4.00. `outline` and `ondark` spend it — border-color reads
-     rgb(226,232,240) and rgba(255,255,255,0.3). `primary`, `secondary`,
-     `tertiary` and `ghost` read rgba(0,0,0,0) and spend it on nothing.
-
-     Figma gives `ondark` a stroke and `primary` none, so in the frame the two
-     really are different widths. Making them equal is deliberate: a variant swap
-     cannot then shift the layout around it. The consuming room re-derived this
-     from scratch while auditing the homepage hero — `primary` at 242.75 against
-     241 in `2336:2492`, which is a frame in the IRON-HOMEPAGE file, not this
-     component's own set — and it will happen to the next person too, because
-     nothing said so. That is the only reason this comment exists.
-
-     (The id is written without the word before it on purpose: build-manifest.mjs
-     scrapes `node <id>` out of these files into `figmaNodes`, and that field
-     means the nodes THIS component was drawn from. A page-file frame is not
-     one.) 
-
-     If it is ever reopened as a DEFECT rather than a note, the fix is to drop
-     the border from the borderless variants and add 2px of padding to the
-     bordered ones — NOT the reverse. Taking the border off `outline` would move
-     the thing the variant is named for. */
-  'border-[length:var(--border-width-2)] border-solid outline-none rounded-full ' +
+  /* The border is on every variant, transparent where Figma draws no stroke, so
+     a variant swap cannot shift the layout around it; its WIDTH is per size and
+     lives in SIZE, inside the padding (see there). */
+  'border-solid outline-none rounded-full ' +
   'transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] ' +
   /* `[disabled]` and `[aria-disabled="true"]` were one rule; as variants they
      are two, because a class list has no way to say "or". */
