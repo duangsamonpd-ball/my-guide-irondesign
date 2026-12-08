@@ -1093,8 +1093,8 @@
 
 /* ── NavAboutPanel ───────────────────────────────────────────────
    astro-components/internal/NavAboutPanel.astro */
-.nvap-row { display: flex; gap: var(--spacing-xl); padding: var(--spacing-xl); }
-  .nvap-col { display: flex; flex-direction: column; gap: var(--spacing-xl); width: 240px; }
+  .nvap-row { display: flex; flex-wrap: wrap; gap: var(--spacing-xl); padding: var(--spacing-xl); }
+  .nvap-col { flex: none; display: flex; flex-direction: column; gap: var(--spacing-xl); width: 240px; }
   .nvap-col--wide { width: 260px; }
 
 /* ── NavContactPanel ─────────────────────────────────────────────
@@ -1166,10 +1166,11 @@
   .nvep-doc-name span { font-weight: var(--fw-body); }
   .nvep-red { color: var(--iron-red-500); }
   .nvep-doc-sub { font-size: var(--font-size-xs); font-weight: var(--fw-caption-sm); line-height: var(--leading-4); color: var(--color-text-on-light-heading); opacity: 0.75; }
-  .nvep-main { display: flex; flex-direction: column; }
-  .nvep-cols { display: flex; flex: 1 1 auto; }
-  .nvep-col { width: 240px; padding: var(--spacing-xl); box-sizing: content-box; }
-  .nvep-sales { display: flex; flex-direction: column; width: 260px; padding: var(--spacing-xl); box-sizing: content-box; }
+  .nvep-shade { flex: none; }
+  .nvep-main { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; }
+  .nvep-cols { display: flex; flex-wrap: wrap; align-content: flex-start; flex: 1 1 auto; }
+  .nvep-col { flex: none; width: 240px; padding: var(--spacing-xl); box-sizing: content-box; }
+  .nvep-sales { flex: none; display: flex; flex-direction: column; width: 260px; padding: var(--spacing-xl); box-sizing: content-box; }
   .nvep-sales-body { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-xl); padding-top: var(--spacing-xs); }
   .nvep-team { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-md); }
   .nvep-msg { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-micro); margin: 0; }
@@ -1236,6 +1237,9 @@ ${fontFaces}
 /* ── NavLicensingPanel ───────────────────────────────────────────
    astro-components/internal/NavLicensingPanel.astro */
 .nvlp-row { display: flex; align-items: stretch; }
+  .nvlp-shade { flex: none; }
+  .nvlp-cols { display: flex; flex-wrap: wrap; align-content: flex-start; flex: 1 1 0; min-width: 0; }
+  .nvlp-col { flex: none; }
   .nvlp-shade {
     display: flex; flex-direction: column; gap: var(--spacing-md);
     width: 410px; box-sizing: border-box;

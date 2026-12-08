@@ -436,6 +436,23 @@ jobs:
       - name: Every declared band measures what its Figma node draws
         run: node scripts/check-figma-size.mjs
 
+      # The menus measured OPEN. Every sweep above reads a demo at rest, and a
+      # TopNav at rest is a 40px bar — so on 2026-12-08 Ball found its panels
+      # broken between 768 and ~935 on the live site with every gate green:
+      # Enterprise 156px off the edge, Licensing's columns painted over each
+      # other, the page scrollable sideways the moment the burger opened. This
+      # clicks the burger where it shows, opens every panel at ten widths, and
+      # asks: does the page scroll sideways, does anything leave the screen or
+      # its panel, do two texts or icons overlap. Not through `?frame=` (frame
+      # mode clips everything below the region, which is a 40px bar here).
+      # Each load plants all three faults in the live panel and must see them
+      # before its reading counts; the self-test is that arming at two widths.
+      - name: Check the open-panel probe can fail
+        run: node scripts/check-open-panels.mjs --self-test
+
+      - name: Every TopNav panel fits, opened, at every width
+        run: node scripts/check-open-panels.mjs
+
       # Same rule as the sweep above: the probes prove they can fail before any
       # reading from them counts. 24 checks, including that the contrast pass
       # REFUSES a page whose text is not in the docs font, and that a gradient it

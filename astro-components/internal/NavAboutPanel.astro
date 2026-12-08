@@ -41,7 +41,15 @@ const { content = aboutContent } = Astro.props;
 </NavPanel>
 
 <style is:global>
-  .nvap-row { display: flex; gap: var(--spacing-xl); padding: var(--spacing-xl); }
-  .nvap-col { display: flex; flex-direction: column; gap: var(--spacing-xl); width: 240px; }
+  /* BELOW THE CANVAS THE COLUMNS WRAP, they never squash (2026-12-08).
+     TopNav caps every panel at the viewport less 24 a side, and between its
+     burger breakpoint (975) and ~935 that is narrower than this row. Columns
+     of a fixed width in a row that could not wrap were squeezed until their
+     names painted over each other, or ran out of the panel; Ball found it on
+     the live site, and `check-open-panels.mjs` now opens every panel there. A
+     column that does not fit moves to the next line; at widths where the row
+     fits, nothing moves. */
+  .nvap-row { display: flex; flex-wrap: wrap; gap: var(--spacing-xl); padding: var(--spacing-xl); }
+  .nvap-col { flex: none; display: flex; flex-direction: column; gap: var(--spacing-xl); width: 240px; }
   .nvap-col--wide { width: 260px; }
 </style>

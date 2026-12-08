@@ -156,11 +156,20 @@ const faces = [
   .nvep-red { color: var(--iron-red-500); }
   .nvep-doc-sub { font-size: var(--font-size-xs); font-weight: var(--fw-caption-sm); line-height: var(--leading-4); color: var(--color-text-on-light-heading); opacity: 0.75; }
 
-  .nvep-main { display: flex; flex-direction: column; }
-  .nvep-cols { display: flex; flex: 1 1 auto; }
-  .nvep-col { width: 240px; padding: var(--spacing-xl); box-sizing: content-box; }
+  /* BELOW THE CANVAS THE COLUMNS WRAP, they never squash (2026-12-08).
+     TopNav caps every panel at the viewport less 24 a side, and between its
+     burger breakpoint (975) and ~935 that is narrower than this row. Columns
+     of a fixed width in a row that could not wrap were squeezed until their
+     names painted over each other, or ran out of the panel; Ball found it on
+     the live site, and `check-open-panels.mjs` now opens every panel there. A
+     column that does not fit moves to the next line; at widths where the row
+     fits, nothing moves. */
+  .nvep-shade { flex: none; }
+  .nvep-main { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; }
+  .nvep-cols { display: flex; flex-wrap: wrap; align-content: flex-start; flex: 1 1 auto; }
+  .nvep-col { flex: none; width: 240px; padding: var(--spacing-xl); box-sizing: content-box; }
 
-  .nvep-sales { display: flex; flex-direction: column; width: 260px; padding: var(--spacing-xl); box-sizing: content-box; }
+  .nvep-sales { flex: none; display: flex; flex-direction: column; width: 260px; padding: var(--spacing-xl); box-sizing: content-box; }
   .nvep-sales-body { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-xl); padding-top: var(--spacing-xs); }
   .nvep-team { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-md); }
   .nvep-msg { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-micro); margin: 0; }
