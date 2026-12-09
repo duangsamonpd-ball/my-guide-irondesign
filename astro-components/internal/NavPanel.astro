@@ -78,6 +78,12 @@ const { label, class: className } = Astro.props;
     text-decoration: none; white-space: nowrap;
     transition: color var(--duration-fast) var(--ease-default);
   }
+  /* A railed link wraps (2026-12-09): none is wider than its column at the
+     canvas, so nothing moves there, and on a phone a column shrinks to the
+     panel and "Government & Public Services" ran past its rail instead. Only
+     the rails: Contact's channel links stay on one line, and the phone number
+     broke in two at the canvas when this was every `.nvp-link`. */
+  .nvp-rail .nvp-link { white-space: normal; }
   .nvp-rail .nvp-link::before {
     content: ''; position: absolute; left: calc(-1 * var(--border-width-1)); top: 0; bottom: 0;
     width: var(--border-width-2);

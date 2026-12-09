@@ -110,7 +110,7 @@ const faces = [
 </NavPanel>
 
 <style is:global>
-  .nvep-row { display: flex; align-items: stretch; gap: var(--spacing-micro); }
+  .nvep-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--spacing-micro); }
 
   /* The shade column: 308 wide, rounded 12, with 24 above, 12 below and 16 a side. */
   .nvep-shade {
@@ -164,12 +164,19 @@ const faces = [
      the live site, and `check-open-panels.mjs` now opens every panel there. A
      column that does not fit moves to the next line; at widths where the row
      fits, nothing moves. */
-  .nvep-shade { flex: none; }
-  .nvep-main { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; }
+  /* ON A PHONE (2026-12-09, when TopNav's burger went below 768) a column of a
+     fixed width that is ALONE on its line may shrink to the panel, and its text
+     wraps inside it. Shrinking only happens to a column alone on a line: a
+     wrapping row breaks before it shrinks, and above the burger band the panel
+     is `max-content`, so there is no squeeze to give way to at all. */
+  .nvep-shade { flex: 0 1 auto; min-width: 0; }
+  /* 288 is one column, 240 + 24 a side: the narrowest the main block may be
+     beside the shade before it moves under it. */
+  .nvep-main { display: flex; flex-direction: column; flex: 1 1 288px; min-width: 0; }
   .nvep-cols { display: flex; flex-wrap: wrap; align-content: flex-start; flex: 1 1 auto; }
-  .nvep-col { flex: none; width: 240px; padding: var(--spacing-xl); box-sizing: content-box; }
+  .nvep-col { flex: 0 1 auto; min-width: 0; width: 240px; padding: var(--spacing-xl); box-sizing: content-box; }
 
-  .nvep-sales { flex: none; display: flex; flex-direction: column; width: 260px; padding: var(--spacing-xl); box-sizing: content-box; }
+  .nvep-sales { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; width: 260px; padding: var(--spacing-xl); box-sizing: content-box; }
   .nvep-sales-body { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-xl); padding-top: var(--spacing-xs); }
   .nvep-team { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-md); }
   .nvep-msg { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-micro); margin: 0; }
@@ -199,8 +206,8 @@ const faces = [
 
   /* The strip: a rule above, 16 over and 20 under, no fill; the prompt and the link 12 apart. */
   .nvep-strip {
-    display: flex; align-items: center; justify-content: center; gap: var(--spacing-sm);
-    margin: 0; padding: var(--spacing-md) 0 var(--spacing-lg);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--spacing-micro) var(--spacing-sm);
+    margin: 0; padding: var(--spacing-md) var(--spacing-md) var(--spacing-lg);
     border-top: var(--border-width-1) solid var(--color-border);
     font-size: var(--font-size-sm); font-weight: var(--fw-label); line-height: var(--leading-5);
     color: var(--color-text-on-light-heading);

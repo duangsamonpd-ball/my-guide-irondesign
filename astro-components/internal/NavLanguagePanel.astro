@@ -95,6 +95,14 @@ const fontFaces = [
     list-style: none; margin: 0; padding: 0;
     display: grid; grid-template-columns: repeat(2, 140px); gap: var(--spacing-xs);
   }
+  /* One column on a narrow phone (2026-12-09). Two need 140 + 8 + 140 inside 24
+     a side and NavPanel's 4, a 344 panel, and TopNav caps a panel at the
+     viewport less 24 a side: 392. `auto-fill` cannot do this one, because the
+     panel is `max-content` and an intrinsic grid resolves auto-fill to a single
+     repeat at every width — it would make the canvas one column too. */
+  @media (max-width: 391.98px) {
+    .nvlg-grid { grid-template-columns: 140px; }
+  }
   .nvlg-link {
     display: flex; align-items: center; gap: var(--spacing-xs);
     padding: var(--spacing-xs) var(--spacing-md);

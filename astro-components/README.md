@@ -1143,11 +1143,19 @@ hamburger takes over where the menu no longer fits inline:
 | **1400** | the phone number goes — the Contact Us link beside it already reaches the same place |
 | **1285** | the address goes — the longest item and the least navigational |
 | **975** | the corporate menu becomes a panel under the bar, opened by the hamburger |
-| **460** | Contact Us and the language picker move into that same panel, and the login icon leaves with them |
+| **460** | Contact Us moves into that same panel; the login and the language picker stay on the bar, and their panels hang from it like the others |
+
+The hamburger runs all the way down to 320 — there is no phone floor (Ball,
+2026-12-09; it stopped at 768 until then, and a page without `ProductMenu`'s
+phone drawer had no navigation at all on a phone). Every panel fits a phone:
+its columns wrap, and a column alone on its line shrinks to the panel. A page
+that does have the drawer may still hide TopNav below 769 — that stays the
+page's call (see `ProductMenu`). `npm run open-panels` opens every panel from 320
+to 1440.
 
 Every number is the width the content actually stops fitting at, measured on the
 rendered bar rather than read off Figma, which covers 1440 only. The menu is the
-same `<ul>` at every width — inline above 925, the panel below it — so a screen
+same `<ul>` at every width — inline from 975, the panel below it — so a screen
 reader is never offered two copies of the same link. The trigger follows the
 WAI-ARIA disclosure pattern: it owns `aria-expanded`, points at the panel with
 `aria-controls`, closes on Escape with focus handed back, and closes on a click
@@ -1189,9 +1197,8 @@ Two details worth keeping:
   `viewBox` (`-4.8768 -6.1177 16 16`) to centre its 6.2×3.8 triangle inside
   16×16, rather than adding a wrapper element or a gap.
 
-Figma covers 1440px desktop only; the address drops at 1100px and the corporate
-menu at 720px, which is an implementation decision rather than a handed-over
-design.
+Figma covers 1440px desktop only; every width in the table above is an
+implementation decision rather than a handed-over design.
 
 ## Prop API conventions
 

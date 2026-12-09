@@ -26,10 +26,10 @@
  * holds both ends. The strip is the same 40 in both variants; `transparent`
  * only drops the fill, and declaring it twice is what says so.
  *
- * `.tn-item` is scoped away from `.tn-menu-extra` on purpose. The extras are the
- * contact and language links duplicated INTO the menu for the burger, hidden at
- * this width, so a bare `.tn-item` matches nine elements of which two are zero
- * tall — a count that passes while measuring something that is not on screen.
+ * `.tn-item` is scoped away from `.tn-menu-extra` on purpose. The extra is the
+ * contact link duplicated INTO the menu for the burger, hidden at this width,
+ * so a bare `.tn-item` matches an element that is zero tall — a count that
+ * passes while measuring something that is not on screen.
  *
  * @figma-size bar
  *   node   231:1508
@@ -336,24 +336,18 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
               )}
             </li>
           ))}
-          {/* Below 420 the strip cannot hold these two either, so they move into
-              the panel rather than disappearing. They are marked up here and
-              hidden above that width, so exactly one copy is ever rendered —
-              the alternative, duplicating them into a second list, gives a
-              screen reader two "Contact Us" links to choose between. */}
+          {/* Below 460 the strip cannot hold Contact too, so it moves into the
+              panel rather than disappearing. It is marked up here and hidden
+              above that width, so exactly one copy is ever rendered — the
+              alternative, a second list, gives a screen reader two "Contact Us"
+              links to choose between. The language picker had a copy here too
+              until 2026-12-09: a plain link standing in for a panel, it could
+              open nothing, so the picker stays on the bar instead. */}
           {contact && (
             <li class="tn-menu-extra">
               <a class="tn-item" href={contact.href ?? '#'}>
                 {contact.label}
                 {(contact.caret ?? true) && <svg class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
-              </a>
-            </li>
-          )}
-          {showLanguage && language && (
-            <li class="tn-menu-extra">
-              <a class="tn-item" href={language.href ?? '#'}>
-                {language.label}
-                {(language.caret ?? true) && <svg class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
               </a>
             </li>
           )}
@@ -624,36 +618,35 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
      that broke when the trigger was first added: a 24px button and its gap went
      in without anything coming out. */
   .tn-menu > li.tn-menu-extra { display: none; }
-  /* THE FLOOR, Ball's call 2026-08-19 — measured off the live sites first.
-     ironsoftware.com and ironpdf.com both hide the corporate strip's menu below
-     768 and offer NO mobile version of it: `d-none d-md-block`, and Bootstrap's
-     `md` is 768. Checked at 767 and 768 on both, and neither shows a burger at
-     any width — the whole strip simply is not there on a phone.
+  /* NO FLOOR, Ball's call 2026-12-09 — the burger runs to 320. It used to stop
+     at 768 (his call of 2026-08-19, measured off ironsoftware.com and
+     ironpdf.com, which hide the corporate strip's menu below `md` and offer no
+     phone version of it), and below that the bar kept only the lockup. The
+     live audit of the room on 2026-12-08 is what reversed it: every page
+     without ProductMenu's phone drawer had no navigation at all on a phone. The
+     panels learned to fit a phone at the same time (rows wrap, a column alone
+     on its line shrinks), and `check-open-panels` opens every one from 320 up.
 
-     We keep the burger, which they do not, so the collapsed form bottoms out
-     here rather than continuing down to 320. Below this the menu and its trigger
-     go and the bar keeps only the brand lockup, which is what both sites leave
-     at 375. Contact and the language picker ride inside `.tn-menu` at this width
-     (see `.tn-menu-extra`), so they leave with it.
+     Below 460 Contact moves into the panel: the strip needs 459.98 with
+     everything on it (the table above), and Contact is the one item the menu
+     can carry as a plain link. The login and the language picker are panels,
+     so they stay on the bar — see the global sheet for where their panels hang
+     there.
 
-     It happens to equal `--breakpoint-md` (768, Tailwind's own), but that is
-     not why it is here: the number is the one both live sites use, and it would
-     stay 768 if the scale moved.
-
-     One consequence worth writing down rather than quietly fixing: 459.98 below
-     is measured on a strip that still counts the trigger, and this rule has
-     taken the trigger away by then. Without it the same strip needs 419.41 (371.41
-     before the login trigger), so contact, the login and the language picker
-     would survive to 420. Left as it is because
-     moving a phone-width breakpoint is a design call, not arithmetic. */
-  @media (max-width: 767.98px) {
-    .tn-menu, .tn-burger { display: none; }
-  }
-
+     That bar — lockup 128.19, login 32, language 52.56 and burger 24 with
+     their two 16 gaps, the 24 between the halves and 24 a side — needs 340.75.
+     Below 345 the side padding and the middle gap step down to 16, which
+     takes 24 off: 316.75, inside a 320 phone. Without it the lockup and the
+     burger each spilled ~10px out of their group into the padding at 320, on
+     screen and clear of each other, which is why `check-open-panels` asks
+     about the group as well (2026-12-09). */
   @media (max-width: 459.98px) {
     .tn--has-menu .tn-menu > li.tn-menu-extra { display: flex; }
     .tn--has-menu .tn-right > .tn-item { display: none; }
-    .tn--has-menu .tn-lang { display: none; }
+  }
+
+  @media (max-width: 344.98px) {
+    .tn--has-menu .tn-inner { gap: var(--spacing-md); padding-left: var(--spacing-md); padding-right: var(--spacing-md); }
   }
 
 </style>
@@ -782,11 +775,22 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
   .tn .tn-lang-fm[data-part='flyout'] { position: relative; }
   .tn .tn-lang-fm [data-part='panel'] { top: calc(100% + var(--spacing-sm)); right: -6px; width: auto; max-width: none; }
 
-  /* With the burger's panel to carry them, contact and the language picker move
-     into it below 460 (see the scoped sheet). The login panel cannot ride in a
-     list, so it leaves the strip with them. */
+  /* Below 460 only Contact moves into the burger's panel (see the scoped
+     sheet); the login and the language picker STAY on the bar. Until 2026-12-09
+     both left it here, the language as a plain-link copy in the list and the
+     login not at all, which was harmless while the whole menu disappeared
+     below 768 and made two panels unreachable on a phone once it did not:
+     neither copy could open anything. `check-open-panels` counts the panels
+     each width reaches against the widest.
+
+     Staying on the bar, their panels can no longer hang from their own
+     triggers: at 320 the login's 297 ran 75px off the left edge. So here they
+     hang from the bar, as every other panel does, inset like them. */
   @media (max-width: 459.98px) {
-    .tn--has-menu .tn-login { display: none; }
+    .tn--has-menu .tn-login[data-part='flyout'], .tn--has-menu .tn-lang-fm[data-part='flyout'] { position: static; }
+    .tn--has-menu .tn-login [data-part='panel'], .tn--has-menu .tn-lang-fm [data-part='panel'] {
+      top: 100%; right: var(--spacing-xl); max-width: calc(100vw - var(--spacing-xl) * 2);
+    }
   }
 
   .tn [data-part='panel'] {

@@ -33,6 +33,10 @@
  *             open and nothing else, too: that is the closed-panel fault)
  *   OFFSCREEN a painted box in the panel leaves the viewport or the panel's
  *             own box, clipped or not; a clipped one is still lost to a reader
+ *             — or leaves the CARD it sits in: the nearest box between it and
+ *             the panel that paints a fill or a border (added 2026-12-09, when
+ *             "Enterprise" ran 5px out of Licensing's white card at 320 and
+ *             the panel-edge question passed it)
  *   OVERLAP   two text runs or icons in the panel paint over each other
  *
  * ARMED before believed: on the first panel of every load, each fault is
@@ -52,10 +56,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = join(ROOT, 'docs');
 const C = { r: '\x1b[31m', g: '\x1b[32m', y: '\x1b[33m', b: '\x1b[1m', dim: '\x1b[90m', x: '\x1b[0m' };
 
-/* From the burger's breakpoint (TopNav shows it below 975 and hides the whole
-   menu below 768) up through the inline range to the canvas. The burger band
-   is sampled densely because that is where the panels broke. */
-const DEFAULT_WIDTHS = [768, 820, 880, 935, 974, 975, 1024, 1180, 1280, 1440];
+/* From the narrowest phone up through the burger band and the inline range to
+   the canvas. The burger shows below 975 and, since 2026-12-09, all the way
+   down (Ball chose it over a phone-only bar); below 460 the strip's contact,
+   login and language fold into the burger panel, so 459/460 straddle that
+   rule. The burger band is sampled densely because that is where the panels
+   broke. */
+const DEFAULT_WIDTHS = [320, 375, 390, 414, 459, 460, 600, 767, 768, 820, 880, 935, 974, 975, 1024, 1180, 1280, 1440];
 const args = process.argv.slice(2);
 const SELF_TEST = args.includes('--self-test');
 const SHOW = args.includes('--all') ? Infinity : 12;
@@ -135,11 +142,30 @@ const MEASURE = () => {
     if (cs.visibility !== 'visible' || r.width < 1 || r.height < 1) continue;
     leaves.push({ r, owner: el, what: `<${el.tagName.toLowerCase()}> by ${label(el.parentElement)}` });
   }
+  /* The card a leaf sits in: its nearest ancestor inside the panel that paints
+     a fill or a border. A link's hover fill is transparent at rest, so it is not
+     one; the current language's fill is, and its text must stay inside it. */
+  const cardOf = (el) => {
+    for (let a = el.parentElement; a && a !== panel && panel.contains(a); a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      const fill = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none';
+      const border = ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(cs[`border${k}Width`]) > 0 && cs[`border${k}Style`] !== 'none');
+      if (fill || border) return a;
+    }
+    return null;
+  };
   for (const l of leaves) {
     const { r } = l;
-    if (r.right > vw + 0.5 || r.left < -0.5) out.push(`OFFSCREEN ${l.what} spans x ${Math.round(r.left)}–${Math.round(r.right)} in a ${vw} viewport`);
-    else if (r.right > P.right + 0.5 || r.left < P.left - 0.5 || r.bottom > P.bottom + 0.5)
-      out.push(`OFFSCREEN ${l.what} leaves the panel (${Math.round(r.left)}–${Math.round(r.right)} in ${Math.round(P.left)}–${Math.round(P.right)})`);
+    if (r.right > vw + 0.5 || r.left < -0.5) { out.push(`OFFSCREEN ${l.what} spans x ${Math.round(r.left)}–${Math.round(r.right)} in a ${vw} viewport`); continue; }
+    if (r.right > P.right + 0.5 || r.left < P.left - 0.5 || r.bottom > P.bottom + 0.5) {
+      out.push(`OFFSCREEN ${l.what} leaves the panel (${Math.round(r.left)}–${Math.round(r.right)} in ${Math.round(P.left)}–${Math.round(P.right)})`); continue;
+    }
+    const card = cardOf(l.owner);
+    if (card) {
+      const q = card.getBoundingClientRect();
+      if (r.right > q.right + 0.5 || r.left < q.left - 0.5)
+        out.push(`OFFSCREEN ${l.what} leaves its card ${label(card)} (${Math.round(r.left)}–${Math.round(r.right)} in ${Math.round(q.left)}–${Math.round(q.right)})`);
+    }
   }
   /* Overlap: pairs whose intersection is more than a sliver. Two runs of the
      same element (one per line) cannot overlap each other, and an icon inside
@@ -175,6 +201,17 @@ const PLANT = (kind) => {
   const host = [...panel.querySelectorAll('a, p, li, span')].find((e) => e.textContent.trim() && e.getBoundingClientRect().width > 0) ?? panel;
   const el = document.createElement('span');
   el.dataset.planted = kind;
+  if (kind === 'card') {
+    /* Its own card: a 60px bordered box at the panel's top left, holding text
+       that runs 20px past it — inside the panel and the screen at every width,
+       so only the card question can see it. (Planting into a card the panel
+       already had found none at 320, where every card spans the panel.) */
+    const card = document.createElement('div'); card.dataset.planted = kind;
+    card.style.cssText = 'position:absolute;left:8px;top:8px;width:60px;height:20px;border:1px solid red;z-index:99';
+    el.textContent = 'planted-card'; el.style.cssText = 'white-space:nowrap';
+    card.appendChild(el); panel.appendChild(card);
+    return;
+  }
   if (kind === 'offscreen') { el.textContent = 'planted-wide'; el.style.cssText = 'position:absolute;left:3000px;top:0'; panel.appendChild(el); return; }
   if (kind === 'overlap') {
     el.textContent = 'planted-overlap';
@@ -189,6 +226,47 @@ const PLANT = (kind) => {
   if (kind === 'hscroll') { el.style.cssText = 'position:absolute;left:0;top:0;width:4000px;height:1px'; document.body.appendChild(el); return; }
   host.appendChild(el);
 };
+/* Runs in the page. The BAR at rest: every item the strip shows (the lockup,
+   contact, login, language, the burger) must sit on screen and clear of its
+   neighbours. Added 2026-12-09 when the burger went below 768: a phone bar
+   that has to fit four things in 320 is the layout most likely to break, and
+   it breaks quietly — `.tn-right` is `min-width: 0`, so flex squashes rather
+   than overflows. Planted faults (`stripPlant`) must be seen first. */
+const STRIP = () => {
+  const vw = document.documentElement.clientWidth;
+  const vis = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility === 'visible' && cs.display !== 'none'; };
+  const items = [...document.querySelectorAll('.tn-inner > .tn-left > :not(.tn-menu), .tn-inner > .tn-right > *')].filter(vis);
+  const name = (e) => (e.dataset.planted ? 'planted ' : '') + ((e.getAttribute('aria-label') || e.textContent || e.className).toString().trim().replace(/\s+/g, ' ').slice(0, 24) || e.className);
+  const out = [];
+  /* An item's painted extent is its own box, or the union of its children's
+     if they spill past it (a squashed flex item's text overflows its box). */
+  const box = (e) => { let { left: l, right: rr, top: t, bottom: b } = e.getBoundingClientRect(); for (const k of e.querySelectorAll('*')) { if (!vis(k) || k.closest('[data-part="panel"]')) continue; const q = k.getBoundingClientRect(); l = Math.min(l, q.left); rr = Math.max(rr, q.right); } return { l, r: rr, t, b }; };
+  const boxes = items.map((e) => [e, box(e)]);
+  for (const [e, q] of boxes) {
+    if (q.l < -0.5 || q.r > vw + 0.5) { out.push(`STRIP "${name(e)}" spans x ${Math.round(q.l)}–${Math.round(q.r)} in a ${vw} viewport`); continue; }
+    /* Out of its own group: the lockup out of `.tn-left`, the burger out of
+       `.tn-right`. On screen and clear of its neighbours is not enough — at 320
+       both spilled ~10px into the bar's padding and gaps, which the two
+       questions above passed and check-overflow did not (2026-12-09). */
+    const g = e.parentElement.getBoundingClientRect();
+    if (q.l < g.left - 0.5 || q.r > g.right + 0.5) out.push(`STRIP "${name(e)}" leaves its group (${Math.round(q.l)}–${Math.round(q.r)} in ${Math.round(g.left)}–${Math.round(g.right)})`);
+  }
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const [a, A] = boxes[i], [b, B] = boxes[j];
+    const w = Math.min(A.r, B.r) - Math.max(A.l, B.l), h = Math.min(A.b, B.b) - Math.max(A.t, B.t);
+    if (w > 1 && h > 1) out.push(`STRIP "${name(a)}" overlaps "${name(b)}" by ${Math.round(w)}px`);
+  }
+  return out;
+};
+const stripPlant = (kind) => {
+  const el = document.createElement('span'); el.dataset.planted = '1'; el.setAttribute('aria-label', kind);
+  el.style.cssText = kind === 'offscreen'
+    ? 'display:block;flex:none;width:10px;height:10px;position:relative;left:4000px'
+    : 'display:block;flex:none;width:40px;height:10px;margin-right:-40px';
+  const right = document.querySelector('.tn-inner > .tn-right');
+  right.insertBefore(el, right.firstElementChild);
+};
+
 const UNPLANT = () => document.querySelectorAll('[data-planted]').forEach((e) => e.remove());
 
 const { chromium } = await import('playwright-core');
@@ -223,6 +301,18 @@ for (const width of WIDTHS) {
     .map((t, i) => { t.dataset.opt = String(i); return { i: String(i), label: t.textContent.trim() || t.getAttribute('aria-label') }; }));
 
   const faults = [];
+  /* The bar first, at rest, burger closed. */
+  for (const f of await page.evaluate(STRIP)) faults.push(f);
+  {
+    const rows = [];
+    for (const kind of ['offscreen', 'overlap']) {
+      await page.evaluate(stripPlant, kind);
+      const seen = (await page.evaluate(STRIP)).some((f) => f.includes('planted'));
+      await page.evaluate(UNPLANT);
+      rows.push([kind, seen]);
+    }
+    if (!rows.every(([, ok]) => ok)) faults.push(`UNARMED strip: ${rows.filter(([, ok]) => !ok).map(([k]) => k).join(', ')} not seen when planted`);
+  }
   if (burger) {
     const rest = await page.evaluate(MEASURE);
     for (const f of rest.faults) faults.push(`burger open, no panel: ${f}`);
@@ -242,9 +332,9 @@ for (const width of WIDTHS) {
     if (!armed) {
       /* ARMING on the live panel: each planted fault must be seen, then gone. */
       const rows = [];
-      for (const [kind, tag] of [['offscreen', 'OFFSCREEN'], ['overlap', 'OVERLAP'], ['hscroll', 'H-SCROLL']]) {
+      for (const [kind, tag] of [['offscreen', 'OFFSCREEN'], ['card', 'leaves its card'], ['overlap', 'OVERLAP'], ['hscroll', 'H-SCROLL']]) {
         await page.evaluate(PLANT, kind);
-        const seen = (await page.evaluate(MEASURE)).faults.some((f) => f.startsWith(tag) && (kind === 'hscroll' || f.includes('planted')));
+        const seen = (await page.evaluate(MEASURE)).faults.some((f) => f.includes(tag) && (kind === 'hscroll' || f.includes('planted')));
         await page.evaluate(UNPLANT);
         const gone = (await page.evaluate(MEASURE)).faults.length === m.faults.length;
         rows.push([kind, seen && gone]);
@@ -266,11 +356,24 @@ for (const width of WIDTHS) {
     for (const f of faults.slice(0, SHOW)) console.log(`      ${C.r}${f}${C.x}`);
     if (faults.length > SHOW) console.log(`      ${C.dim}… ${faults.length - SHOW} more (--all)${C.x}`);
   } else console.log(`  ${C.g}✔${C.x} ${tag} ${C.dim}armed${C.x}`);
-  report.push({ width, faults });
+  report.push({ width, faults, labels: triggers.map((t) => t.label), tag });
 }
 
 await browser.close();
 server.close();
+
+/* Every width must reach every panel. A burger that opens fine but has lost
+   the login or the language picker on the way into it fits perfectly and is
+   still broken — so the count at the widest width is the bar for the rest. */
+if (!SELF_TEST && report.length > 1) {
+  const all = report.reduce((a, r) => (r.labels.length > a.length ? r.labels : a), []);
+  for (const r of report) {
+    const missing = all.filter((l) => !r.labels.includes(l));
+    if (!missing.length) continue;
+    failed = true; r.faults.push(`unreachable: ${missing.join(', ')}`);
+    console.log(`  ${C.r}✖${C.x} ${r.tag}\n      ${C.r}${missing.length} of ${all.length} panels unreachable at this width: ${missing.join(', ')}${C.x}`);
+  }
+}
 
 if (SELF_TEST) {
   /* The self-test asks one thing: did every load arm. Whatever the panels

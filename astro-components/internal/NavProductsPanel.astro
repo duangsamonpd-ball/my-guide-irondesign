@@ -97,7 +97,10 @@ const asset = (file: string) => `${basePath}/${file}`;
      below, because the footer row brings its own 16. */
   .nvp.nvpp { padding: var(--spacing-xs) var(--spacing-xs) 0; background: var(--color-bg-shade); }
 
-  .nvpp-row { display: flex; align-items: stretch; gap: var(--spacing-xs); min-width: 0; }
+  /* Wraps on a phone: the suite card above, the collection under it at full
+     width (2026-12-09). The collection's 265 basis is one of its columns, so it
+     moves under the card exactly when one column no longer fits beside it. */
+  .nvpp-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--spacing-xs); min-width: 0; }
 
   /* The suite card, 265 wide; its height is the collection's. Plain white
      (`Product Info` 1850:3644): the stripe artwork behind it came from the
@@ -105,13 +108,21 @@ const asset = (file: string) => `${basePath}/${file}`;
      2026-12-04, so the code dropped it with its two SVGs. */
   .nvpp-suite {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-xl);
-    width: 265px; flex-shrink: 0; box-sizing: border-box;
+    width: 265px; flex: 0 1 auto; min-width: 0; box-sizing: border-box;
     /* 20 across, as the frame: the CTA is 225 in a 225 column. (It was 20 less
        2 until 2026-12-08, absorbing a Button border that sat outside the
        padding and made the CTA 229; Button keeps its border inside now, #13,
        so nothing to absorb — NavEnterprisePanel dropped the same 2px.) */
     padding: var(--spacing-xl) var(--spacing-lg);
     border-radius: var(--rounded-lg); background: var(--color-bg-nav);
+  }
+  /* Alone on its line, the card spans it. It wraps when 265 + 8 + one 265
+     column no longer fit in the panel's 538 of content, a 554 panel, and TopNav
+     caps a panel at the viewport less 24 a side: 602. A grow at every width
+     would take half the canvas's free space and leave the collection two
+     columns instead of three (found by comparing every box with HEAD). */
+  @media (max-width: 601.98px) {
+    .nvpp-suite { flex-grow: 1; }
   }
   .nvpp-suite-mark { transition: rotate var(--duration-slow) var(--ease-emphasized), scale var(--duration-slow) var(--ease-emphasized); }
   .nvpp-suite:hover .nvpp-suite-mark { rotate: -6deg; scale: 1.05; }
@@ -129,7 +140,7 @@ const asset = (file: string) => `${basePath}/${file}`;
      1024 the three columns were 229 and `check:overflow` caught WEBSCRAPER and
      BARCODE leaving their box. At 1440 the grid still gives three of 314. */
   .nvpp-cols {
-    flex: 1 1 auto; min-width: 0;
+    flex: 1 1 265px; min-width: 0;
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); align-content: start;
     border-radius: var(--rounded-lg); background: var(--color-bg-nav);
   }

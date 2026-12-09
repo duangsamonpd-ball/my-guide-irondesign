@@ -103,7 +103,7 @@ const { content = licensingContent, basePath = 'assets' } = Astro.props;
 </NavPanel>
 
 <style is:global>
-  .nvlp-row { display: flex; align-items: stretch; }
+  .nvlp-row { display: flex; flex-wrap: wrap; align-items: stretch; }
   /* BELOW THE CANVAS THE COLUMNS WRAP, they never squash (2026-12-08).
      TopNav caps every panel at the viewport less 24 a side, and between its
      burger breakpoint (975) and ~935 that is narrower than this row. Columns
@@ -112,9 +112,15 @@ const { content = licensingContent, basePath = 'assets' } = Astro.props;
      the live site, and `check-open-panels.mjs` now opens every panel there. A
      column that does not fit moves to the next line; at widths where the row
      fits, nothing moves. */
-  .nvlp-shade { flex: none; }
-  .nvlp-cols { display: flex; flex-wrap: wrap; align-content: flex-start; flex: 1 1 0; min-width: 0; }
-  .nvlp-col { flex: none; }
+  /* ON A PHONE (2026-12-09, when TopNav's burger went below 768) a column of a
+     fixed width that is ALONE on its line may shrink to the panel, and its text
+     wraps inside it. Shrinking only happens to a column alone on a line: a
+     wrapping row breaks before it shrinks, and above the burger band the panel
+     is `max-content`, so there is no squeeze to give way to at all. */
+  .nvlp-shade { flex: 0 1 auto; min-width: 0; }
+  /* 288: one column, 240 + 24 a side, before the link columns move under the shade. */
+  .nvlp-cols { display: flex; flex-wrap: wrap; align-content: flex-start; flex: 1 1 288px; min-width: 0; }
+  .nvlp-col { flex: 0 1 auto; min-width: 0; }
 
   /* The shade column: 410 wide, with 24 above, below and left, and 20 right. */
   .nvlp-shade {
@@ -136,7 +142,9 @@ const { content = licensingContent, basePath = 'assets' } = Astro.props;
   }
   .nvlp-top {
     list-style: none; margin: 0;
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* As the grid below: two at the canvas, one on a phone. 127 is the wider of
+       the two, Enterprise, at max-content (126.6). */
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 127px), 1fr));
     padding: var(--spacing-xs) var(--spacing-sm);
     border-bottom: var(--border-width-1) solid var(--color-border);
   }
@@ -158,9 +166,14 @@ const { content = licensingContent, basePath = 'assets' } = Astro.props;
 
   /* The top pair are 36 tall (8 + 20 + 8). The grid's rows are 40, filled
      ACROSS the rows in the frame's order: five rows of 40. */
+  /* Two columns of 170 at the canvas, one on a phone. 170 is MEASURED, not
+     chosen: the widest row, IronWebScraper, is 169.3 at max-content (12 + the 20
+     glyph + 8 + the name + 12), and the canvas gives each column exactly 170 —
+     so `auto-fill` at that minimum keeps the two columns wherever they fit and
+     drops to one rather than cutting the name (2026-12-09). */
   .nvlp-grid {
     list-style: none; margin: 0; padding: 0;
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 40px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); grid-auto-rows: 40px;
   }
   .nvlp-prod {
     display: flex; align-items: center; gap: var(--spacing-xs); height: 100%; box-sizing: border-box;
@@ -177,7 +190,8 @@ const { content = licensingContent, basePath = 'assets' } = Astro.props;
 
   /* The help line: 28 tall, with the prompt and the link 12 apart. */
   .nvlp-help {
-    display: flex; align-items: center; gap: var(--spacing-sm);
+    /* Wraps on a phone: the link under the question, not two ragged columns. */
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-micro) var(--spacing-sm);
     min-height: 28px; margin: 0;
     font-size: var(--font-size-sm); font-weight: var(--fw-nav-sub); line-height: var(--leading-5);
     color: var(--color-text-muted);

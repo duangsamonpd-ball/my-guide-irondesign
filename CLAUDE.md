@@ -102,8 +102,8 @@ it can see what yours is built not to.**
 **Every sweep above reads a demo AT REST.** A menu at rest is a bar, so a panel
 that only exists once something is clicked is measured by none of them, and the
 docs demos that are drawn open are pinned at 1440, where everything fits.
-`npm run open-panels` clicks the burger and opens every TopNav panel across the
-burger band and the inline widths. It renders the region as a page of its own,
+`npm run open-panels` clicks the burger and opens every TopNav panel from a
+320 phone to the canvas, and checks the bar itself at rest. It renders the region as a page of its own,
 not through `?frame=`: frame mode cuts the body to the region's height, which
 for a nav is the 40px bar, so a panel hanging below it can never be wrong there.
 A new disclosure that opens a panel belongs in that harness, not in a promise to
