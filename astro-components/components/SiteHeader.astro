@@ -1,0 +1,106 @@
+---
+/**
+ * SiteHeader — the page's `<header>`: TopNav above ProductMenu, and the scrim
+ * that dims everything below the corporate strip while one of TopNav's flyouts
+ * is open. Figma: every `Top nav - …` frame in the Flyout menu section
+ * `2929:7116` (Learning Design System) draws `Rectangle 34625747` from y=40 to
+ * the frame's foot, ABOVE the product bar and UNDER the open panel — Products
+ * `2981:8404`, Enterprise `2981:8541`, Licensing `2981:8628`, Contact Us
+ * `2981:8783`, Language `2981:8843`, About Us `2981:8915`, all the same fill.
+ * ProductMenu's dropdowns draw no scrim (`2929:6298`), so this one answers to
+ * TopNav alone.
+ *
+ * Why a wrapper and not a TopNav prop: the product bar has to go UNDER the
+ * scrim while the strip and its panel stay over it, and only something that
+ * holds both bars can order them. It was page-local in page-experiments
+ * (`nav-menus`, `.nm-scrim`) until #14; the layering below is that page's,
+ * with the two lessons it paid for.
+ *
+ *   - ALL LAYERS ARE POSITIVE. The page ran the product bar at -2 and the
+ *     scrim at -1 until 2026-11-16, when Ball's Chrome drew a hero's frosted
+ *     `ondark` Button (backdrop-filter) OVER an open panel. Negative layers
+ *     inside a stacking context are where backdrop-filter compositing goes
+ *     wrong.
+ *   - THE SCRIM TAKES NO POINTER. A scrim that caught the pointer would sit
+ *     between the trigger and its panel for the length of the transition and
+ *     close a hover flyout on the way in. With `pointer-events: none` a press on
+ *     the dimmed page reaches the page, and FlyoutMenu's own outside-`pointerdown`
+ *     closes the flyout — so "click the dim to close" is already the behaviour,
+ *     without a handler here.
+ *
+ * WHERE THE DIM STARTS is the foot of TopNav, whatever its height, with no
+ * number written down: the header is a flex column, TopNav is ordered first, the
+ * scrim second (a zero-height item), everything else after. The scrim's own
+ * `top` is then the strip's bottom edge. A `top: 40px` would hold only while the
+ * strip is 40 — the figure `check:figma-size` gates in TopNav, not here.
+ *
+ * The scrim is `aria-hidden` and painted, never announced; a screen reader is
+ * told about the open flyout by its trigger's `aria-expanded`.
+ *
+ * This component OWNS the banner landmark, like FooterBar owns the `<footer>`:
+ * do not wrap it in another `<header>`.
+ */
+
+interface Props {
+  /** Dim the page below the corporate strip while a TopNav flyout is open. */
+  scrim?: boolean;
+  /** Extra classes on the `<header>`, after the component's own. */
+  class?: string;
+}
+
+const { scrim = true, class: className } = Astro.props;
+---
+
+<header class:list={['sh', className]}>
+  <slot />
+  {scrim && <div class="sh-scrim" data-part="scrim" aria-hidden="true" />}
+</header>
+
+<style is:global>
+  /* `is:global` because TopNav and ProductMenu arrive through the slot: Astro
+     stamps its scope only on what THIS component renders, so a scoped `.sh > .tn`
+     would match nothing. The selectors stay child-anchored to `.sh`. */
+  .sh {
+    position: relative;
+    z-index: 40;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+  }
+  .sh > * { order: 2; }
+  .sh > .tn { order: 0; position: relative; z-index: 20; }
+  .sh > .sh-scrim { order: 1; }
+  /* ProductMenu is deliberately NOT given a z-index. Unpositioned, its bar
+     already paints under the scrim, and its phone layers keep their own: the
+     site menu is `fixed; inset: 0; z-index: 60` and has to cover the corporate
+     strip as well. page-experiments set `.pm` to 10, which made it a stacking
+     context of 10 under the strip's 20 — harmless there only because that page
+     hides TopNav below 768. */
+
+  .sh-scrim {
+    position: relative;
+    z-index: 15;
+    height: 0;
+    pointer-events: none;
+  }
+  /* `--transparent-black-30`, by Ball's ruling (2026-12-09). Figma's six
+     nodes draw raw black at 25% with no variable, and no 25 step exists; the
+     page-experiments copy mixed `-50` half with transparent to get it. Ball
+     chose the palette's 30 over an off-palette 25. */
+  .sh-scrim::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    background: var(--transparent-black-30);
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-default);
+  }
+  .sh:has(> .tn [data-fm].is-open) > .sh-scrim::before { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sh-scrim::before { transition-duration: 1ms; }
+  }
+</style>

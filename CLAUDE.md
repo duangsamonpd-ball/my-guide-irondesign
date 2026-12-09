@@ -107,7 +107,9 @@ docs demos that are drawn open are pinned at 1440, where everything fits.
 not through `?frame=`: frame mode cuts the body to the region's height, which
 for a nav is the 40px bar, so a panel hanging below it can never be wrong there.
 A new disclosure that opens a panel belongs in that harness, not in a promise to
-look at it.
+look at it. It renders TopNav inside `SiteHeader`, as a page does, so it also asks
+the scrim the open panel brings: there while open and only then, at TopNav's foot,
+`--transparent-black-30`, no pointer, above the product bar and under the panel.
 
 Reach for `overflow` before believing a layout is fine at a width you have not
 looked at. The bug it exists for is invisible to every other gate: a breakpoint

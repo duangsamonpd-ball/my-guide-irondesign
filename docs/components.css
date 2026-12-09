@@ -10,7 +10,7 @@
  * claim one selector, or if any selector starts with a bare tag — Astro
  * scoping makes both harmless in the component and neither is harmless here.
  *
- * 24 components with a <style> block.
+ * 25 components with a <style> block.
  */
 
 /* ── FileUpload ──────────────────────────────────────────────────
@@ -687,6 +687,40 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .ds-prose :where(a) { transition-duration: 1ms; }
+  }
+
+/* ── SiteHeader ──────────────────────────────────────────────────
+   astro-components/components/SiteHeader.astro */
+  .sh {
+    position: relative;
+    z-index: 40;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+  }
+  .sh > * { order: 2; }
+  .sh > .tn { order: 0; position: relative; z-index: 20; }
+  .sh > .sh-scrim { order: 1; }
+  .sh-scrim {
+    position: relative;
+    z-index: 15;
+    height: 0;
+    pointer-events: none;
+  }
+  .sh-scrim::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    background: var(--transparent-black-30);
+    opacity: 0;
+    transition: opacity var(--duration-slow) var(--ease-default);
+  }
+  .sh:has(> .tn [data-fm].is-open) > .sh-scrim::before { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .sh-scrim::before { transition-duration: 1ms; }
   }
 
 /* ── TextLink ────────────────────────────────────────────────────

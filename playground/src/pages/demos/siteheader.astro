@@ -1,0 +1,68 @@
+---
+/**
+ * Demo source for docs/component-siteheader.html.
+ *
+ * `preview` is the whole approved header at rest: TopNav and ProductMenu with
+ * their defaults, inside SiteHeader, over a stand-in for the top of a page.
+ * Hover or click a TopNav item and the page below the strip dims.
+ *
+ * `open` renders the Products flyout already open, because a docs page is
+ * static and the scrim is only drawn while a flyout is open. `no-scrim` is the
+ * same with `scrim={false}`, the one thing the prop changes.
+ *
+ * Both open regions sit in a stage that clips: the scrim is a viewport tall,
+ * and on a docs page it would otherwise dim every section below the demo.
+ */
+import { ProductMenu, SiteHeader, TopNav } from '@iron-software/astro-components';
+
+const items = [
+  { label: 'Home', href: '#', active: true },
+  { label: 'Licensing', href: '#', caret: true },
+  { label: 'Features', href: '#', caret: true },
+  { label: 'Demos', href: '#', caret: true },
+  { label: 'Docs', href: '#', caret: true },
+];
+
+const openItems = [
+  { label: 'Products', flyout: 'products', flyoutBare: true, flyoutOpen: true },
+  { label: 'Enterprise', flyout: 'enterprise', flyoutBare: true },
+  { label: 'Licensing', flyout: 'licensing', flyoutBare: true },
+  { label: 'About Us', flyout: 'about', flyoutBare: true },
+  { label: 'Contact Us', flyout: 'contact', flyoutBare: true },
+];
+const language = { label: 'EN', flyout: 'language', flyoutBare: true };
+---
+
+<html lang="en">
+  <body>
+    <div data-demo="preview">
+      <div class="shd-stage">
+        <SiteHeader>
+          <TopNav basePath="assets" />
+          <ProductMenu items={items} />
+        </SiteHeader>
+        <div class="shd-page"><p>The top of the page.</p></div>
+      </div>
+    </div>
+
+    <div data-demo="open">
+      <div class="shd-stage shd-stage--open">
+        <SiteHeader>
+          <TopNav items={openItems} language={language} basePath="assets" />
+          <ProductMenu items={items} />
+        </SiteHeader>
+        <div class="shd-page"><p>The top of the page, dimmed.</p></div>
+      </div>
+    </div>
+
+    <div data-demo="no-scrim">
+      <div class="shd-stage shd-stage--open">
+        <SiteHeader scrim={false}>
+          <TopNav items={openItems} language={language} basePath="assets" />
+          <ProductMenu items={items} />
+        </SiteHeader>
+        <div class="shd-page"><p>The top of the page, not dimmed.</p></div>
+      </div>
+    </div>
+  </body>
+</html>

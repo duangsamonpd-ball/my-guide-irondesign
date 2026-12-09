@@ -40,6 +40,7 @@ export { default as ProductMenu } from './components/ProductMenu.astro';
 export { default as Prose } from './components/Prose.astro';
 export { default as Radio } from './components/Radio.astro';
 export { default as Select } from './components/Select.astro';
+export { default as SiteHeader } from './components/SiteHeader.astro';
 export { default as Table } from './components/Table.astro';
 export { default as TextLink } from './components/TextLink.astro';
 export { default as Textarea } from './components/Textarea.astro';

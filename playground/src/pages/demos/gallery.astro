@@ -43,7 +43,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { NAV } from '../../../../scripts/lib/nav.mjs';
-import { Badge, Breadcrumb, Button, Checkbox, FileUpload, Footer, FooterBar, FormCard, Input, Logo, Notice, NugetButton, PasswordChecklist, ProductFooterMenu, ProductMenu, Prose, Radio, Select, Table, TextLink, Textarea, Tooltip, TopNav, TrialKeyCard, VideoThumbnail } from '@iron-software/astro-components';
+import { Badge, Breadcrumb, Button, Checkbox, FileUpload, Footer, FooterBar, FormCard, Input, Logo, Notice, NugetButton, PasswordChecklist, ProductFooterMenu, ProductMenu, Prose, Radio, Select, SiteHeader, Table, TextLink, Textarea, Tooltip, TopNav, TrialKeyCard, VideoThumbnail } from '@iron-software/astro-components';
 
 const DOCS = join(dirname(fileURLToPath(import.meta.url)), '../../../../docs');
 
@@ -136,6 +136,7 @@ const cards: Record<string, { kind?: 'wide' | 'band' }> = {
   'component-logo.html': {},
   'component-topnav.html': { kind: 'band' },
   'component-productmenu.html': { kind: 'band' },
+  'component-siteheader.html': { kind: 'band' },
   'component-breadcrumb.html': {},
   'component-footer.html': { kind: 'band' },
   'component-productfootermenu.html': { kind: 'band' },
@@ -304,6 +305,12 @@ const entries = [
                   language={{ label: 'EN', href: '#', caret: true }} />
               )}
               {c.href === 'component-productmenu.html' && <ProductMenu items={menuItems} />}
+              {c.href === 'component-siteheader.html' && (
+                <SiteHeader>
+                  <TopNav items={navItems} />
+                  <ProductMenu items={menuItems} />
+                </SiteHeader>
+              )}
               {c.href === 'component-breadcrumb.html' && (
                 <div class="gstack">
                   <Breadcrumb items={[{ label: 'Iron Software', href: '#' }, { label: 'Suite' }]} label="Breadcrumb example" />

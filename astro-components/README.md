@@ -37,8 +37,8 @@ this package right now, and they do not have the same requirements:
 
 | | Styled by | You need |
 |---|---|---|
-| **Converted** (16 of 25) | Tailwind utility classes | Tailwind, or the pre-compiled stylesheet |
-| **Not yet converted** (9 of 25) | their own scoped `<style>` | the tokens, nothing else |
+| **Converted** (16 of 26) | Tailwind utility classes | Tailwind, or the pre-compiled stylesheet |
+| **Not yet converted** (10 of 26) | their own scoped `<style>` | the tokens, nothing else |
 
 Every converted component's section below carries a **Needs Tailwind** note, and
 `npm run check:exports` fails if one is missing or stale — the list above is not
@@ -139,15 +139,17 @@ into your Astro project.
 
 **No component here renders a page-level landmark it cannot own.** A component
 knows what it is; only the page knows where it is. So `TopNav` and `ProductMenu`
-each emit their own `<nav>` with a name, but neither emits `<header>` — two
-headers on one page would be wrong — and `Footer.astro` is a `<section>`, because
-it is a band that stacks above `FooterBar`, which *is* the `<footer>`.
+each emit their own `<nav>` with a name, but neither emits `<header>`. Two
+headers on one page would be wrong, so the one component that does is
+`SiteHeader`, which exists to hold both bars and is the page's header by
+definition. `Footer.astro` is a `<section>`, because it is a band that stacks above
+`FooterBar`, which *is* the `<footer>`.
 
 ```astro
-<header>
+<SiteHeader>                        <!-- already the <header>; do not wrap it -->
   <TopNav items={items} />          <!-- <nav aria-label="Corporate"> -->
   <ProductMenu … />                 <!-- <nav aria-label="Product">   -->
-</header>
+</SiteHeader>
 
 <main>
   <h1>…</h1>                        <!-- one per page, and it is the subject -->
@@ -1200,6 +1202,45 @@ Two details worth keeping:
 Figma covers 1440px desktop only; every width in the table above is an
 implementation decision rather than a handed-over design.
 
+### `SiteHeader.astro`
+
+The page's `<header>`: put `TopNav` and `ProductMenu` straight inside it. It adds
+one thing neither bar can draw alone, the **scrim**: while one of TopNav's flyouts
+is open, everything below the corporate strip (the product bar and the page)
+dims to black at 30% (`--transparent-black-30`), under the open panel. Figma draws
+it as `Rectangle 34625747` in every `Top nav` flyout frame of the Flyout menu
+section `2929:7116` (Learning Design System), in raw black at 25% with no
+variable. The palette has no 25 step, so Ball ruled the palette's 30 on
+2026-12-09. ProductMenu's dropdowns draw none, so the scrim answers to TopNav
+alone.
+
+```astro
+---
+import { ProductMenu, SiteHeader, TopNav } from '@iron-software/astro-components';
+---
+<SiteHeader>
+  <TopNav />
+  <ProductMenu items={items} />
+</SiteHeader>
+```
+
+Props: `scrim` (dim the page below the strip while a TopNav flyout is open, default `true`), `class`.
+
+- **It owns the banner landmark**, the way `FooterBar` owns the `<footer>`. Do not
+  wrap it in another `<header>`.
+- **The dim starts at TopNav's foot, wherever that is.** The header is a flex
+  column with TopNav ordered first and the zero-height scrim second, so no
+  `40px` is written anywhere.
+- **Every layer is positive** (header 40, TopNav 20, scrim 15). page-experiments
+  ran negative layers until a frosted `ondark` Button's backdrop-filter painted
+  over an open panel.
+- **ProductMenu gets no z-index.** Unpositioned, its bar already goes under the
+  scrim, and its phone site menu (`fixed; inset: 0; z-index: 60`) still covers
+  the strip. Giving `.pm` a z-index from the page would put the strip over it.
+- **The scrim takes no pointer.** A press on the dimmed page reaches the page, and
+  FlyoutMenu's own outside-press closes the flyout. That's the click-to-close
+  behaviour, with no handler of its own.
+
 ## Prop API conventions
 
 These are **descriptive, not aspirational** — they were read off the 18 existing
@@ -1266,7 +1307,7 @@ survives a third option; `filled={true}` does not.
 ### Defaults and required props
 
 - **Give every prop a default that has an obvious "plain" value**, in the
-  destructure rather than the interface. Only 11 of 25 components take a required
+  destructure rather than the interface. Only 11 of 26 components take a required
   prop at all, and each one is genuinely un-defaultable content: `Notice.title`,
   `Select.options`, `Radio.name`/`value`, `TextLink.href`, `Footer.products`,
   `Tooltip.body`, `VideoThumbnail.label`, `PasswordChecklist.for`, `Breadcrumb.items`, and the card components' labels.
@@ -1375,11 +1416,11 @@ There's no permanent Astro app in this repo to preview against. Before committin
 
 For a refactor that is meant to change nothing — the `icons.ts` extraction was one — save the rendered HTML **before** the change and diff it after. Two ids regenerate on every build and will always differ: `Select`'s `randomUUID()` and `Checkbox`'s `Math.random()` fallback. Normalise those two, and the rest of the document should match byte for byte.
 
-## 25 components ported
+## 26 components ported
 
 Button, NugetButton, TextLink, Prose, Input, PasswordChecklist, Textarea, FileUpload, Select, Checkbox,
 Radio, Badge, Notice, Table, Tooltip, FlyoutMenu, Product Footer, FooterBar, FormCard,
-TrialKeyCard, VideoThumbnail, Logo, TopNav, ProductMenu, Breadcrumb and ProductFooterMenu are all available. `TopNav` + `ProductMenu` together are the full
+TrialKeyCard, VideoThumbnail, Logo, TopNav, ProductMenu, SiteHeader, Breadcrumb and ProductFooterMenu are all available. `TopNav` + `ProductMenu` inside `SiteHeader` are the full
 two-bar site header, and `Footer` + `FooterBar` the full two-band site footer. If
 the design system docs (`docs/component-*.html`) gain a new
 variant or pattern, check it here too — the docs' own Code-tab samples have

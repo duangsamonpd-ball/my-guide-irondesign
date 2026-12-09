@@ -16,7 +16,7 @@
  * every demo AT REST, and a TopNav at rest is a 40px bar. The docs' flyout
  * demos ARE open, but pinned 1440 wide, where every panel fits.
  *
- * So this renders TopNav's own `default` demo region in a page of its own, at
+ * So this renders TopNav (since #14, inside Site Header's `preview` region) in a page of its own, at
  * every width from the burger's breakpoint to the canvas. NOT through
  * `?frame=`, which is what figma-size uses below the canvas: frame mode cuts
  * the body to the region's height and sets `overflow: hidden` on it. With
@@ -39,9 +39,29 @@
  *             the panel-edge question passed it)
  *   OVERLAP   two text runs or icons in the panel paint over each other
  *
+ * And, since #14 (2026-12-09), the SCRIM. The bar is rendered the way a page
+ * uses it, inside SiteHeader with ProductMenu under it (Site Header's own
+ * `preview` region, TopNav at its defaults), and with every panel open, with
+ * none open at rest, and after each close, five more questions are asked:
+ *
+ *   SCRIM ON/OFF        the dim is 1 exactly while a panel is open, else 0
+ *   SCRIM TOP           it starts where TopNav ends, to the half pixel
+ *   SCRIM FILL          it is `--transparent-black-30` (Ball, 2026-12-09)
+ *   SCRIM POINTER       it takes no pointer, so a press on the dimmed page
+ *                       reaches the page and FlyoutMenu closes the panel
+ *   SCRIM OVER PANEL    the open panel paints above it
+ *   SCRIM UNDER PRODUCT BAR  it paints above the product bar
+ *
+ * The two layering rows are hit tests with the scrim's pointer-events turned on
+ * for the instant of the test, because a `pointer-events: none` box is
+ * invisible to elementFromPoint. Under the burger the opened menu covers the
+ * product bar at every x, so that row is asked only where a point of the bar is
+ * clear of the strip and the panel; the run fails if no width could ask it.
+ *
  * ARMED before believed: on the first panel of every load, each fault is
  * planted in the live panel, must be SEEN, and must be gone once removed.
- * A load that will not arm fails rather than reporting a pass.
+ * The scrim's six are planted as a stylesheet each. A load that will not arm
+ * fails rather than reporting a pass.
  *
  * Run:        node scripts/check-open-panels.mjs [--widths 768,900]
  * Self-test:  node scripts/check-open-panels.mjs --self-test
@@ -68,8 +88,8 @@ const SELF_TEST = args.includes('--self-test');
 const SHOW = args.includes('--all') ? Infinity : 12;
 const wi = args.indexOf('--widths');
 const WIDTHS = wi >= 0 ? args[wi + 1].split(',').map(Number) : SELF_TEST ? [768, 1440] : DEFAULT_WIDTHS;
-const PAGE = 'component-topnav.html';
-const REGION = 'default';
+const PAGE = 'component-siteheader.html';
+const REGION = 'preview';
 const FIXTURE = '/__open-panels.html';
 
 /* The docs page's head, one demo region, and every module script on the page
@@ -80,7 +100,11 @@ function buildFixture() {
   const open = `<!-- demo:${REGION} -->`, close = `<!-- /demo:${REGION} -->`;
   const a = src.indexOf(open), b = src.indexOf(close);
   if (a < 0 || b < a) throw new Error(`docs/${PAGE} has no ${open} region`);
-  const region = src.slice(a + open.length, b);
+  /* The docs stage clips, because on the docs page the scrim is a viewport
+     tall; here the page is the viewport, and a clip would cut the burger's
+     panels as well. */
+  const region = src.slice(a + open.length, b).replace('class="shd-stage"', 'class="shd-stage" style="overflow:visible"');
+  if (!region.includes('class="sh"')) throw new Error(`docs/${PAGE} ${open} holds no SiteHeader — the scrim could not be asked about`);
   const scripts = [...new Set(src.match(/<script type="module">[\s\S]*?<\/script>/g) ?? [])];
   if (!scripts.some((s) => s.includes('tn-menu-open'))) throw new Error(`docs/${PAGE} carries no TopNav script — the burger could not open`);
   return useLocalFonts(`${head}</head><body style="margin:0">${region}<div style="height:1600px"></div>${scripts.join('')}</body></html>`);
@@ -267,12 +291,79 @@ const stripPlant = (kind) => {
   right.insertBefore(el, right.firstElementChild);
 };
 
+/* Runs in the page. The scrim's faults, open or not. */
+const SCRIM = async () => {
+  /* Settle first. Removing a planted `opacity: 0` starts a transition back to
+     1, and a value read in the same task is the transition's START: the first
+     arming of this row read every later row as "SCRIM OFF" for that reason.
+     Waiting on the running animations (finite ones only) reads the state the
+     page actually rests in, without guessing a timeout. */
+  await Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})));
+  await new Promise(requestAnimationFrame);
+  const out = [];
+  const sh = document.querySelector('.sh');
+  const s = sh?.querySelector(':scope > .sh-scrim');
+  if (!s) return { faults: ['no .sh-scrim under SiteHeader'], pmTested: false };
+  const open = !!document.querySelector('.tn [data-fm].is-open');
+  const cs = getComputedStyle(s), before = getComputedStyle(s, '::before');
+  if (cs.pointerEvents !== 'none' || before.pointerEvents !== 'none') out.push(`SCRIM POINTER pointer-events ${cs.pointerEvents} / ::before ${before.pointerEvents}, not none`);
+  const op = +before.opacity;
+  if (open && op !== 1) out.push(`SCRIM OFF opacity ${op} with a panel open`);
+  if (!open && op !== 0) out.push(`SCRIM ON opacity ${op} with no panel open`);
+  const tn = sh.querySelector(':scope > .tn').getBoundingClientRect();
+  const top = s.getBoundingClientRect().top;
+  if (Math.abs(tn.bottom - top) > 0.5) out.push(`SCRIM TOP starts at ${top}, TopNav ends at ${tn.bottom}`);
+  /* The token resolved on an element of our own: an unresolved var() reads
+     back as transparent, which would otherwise compare equal to nothing. */
+  const probe = document.createElement('div');
+  probe.style.background = 'var(--transparent-black-30)';
+  document.body.appendChild(probe);
+  const want = getComputedStyle(probe).backgroundColor; probe.remove();
+  if (want === 'rgba(0, 0, 0, 0)') out.push('SCRIM FILL --transparent-black-30 does not resolve on this page');
+  else if (before.backgroundColor !== want) out.push(`SCRIM FILL ${before.backgroundColor}, not --transparent-black-30 (${want})`);
+  let pmTested = false;
+  if (open) {
+    const panel = window.__openPanel ?? document.querySelector('.tn [data-fm].is-open .fm-panel');
+    const P = panel.getBoundingClientRect();
+    const inP = (x, y) => x >= P.left && x <= P.right && y >= P.top && y <= P.bottom;
+    const name = (el) => el ? `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/)[0] : ''}` : 'nothing';
+    s.style.pointerEvents = 'auto';
+    try {
+      const px = P.left + P.width / 2, py = P.top + Math.min(20, P.height / 2);
+      if (py > 0 && py < innerHeight && px > 0 && px < innerWidth) {
+        const hit = document.elementFromPoint(px, py);
+        if (!hit?.closest('.fm-panel')) out.push(`SCRIM OVER PANEL the panel's top centre hits ${name(hit)}`);
+      }
+      const pm = sh.querySelector(':scope > .pm').getBoundingClientRect();
+      const y = pm.top + pm.height / 2;
+      for (const x of [2, innerWidth - 3, innerWidth / 2]) {
+        if (y <= 0 || y >= innerHeight || inP(x, y)) continue;
+        const hit = document.elementFromPoint(x, y);
+        if (hit?.closest('.tn')) continue; /* the strip's own menu covers it here */
+        pmTested = true;
+        if (hit !== s) out.push(`SCRIM UNDER PRODUCT BAR the bar at x=${Math.round(x)} hits ${name(hit)}, not the scrim`);
+        break;
+      }
+    } finally { s.style.pointerEvents = ''; }
+  }
+  return { faults: out, pmTested };
+};
+const SCRIM_PLANTS = [
+  ['pointer', 'SCRIM POINTER', '.sh > .sh-scrim { pointer-events: auto !important }'],
+  ['off', 'SCRIM OFF', '.sh > .sh-scrim::before { opacity: 0 !important; transition: none !important }'],
+  ['top', 'SCRIM TOP', '.sh > .sh-scrim { margin-top: 7px !important }'],
+  ['fill', 'SCRIM FILL', '.sh > .sh-scrim::before { background: rgba(0, 0, 0, 0.25) !important }'],
+  ['over', 'SCRIM OVER PANEL', '.sh > .tn { z-index: 1 !important }'],
+  ['under', 'SCRIM UNDER PRODUCT BAR', '.sh > .pm { position: relative !important; z-index: 16 !important }'],
+];
+const plantStyle = (css) => { const el = document.createElement('style'); el.dataset.planted = '1'; el.textContent = css; document.head.appendChild(el); };
+
 const UNPLANT = () => document.querySelectorAll('[data-planted]').forEach((e) => e.remove());
 
 const { chromium } = await import('playwright-core');
 const { server, origin } = await serveStatic({ roots: [DOCS], fixtures: { [FIXTURE]: buildFixture } });
 const browser = await chromium.launch({ channel: 'chrome' });
-let failed = false, armedLoads = 0, panelsMeasured = 0;
+let failed = false, armedLoads = 0, panelsMeasured = 0, pmWidths = 0;
 const report = [];
 
 console.log(`\n${C.b}Open panels${C.x} ${C.dim}${PAGE} region ${REGION}, on a page of its own · widths ${WIDTHS.join(', ')}${C.x}\n`);
@@ -303,6 +394,8 @@ for (const width of WIDTHS) {
   const faults = [];
   /* The bar first, at rest, burger closed. */
   for (const f of await page.evaluate(STRIP)) faults.push(f);
+  for (const f of (await page.evaluate(SCRIM)).faults) faults.push(`at rest: ${f}`);
+  let pmHere = false;
   {
     const rows = [];
     for (const kind of ['offscreen', 'overlap']) {
@@ -328,6 +421,9 @@ for (const width of WIDTHS) {
     if (!m.open) { faults.push(`${t.label}: clicking it opened no panel`); continue; }
     panelsMeasured++;
     for (const f of m.faults) faults.push(`${t.label}: ${f}`);
+    const sc = await page.evaluate(SCRIM);
+    for (const f of sc.faults) faults.push(`${t.label}: ${f}`);
+    if (sc.pmTested) pmHere = true;
 
     if (!armed) {
       /* ARMING on the live panel: each planted fault must be seen, then gone. */
@@ -339,13 +435,25 @@ for (const width of WIDTHS) {
         const gone = (await page.evaluate(MEASURE)).faults.length === m.faults.length;
         rows.push([kind, seen && gone]);
       }
+      for (const [kind, tag, css] of SCRIM_PLANTS) {
+        if (kind === 'under' && !sc.pmTested) continue; /* not askable at this width; counted below */
+        await page.evaluate(plantStyle, css);
+        const seen = (await page.evaluate(SCRIM)).faults.some((f) => f.includes(tag));
+        await page.evaluate(UNPLANT);
+        const gone = (await page.evaluate(SCRIM)).faults.length === sc.faults.length;
+        rows.push([`scrim-${kind}`, seen && gone]);
+      }
       armed = rows.every(([, ok]) => ok);
       if (!armed) faults.push(`UNARMED: ${rows.filter(([, ok]) => !ok).map(([k]) => k).join(', ')} not seen when planted`);
       else armedLoads++;
     }
     await page.keyboard.press('Escape');
     await page.waitForTimeout(250);
+    if (!(await page.evaluate(() => document.querySelector('.tn [data-fm].is-open')))) {
+      for (const f of (await page.evaluate(SCRIM)).faults) faults.push(`${t.label}, closed: ${f}`);
+    }
   }
+  if (pmHere) pmWidths++;
   if (escaped.length) faults.push(`network: ${escaped.join(', ')}`);
   await context.close();
 
@@ -375,10 +483,15 @@ if (!SELF_TEST && report.length > 1) {
   }
 }
 
+/* The product-bar row is skipped wherever the burger covers the bar. If no
+   width could ask it, it was never asked — that is a failure, not a pass. */
+if (!pmWidths) { failed = true; console.log(`  ${C.r}✖ SCRIM UNDER PRODUCT BAR was askable at none of ${WIDTHS.length} widths${C.x}`); }
+else console.log(`  ${C.dim}scrim over the product bar asked at ${pmWidths} of ${WIDTHS.length} widths${C.x}`);
+
 if (SELF_TEST) {
   /* The self-test asks one thing: did every load arm. Whatever the panels
      measured is the gate's business, not the instrument's. */
-  const ok = armedLoads === WIDTHS.length;
+  const ok = armedLoads === WIDTHS.length && pmWidths > 0;
   console.log(ok ? `\n${C.g}✔  armed at ${armedLoads}/${WIDTHS.length} widths — each planted fault was seen and then gone${C.x}\n`
     : `\n${C.r}✖  armed at only ${armedLoads}/${WIDTHS.length} widths${C.x}\n`);
   process.exit(ok ? 0 : 1);
