@@ -26,8 +26,8 @@
  * 16 above and 12 below; the chevron is `chevronDown` turned right.
  *
  * Behaviour: the tabs are an ARIA tablist (arrow keys, Home, End); both copy
- * buttons announce "Copied" through one polite status; Full screen uses the
- * Fullscreen API and is hidden where the browser has none. The install copy
+ * buttons announce "Copied" through one polite status; Full screen opens a
+ * modal <dialog> holding the tab bar and code, as ironpdf.com does. The install copy
  * drops a leading `PM >` prompt, which is not part of the command.
  *
  * @figma-size card
@@ -214,10 +214,12 @@ const hasFooter = showFooter && installCommand !== '';
       </div>
       <div class="cex-actions">
         <button type="button" class="cex-icon-btn" data-cex-copy aria-label="Copy code">
-          <svg viewBox={icons.copyCode.viewBox} width="23" height="24" aria-hidden="true"><path d={icons.copyCode.path} fill="currentColor" fill-rule="evenodd" /></svg>
+          <svg class="cex-icon-copy" viewBox={icons.copyCode.viewBox} width="23" height="24" aria-hidden="true"><path d={icons.copyCode.path} fill="currentColor" fill-rule="evenodd" /></svg>
+          <svg class="cex-icon-check" viewBox={icons.checkRegular.viewBox} width="24" height="24" aria-hidden="true"><path d={icons.checkRegular.path} fill="currentColor" /></svg>
         </button>
-        <button type="button" class="cex-icon-btn" data-cex-full aria-label="Full screen" aria-pressed="false" hidden>
-          <svg viewBox={icons.expand.viewBox} width="24" height="24" aria-hidden="true"><path d={icons.expand.path} fill="currentColor" fill-rule="evenodd" /></svg>
+        <button type="button" class="cex-icon-btn" data-cex-full aria-label="Full screen" aria-haspopup="dialog">
+          <svg class="cex-icon-expand" viewBox={icons.expand.viewBox} width="24" height="24" aria-hidden="true"><path d={icons.expand.path} fill="currentColor" fill-rule="evenodd" /></svg>
+          <svg class="cex-icon-compress" viewBox={icons.compress.viewBox} width="24" height="24" aria-hidden="true"><path d={icons.compress.path} fill="currentColor" /></svg>
         </button>
       </div>
     </div>
@@ -261,6 +263,12 @@ const hasFooter = showFooter && installCommand !== '';
       </Tooltip>
     </div>
   )}
+
+  {/* Full screen, as ironpdf.com does it: the tab bar and code lift into a
+      centred window over a dimmed page, every line showing. A modal <dialog>,
+      so focus stays inside it and goes back to the button; the live site's
+      layer has no role and drops focus on <body> when it closes. */}
+  {showTabs && <dialog class="cex-dialog" data-cex-dialog aria-label={`${title} code`}></dialog>}
 
   <span class="cex-status" role="status" aria-live="polite" data-cex-status></span>
 </section>
@@ -313,11 +321,23 @@ const hasFooter = showFooter && installCommand !== '';
       });
     });
 
-    root.querySelector('[data-cex-copy]')?.addEventListener('click', () => {
+    /* Lights the scrollbar thumb while the pointer is over the code; see the CSS. */
+    root.querySelectorAll<HTMLElement>('.astro-code').forEach((pre) => {
+      pre.addEventListener('pointerenter', () => { pre.dataset.lit = ''; });
+      pre.addEventListener('pointerleave', () => { delete pre.dataset.lit; });
+    });
+
+    const copyCode = root.querySelector<HTMLButtonElement>('[data-cex-copy]');
+    let codeTimer: number | undefined;
+    copyCode?.addEventListener('click', async () => {
       /* Join the lines, not code.textContent: whitespace BETWEEN Shiki's line
          spans is markup (a re-indenting build adds to it), not code. */
       const lines = panels.find((p) => !p.hidden)?.querySelectorAll('.line');
-      if (lines) copy(root, [...lines].map((l) => l.textContent ?? '').join('\n'));
+      if (!lines || !(await copy(root, [...lines].map((l) => l.textContent ?? '').join('\n')))) return;
+      /* ironpdf.com: the icon becomes a green check for 2s (measured 2086ms). */
+      copyCode.dataset.copied = '';
+      window.clearTimeout(codeTimer);
+      codeTimer = window.setTimeout(() => delete copyCode.dataset.copied, 2000);
     });
 
     const install = root.querySelector<HTMLButtonElement>('[data-cex-copy-install]');
@@ -337,17 +357,35 @@ const hasFooter = showFooter && installCommand !== '';
       }, 2000);
     });
 
+    /* The bar and the code are MOVED into the dialog, not cloned: one set of
+       ids, one tab state, and the buttons keep their listeners. */
     const full = root.querySelector<HTMLButtonElement>('[data-cex-full]');
-    if (full && document.fullscreenEnabled) {
-      full.hidden = false;
+    const dialog = root.querySelector<HTMLDialogElement>('[data-cex-dialog]');
+    const bar = root.querySelector<HTMLElement>('.cex-bar');
+    const body = root.querySelector<HTMLElement>('.cex-body');
+    if (full && dialog && bar && body) {
+      const home = document.createComment('cex-home');
+      const setLabel = (open: boolean) => full.setAttribute('aria-label', open ? 'Exit full screen' : 'Full screen');
       full.addEventListener('click', () => {
-        if (document.fullscreenElement === root) document.exitFullscreen();
-        else root.requestFullscreen();
+        if (dialog.open) { dialog.close(); return; }
+        bar.before(home);
+        dialog.append(bar, body);
+        dialog.showModal();
+        document.documentElement.style.overflow = 'hidden';
+        setLabel(true);
+        full.focus();
       });
-      document.addEventListener('fullscreenchange', () => {
-        const on = document.fullscreenElement === root;
-        full.setAttribute('aria-pressed', String(on));
-        full.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+      dialog.addEventListener('close', () => {
+        home.replaceWith(bar, body);
+        document.documentElement.style.overflow = '';
+        setLabel(false);
+        full.focus();
+      });
+      /* A click on the dimmed page lands on the <dialog> itself, outside its box. */
+      dialog.addEventListener('click', (e) => {
+        if (e.target !== dialog) return;
+        const r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
       });
     }
   }
@@ -473,8 +511,16 @@ const hasFooter = showFooter && installCommand !== '';
     cursor: pointer;
     transition: color var(--duration-fast) ease;
   }
-  .cex-icon-btn[hidden] { display: none; }
-  .cex-icon-btn:hover { color: var(--color-text-on-dark-body); }
+  /* ironpdf.com: the icons go green on hover, and the copy icon stays green as
+     a check for 2s once copied. --color-accent-2 is the tab underline's green. */
+  .cex-icon-btn:hover,
+  .cex-icon-btn[data-copied] { color: var(--color-accent-2); }
+  .cex-icon-btn .cex-icon-check,
+  .cex-icon-btn .cex-icon-compress,
+  .cex-icon-btn[data-copied] .cex-icon-copy,
+  .cex-dialog .cex-icon-btn .cex-icon-expand { display: none; }
+  .cex-icon-btn[data-copied] .cex-icon-check,
+  .cex-dialog .cex-icon-btn .cex-icon-compress { display: block; }
 
   /* ── Code ── */
   .cex-body { padding: var(--spacing-md); }
@@ -488,7 +534,32 @@ const hasFooter = showFooter && installCommand !== '';
     line-height: var(--leading-5);
     font-weight: var(--fw-code);
     counter-reset: cex-line;
+    /* ironpdf.com's scrollbar: 8 wide, a rounded dark track and a thumb that
+       turns white on hover. Its #454545 / #D1D1D1 are off the palette; these are
+       the nearest steps. Ball's ruling 2026-12-10: the thumb RESTS dim and lights
+       when the code is hovered or focused. It is never hidden, because with nine
+       lines showing it is the only sign that more code follows, and the width
+       never changes, so the code does not shift by 8 when the pointer arrives. */
   }
+  /* Firefox takes the colours, not the shape. Only where ::-webkit-scrollbar does
+     not exist: in Chrome, setting scrollbar-color switches every webkit rule off,
+     which painted a 0-wide overlay bar while the pseudo still READ 8px. */
+  @supports not selector(::-webkit-scrollbar) {
+    .cex .astro-code { scrollbar-color: var(--neutral-500) var(--neutral-700); }
+    .cex .astro-code[data-lit],
+    .cex .astro-code:focus-visible { scrollbar-color: var(--neutral-300) var(--neutral-700); }
+  }
+  .cex .astro-code::-webkit-scrollbar { width: var(--spacing-xs); height: var(--spacing-xs); }
+  .cex .astro-code::-webkit-scrollbar-track { background: var(--neutral-700); border-radius: var(--rounded-full); }
+  .cex .astro-code::-webkit-scrollbar-thumb { background: var(--neutral-500); border-radius: var(--rounded-full); }
+  /* [data-lit], not :hover. Chrome does not repaint a scrollbar when its
+     scroller's :hover changes (measured 2026-12-10: :hover matched and the thumb
+     stayed #737373), but it does repaint on an attribute change, so the script
+     sets one on pointerenter. :focus-visible repaints on its own. */
+  .cex .astro-code[data-lit]::-webkit-scrollbar-thumb,
+  .cex .astro-code:focus-visible::-webkit-scrollbar-thumb { background: var(--neutral-300); }
+  .cex .astro-code::-webkit-scrollbar-thumb:hover { background: var(--color-text-on-dark-heading); }
+  .cex .astro-code::-webkit-scrollbar-corner { background: transparent; }
   .cex .astro-code > code {
     display: grid;
     width: max-content;
@@ -595,10 +666,27 @@ const hasFooter = showFooter && installCommand !== '';
   }
   .cex .cex-copy-install:focus-visible { outline-offset: -4px; }
 
-  /* ── Full screen: the code takes the height that is left ── */
-  .cex:fullscreen { border-radius: 0; }
-  .cex:fullscreen .cex-body { flex: 1 1 auto; min-height: 0; }
-  .cex:fullscreen .cex-panel, .cex:fullscreen .astro-code { height: 100%; max-height: none; }
+  /* ── Full screen: ironpdf.com's window, 32 in from the viewport, at most
+     1180 wide, as tall as its code and no taller than the viewport allows ── */
+  .cex-dialog {
+    box-sizing: border-box;
+    width: min(1180px, 100% - 2 * var(--spacing-2xl));
+    max-width: none;
+    max-height: calc(100dvh - 2 * var(--spacing-2xl));
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--rounded-xl);
+    background: var(--color-bg-code-block);
+    color: var(--color-text-code-plain);
+    overflow: hidden;
+  }
+  .cex-dialog[open] { display: flex; flex-direction: column; }
+  /* The live site dims to black at 76%. Ball's ruling 2026-12-10: use ours. */
+  .cex-dialog::backdrop { background: var(--transparent-black-50); }
+  .cex-dialog .cex-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .cex-dialog .cex-panel:not([hidden]) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .cex-dialog .astro-code { flex: 1 1 auto; min-height: 0; max-height: none; }
 
   .cex-status {
     position: absolute;
