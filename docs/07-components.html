@@ -169,6 +169,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: var(--
       <a href="component-badge.html" class="sidebar-link"><i class="sidebar-icon">🏷️</i>Badge</a>
       <a href="component-notice.html" class="sidebar-link"><i class="sidebar-icon">💡</i>Notice</a>
       <a href="component-table.html" class="sidebar-link"><i class="sidebar-icon">▦</i>Table</a>
+      <a href="component-codeexample.html" class="sidebar-link"><i class="sidebar-icon">💻</i>Code Example</a>
       <a href="component-logo.html" class="sidebar-link"><i class="sidebar-icon">✳️</i>Logo</a>
       <a href="component-topnav.html" class="sidebar-link"><i class="sidebar-icon">📍</i>Top Nav</a>
       <a href="component-productmenu.html" class="sidebar-link"><i class="sidebar-icon">🧭</i>Product Menu</a>
@@ -206,7 +207,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: var(--
     <div class="sect-sub">Each card is the component itself, not a picture of it. Hover a card and follow its name to the full page.</div>
   <div class="gal-wrap">
     <!-- demo:gallery -->
-    <div class="gal-count">26 components, plus Flyout Menu (internal)</div>
+    <div class="gal-count">27 components, plus Flyout Menu (internal)</div>
     <div class="gal">
       <article class="gcard">
         <div class="gcard-stage">
@@ -444,6 +445,101 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: var(--
         <div class="gcard-meta">
           <a class="gcard-name" href="component-table.html"><i class="gcard-icon">▦</i>Table</a>
           <p class="gcard-desc">A rounded, bordered box for an ordinary HTML table — you write the rows, it styles them, and any cell can hold another component.</p>
+        </div>
+      </article><article class="gcard gcard-wide">
+        <div class="gcard-stage">
+          <section class="cex" data-cex aria-labelledby="cex-gallery-title">
+            <div class="cex-head" data-part="header">
+              <div class="cex-titlegroup">
+                <h3 class="cex-title" id="cex-gallery-title">
+                  <svg class="cex-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.05298 19.5878L1.39603 16.845C1.282 16.7603 1.18948 16.65 1.12595 16.5229C1.06242 16.3959 1.02966 16.2557 1.03031 16.1137V7.88501C1.02971 7.743 1.06249 7.60284 1.12602 7.47583C1.18955 7.34882 1.28204 7.23852 1.39603 7.15382L5.05298 4.41086C4.95476 4.50311 4.88054 4.61795 4.83676 4.74539C4.79299 4.87283 4.78098 5.00904 4.80179 5.14217V18.8565C4.78101 18.9896 4.79302 19.1258 4.8368 19.2533C4.88057 19.3807 4.95478 19.4955 5.05298 19.5878Z M22.5662 4.83588C22.4155 4.7369 22.239 4.68445 22.0587 4.68504C21.9419 4.68408 21.826 4.70617 21.7178 4.75007C21.6095 4.79396 21.511 4.85879 21.4279 4.94083L21.3641 5.00487L14.0681 11.9992L10.0313 15.8712L6.29655 19.4505L6.2325 19.5147C6.14938 19.5968 6.05087 19.6617 5.94261 19.7056C5.83436 19.7495 5.71849 19.7717 5.60167 19.7707C5.40384 19.7704 5.21142 19.7062 5.05302 19.5877L1.39607 16.8448C1.58187 16.9844 1.81388 17.0479 2.04486 17.0224C2.27585 16.9969 2.48843 16.8844 2.63934 16.7077L6.6987 11.9947L10.0313 8.12736L15.8692 1.34767C15.9539 1.24721 16.0596 1.16652 16.1788 1.11126C16.298 1.05601 16.4279 1.02753 16.5593 1.02784C16.7396 1.02723 16.9161 1.07969 17.0667 1.17868L22.5662 4.83588Z M22.5662 19.1626L17.0805 22.8198C16.8939 22.9416 16.6696 22.992 16.4488 22.9618C16.2279 22.9316 16.0254 22.8228 15.8784 22.6553L10.0313 15.8712L6.6987 11.9948L2.63934 7.28595C2.4871 7.11101 2.27431 7.00013 2.0437 6.97559C1.81308 6.95105 1.58172 7.01465 1.39607 7.15364L5.05302 4.4108C5.2114 4.29235 5.40377 4.22815 5.60154 4.22775C5.7184 4.22677 5.83431 4.2489 5.94259 4.29286C6.05087 4.33683 6.1494 4.40175 6.2325 4.48392L6.29655 4.54796L10.0313 8.12744L14.0681 11.9993L21.3641 18.9936L21.4279 19.0576C21.511 19.1397 21.6095 19.2045 21.7178 19.2484C21.826 19.2923 21.9419 19.3144 22.0587 19.3134C22.239 19.314 22.4155 19.2616 22.5662 19.1626Z M22.9729 5.59903V18.3994C22.9731 18.5502 22.936 18.6988 22.865 18.8319C22.794 18.9651 22.6913 19.0786 22.5659 19.1625L17.0802 22.8197C17.2056 22.7357 17.3083 22.6221 17.3793 22.4889C17.4502 22.3557 17.4873 22.2071 17.4871 22.0562V1.9422C17.4851 1.79017 17.4457 1.64096 17.3723 1.50779C17.2989 1.37462 17.1939 1.26158 17.0664 1.17868L22.5659 4.83588C22.6909 4.92014 22.7934 5.03377 22.8644 5.16681C22.9353 5.29985 22.9726 5.44825 22.9729 5.59903Z" fill="currentColor"></path></svg>
+                  HTML to PDF</h3>
+                <a class="cex-demo" href="#" data-part="demo">
+                  <svg class="cex-play" viewBox="0 0 8 10" aria-hidden="true"><path d="M0 1.00171C0 0.196529 0.903027 -0.278491 1.56653 0.177666L6.80139 3.77663C7.37935 4.17398 7.37935 5.02736 6.80139 5.42471L1.56653 9.02369C0.903027 9.47985 0 9.00483 0 8.19965V1.00171Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                  Online Demo
+                </a>
+              </div>
+              <a class="cex-all" href="#" data-part="all">
+                See All Code Examples
+                <svg class="cex-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.4404 8.47165L6.50293 12.4092C6.23633 12.6552 5.82617 12.6552 5.55957 12.4092C5.31348 12.1425 5.31348 11.7324 5.55957 11.4658L9.04587 7.99997L5.55957 4.53414C5.31348 4.26752 5.31348 3.85742 5.55957 3.59079C5.82617 3.34472 6.23633 3.34472 6.50293 3.59079L10.4404 7.52829C10.6865 7.79489 10.6865 8.20505 10.4404 8.47165Z" fill="currentColor"></path></svg>
+              </a>
+            </div>
+            <div class="cex-bar" data-part="tabs">
+              <div class="cex-tabs" role="tablist" aria-label="Language">
+                <button type="button" class="cex-tab" role="tab" id="cex-gallery-tab-0" aria-controls="cex-gallery-panel-0" aria-selected="true" tabindex="0">C#</button><button type="button" class="cex-tab" role="tab" id="cex-gallery-tab-1" aria-controls="cex-gallery-panel-1" aria-selected="false" tabindex="-1">VB</button>
+              </div>
+              <div class="cex-actions">
+                <button type="button" class="cex-icon-btn" data-cex-copy aria-label="Copy code">
+                  <svg viewBox="0 0 23 24" width="23" height="24" aria-hidden="true"><path d="M13.0351 18.5296C8.38236 18.5296 10.3397 18.5296 5.55009 18.5296V8.55506H6.69663V7.08492H5.25902C4.56464 7.08492 4 7.61062 4 8.25689V18.8277C4 19.4751 4.56351 20 5.25871 20C6.97852 20 10.2062 20 13.3265 20C14.0217 20 14.5852 19.4753 14.5852 18.8277C14.5852 18.7178 14.5852 18.6189 14.5852 18.515H13.0351L13.0351 18.5296Z M18.7833 6.19564L16.6418 4.20128C16.5019 4.0711 16.316 4 16.1191 4H9.67382C8.97944 4 8.41479 4.52573 8.41479 5.17226V15.7429C8.41479 16.3902 8.9783 16.9152 9.67382 16.9152C11.3933 16.9152 14.621 16.9152 17.7413 16.9152C18.4365 16.9152 19 16.3905 19 15.7429C19 8.94327 19 13.6569 19 6.68231C19 6.49848 18.9232 6.32554 18.7833 6.19564ZM17.4499 15.445C12.7969 15.445 14.7544 15.445 9.96464 15.445V5.47043H15.1697V6.7599C15.1697 7.21948 15.571 7.59341 16.0645 7.59341H17.4499V15.445Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                </button>
+                <button type="button" class="cex-icon-btn" data-cex-full aria-label="Full screen" aria-pressed="false" hidden>
+                  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M13.8167 4L20.0012 4V10.1836H17.6824V6.31884L13.8167 6.31884V4ZM4.00123 4H10.1839V6.31884H6.32007V10.1836H4.00123V4ZM6.31884 13.8161L6.31978 17.6812H10.1839V20H4.00151L4 13.8167L6.31884 13.8161ZM20 13.8161L20.0015 20H13.8167V17.6812H17.6821L17.6812 13.8167L20 13.8161Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div class="cex-body" data-part="code">
+              <div class="cex-panel" role="tabpanel" id="cex-gallery-panel-0" aria-labelledby="cex-gallery-tab-0">
+                <pre class="astro-code iron-code" style="background-color:transparent;color:var(--color-text-code-plain)" tabindex="0" aria-label="C# code" data-language="csharp"><code><span class="line"><span style="color:var(--color-text-code-keyword)">using</span><span style="color:var(--color-text-code-type)"> IronPdf</span><span style="color:var(--color-text-code-plain)">;</span></span>
+<span class="line"><br></span>
+<span class="line"><span style="color:var(--color-text-code-keyword)">var</span><span style="color:var(--color-text-code-plain)"> renderer = </span><span style="color:var(--color-text-code-keyword)">new</span><span style="color:var(--color-text-code-type)"> ChromePdfRenderer</span><span style="color:var(--color-text-code-plain)">();</span></span>
+<span class="line"><br></span>
+<span class="line"><span style="color:var(--color-text-code-keyword)">var</span><span style="color:var(--color-text-code-plain)"> pdfFromUrl = renderer.</span><span style="color:var(--color-text-code-type)">RenderUrlAsPdf</span><span style="color:var(--color-text-code-plain)">(</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">https://ironpdf.com/</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">);</span></span>
+<span class="line"><span style="color:var(--color-text-code-plain)">pdfFromUrl.</span><span style="color:var(--color-text-code-type)">SaveAs</span><span style="color:var(--color-text-code-plain)">(</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">website.pdf</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">);</span></span>
+<span class="line"><br></span>
+<span class="line"><span style="color:var(--color-text-code-keyword)">var</span><span style="color:var(--color-text-code-plain)"> pdfFromHtmlFile = renderer.</span><span style="color:var(--color-text-code-type)">RenderHtmlFileAsPdf</span><span style="color:var(--color-text-code-plain)">(</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">design.html</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">);</span></span>
+<span class="line"><span style="color:var(--color-text-code-plain)">pdfFromHtmlFile.</span><span style="color:var(--color-text-code-type)">SaveAs</span><span style="color:var(--color-text-code-plain)">(</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">markup.pdf</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">);</span></span>
+<span class="line"><br></span>
+<span class="line"><span style="color:var(--color-text-code-keyword)">var</span><span style="color:var(--color-text-code-plain)"> pdfFromHtmlString = renderer.</span><span style="color:var(--color-text-code-type)">RenderHtmlAsPdf</span><span style="color:var(--color-text-code-plain)">(</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">&#x3C;p>Hello World&#x3C;/p></span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">, </span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">C:/assets/</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">);</span></span>
+<span class="line"><span style="color:var(--color-text-code-plain)">pdfFromHtmlString.</span><span style="color:var(--color-text-code-type)">SaveAs</span><span style="color:var(--color-text-code-plain)">(</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">markup_with_assets.pdf</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">);</span></span></code></pre>
+              </div><div class="cex-panel" role="tabpanel" id="cex-gallery-panel-1" aria-labelledby="cex-gallery-tab-1" hidden>
+                <pre class="astro-code iron-code" style="background-color:transparent;color:var(--color-text-code-plain)" tabindex="0" aria-label="VB code" data-language="vb"><code><span class="line"><span style="color:var(--color-text-code-plain)">Imports IronPdf</span></span>
+<span class="line"><br></span>
+<span class="line"><span style="color:var(--color-text-code-keyword)">Dim</span><span style="color:var(--color-text-code-plain)"> renderer =</span><span style="color:var(--color-text-code-keyword)"> New </span><span style="color:var(--color-text-code-type)">ChromePdfRenderer</span><span style="color:var(--color-text-code-plain)">()</span></span>
+<span class="line"><br></span>
+<span class="line"><span style="color:var(--color-text-code-keyword)">Dim</span><span style="color:var(--color-text-code-plain)"> pdfFromUrl = renderer.</span><span style="color:var(--color-text-code-type)">RenderUrlAsPdf</span><span style="color:var(--color-text-code-plain)">(</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">https://ironpdf.com/</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">)</span></span>
+<span class="line"><span style="color:var(--color-text-code-plain)">pdfFromUrl.</span><span style="color:var(--color-text-code-type)">SaveAs</span><span style="color:var(--color-text-code-plain)">(</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">website.pdf</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">)</span></span>
+<span class="line"><br></span>
+<span class="line"><span style="color:var(--color-text-code-keyword)">Dim</span><span style="color:var(--color-text-code-plain)"> pdfFromHtmlFile = renderer.</span><span style="color:var(--color-text-code-type)">RenderHtmlFileAsPdf</span><span style="color:var(--color-text-code-plain)">(</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">design.html</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">)</span></span>
+<span class="line"><span style="color:var(--color-text-code-plain)">pdfFromHtmlFile.</span><span style="color:var(--color-text-code-type)">SaveAs</span><span style="color:var(--color-text-code-plain)">(</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">markup.pdf</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">)</span></span>
+<span class="line"><br></span>
+<span class="line"><span style="color:var(--color-text-code-keyword)">Dim</span><span style="color:var(--color-text-code-plain)"> pdfFromHtmlString = renderer.</span><span style="color:var(--color-text-code-type)">RenderHtmlAsPdf</span><span style="color:var(--color-text-code-plain)">(</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">&#x3C;p>Hello World&#x3C;/p></span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">, </span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">C:/assets/</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">)</span></span>
+<span class="line"><span style="color:var(--color-text-code-plain)">pdfFromHtmlString.</span><span style="color:var(--color-text-code-type)">SaveAs</span><span style="color:var(--color-text-code-plain)">(</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-string)">markup_with_assets.pdf</span><span style="color:var(--color-text-code-plain)">"</span><span style="color:var(--color-text-code-plain)">)</span></span></code></pre>
+              </div>
+            </div>
+            <div class="cex-foot" data-part="footer">
+              <div class="cex-install">
+                <span class="cex-badge">
+                  <span class="cex-badge-label">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.99877 2C2.73388 2 2.47984 2.10831 2.29253 2.30111C2.10523 2.49391 2 2.75539 2 3.02805C2 3.3007 2.10523 3.56219 2.29253 3.75499C2.47984 3.94779 2.73388 4.0561 2.99877 4.0561C3.26366 4.0561 3.5177 3.94779 3.70501 3.75499C3.89231 3.56219 3.99754 3.3007 3.99754 3.02805C3.99754 2.75539 3.89231 2.49391 3.70501 2.30111C3.5177 2.10831 3.26366 2 2.99877 2ZM7.58887 4.23366C6.77286 4.23407 5.9904 4.56798 5.41349 5.162C4.83658 5.75601 4.51243 6.56151 4.5123 7.40144V10.8327C4.5123 12.5826 5.89033 14 7.58937 14H10.9229C12.623 14 14 12.5821 14 10.8327V7.40144C14.0001 6.98547 13.9205 6.57355 13.7659 6.18922C13.6113 5.80489 13.3847 5.45567 13.0989 5.16151C12.8132 4.86735 12.474 4.634 12.1006 4.4748C11.7272 4.3156 11.3271 4.23366 10.9229 4.23366H7.58887ZM6.85035 5.67473C7.18141 5.67473 7.49892 5.8101 7.73302 6.05106C7.96711 6.29202 8.09863 6.61883 8.09863 6.9596C8.09863 7.30037 7.96711 7.62718 7.73302 7.86814C7.49892 8.1091 7.18141 8.24447 6.85035 8.24447C6.51929 8.24447 6.20178 8.1091 5.96769 7.86814C5.73359 7.62718 5.60208 7.30037 5.60208 6.9596C5.60208 6.61883 5.73359 6.29202 5.96769 6.05106C6.20178 5.8101 6.51929 5.67473 6.85035 5.67473ZM10.8344 8.84508C11.3643 8.84522 11.8725 9.06203 12.2471 9.44782C12.6217 9.8336 12.8321 10.3568 12.832 10.9022C12.8318 11.4477 12.6212 11.9707 12.2464 12.3563C11.8716 12.7419 11.3633 12.9584 10.8334 12.9583C10.3035 12.9582 9.79536 12.7414 9.42075 12.3556C9.23526 12.1646 9.08814 11.9378 8.98779 11.6883C8.88744 11.4387 8.83583 11.1713 8.83589 10.9012C8.83596 10.6311 8.8877 10.3637 8.98818 10.1142C9.08865 9.8647 9.23588 9.63801 9.42146 9.44709C9.79626 9.0615 10.3045 8.84495 10.8344 8.84508Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                    Downloads
+                  </span>
+                  <span class="cex-badge-count">14M</span>
+                </span>
+                <code class="cex-cmd" data-cex-cmd>PM &gt; Install-Package IronPdf</code>
+              </div>
+              <span class="tt show-on-hover cex-tip" aria-describedby="tt-demo-1">
+                <button type="button" class="cex-copy-install" data-cex-copy-install aria-label="Copy install command">
+                  <svg class="cex-icon-copy" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 15H10.8C10.47 15 10.2 14.73 10.2 14.4V4.79996C10.2 4.46996 10.47 4.19996 10.8 4.19996H15.8062C15.9637 4.19996 16.1175 4.26371 16.23 4.37621L18.4237 6.56996C18.5362 6.68246 18.6 6.83621 18.6 6.99371V14.4C18.6 14.73 18.33 15 18 15ZM10.8 16.8H18C19.3237 16.8 20.4 15.7237 20.4 14.4V6.99371C20.4 6.35621 20.1487 5.74496 19.6987 5.29496L17.5012 3.10121C17.0512 2.65121 16.4437 2.39996 15.8062 2.39996H10.8C9.47623 2.39996 8.39998 3.47621 8.39998 4.79996V14.4C8.39998 15.7237 9.47623 16.8 10.8 16.8ZM5.99998 7.19996C4.67623 7.19996 3.59998 8.27621 3.59998 9.59996V19.2C3.59998 20.5237 4.67623 21.6 5.99998 21.6H13.2C14.5237 21.6 15.6 20.5237 15.6 19.2V18.6H13.8V19.2C13.8 19.53 13.53 19.8 13.2 19.8H5.99998C5.66998 19.8 5.39998 19.53 5.39998 19.2V9.59996C5.39998 9.26996 5.66998 8.99996 5.99998 8.99996H6.59998V7.19996H5.99998Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                  <svg class="cex-icon-check" viewBox="-96 -64 640 640" aria-hidden="true"><path d="M434.8 70.1c14.3 10.4 17.5 30.4 7.1 44.7l-256 352c-5.5 7.6-14 12.3-23.4 13.1s-18.5-2.7-25.1-9.3l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l101.5 101.5 234-321.7c10.4-14.3 30.4-17.5 44.7-7.1z" fill="currentColor"></path></svg>
+                </button>
+                <span id="tt-demo-1" role="tooltip" class="tt-bubble left fit">
+                  <span class="tt-arrow arrow-right"></span>
+                  <!-- .tt-content holds the rounded, filled box; keeps the arrow un-clipped -->
+                  <span class="tt-content">
+                    <span class="tt-body" data-part="body">Copy NuGet Package</span>
+                  </span>
+                </span>
+              </span>
+              <script type="module">function e(e=document){e.querySelectorAll(`.tt.show-on-hover:not([data-tt-init])`).forEach(e=>{e.dataset.ttInit=`1`;let t=e.querySelector(`.tt-bubble`);if(!t)return;let n=null,r=()=>{n&&clearTimeout(n),t.classList.add(`js-open`)},i=()=>{n&&clearTimeout(n),n=setTimeout(()=>t.classList.remove(`js-open`),200)};e.addEventListener(`mouseenter`,r),e.addEventListener(`mouseleave`,i),e.addEventListener(`focusin`,r),e.addEventListener(`focusout`,i),e.addEventListener(`keydown`,e=>{e.key===`Escape`&&t.classList.contains(`js-open`)&&(n&&clearTimeout(n),t.classList.remove(`js-open`))})})}document.addEventListener(`DOMContentLoaded`,()=>e()),document.addEventListener(`astro:page-load`,()=>e());</script>
+            </div>
+            <span class="cex-status" role="status" aria-live="polite" data-cex-status></span>
+          </section>
+          <script type="module">var e=/^\s*PM\s*>\s*/;function t(e,t){let n=e.querySelector(`[data-cex-status]`);n&&(n.textContent=t,window.setTimeout(()=>{n.textContent===t&&(n.textContent=``)},2e3))}async function n(e,n){try{return await navigator.clipboard.writeText(n),t(e,`Copied`),!0}catch{return t(e,`Copy failed`),!1}}function r(t){if(t.dataset.cexReady)return;t.dataset.cexReady=``;let r=[...t.querySelectorAll(`[role="tab"]`)],i=[...t.querySelectorAll(`.cex-panel`)],a=(e,t)=>{r.forEach((t,n)=>{let r=n===e;t.setAttribute(`aria-selected`,String(r)),t.tabIndex=r?0:-1}),i.forEach((t,n)=>{t.hidden=n!==e}),t&&r[e]?.focus()};r.forEach((e,t)=>{e.addEventListener(`click`,()=>a(t,!1)),e.addEventListener(`keydown`,e=>{let n=r.length,i={ArrowRight:(t+1)%n,ArrowLeft:(t-1+n)%n,Home:0,End:n-1}[e.key];i!==void 0&&(e.preventDefault(),a(i,!0))})}),t.querySelector(`[data-cex-copy]`)?.addEventListener(`click`,()=>{let e=i.find(e=>!e.hidden)?.querySelectorAll(`.line`);e&&n(t,[...e].map(e=>e.textContent??``).join(`
+`))});let o=t.querySelector(`[data-cex-copy-install]`),s=t.querySelector(`.cex-tip [data-part="body"]`),c=s?.textContent??``,l;o?.addEventListener(`click`,async()=>{await n(t,(t.querySelector(`[data-cex-cmd]`)?.textContent??``).replace(e,``))&&(o.dataset.copied=``,s&&(s.textContent=`Copied!`),window.clearTimeout(l),l=window.setTimeout(()=>{delete o.dataset.copied,s&&(s.textContent=c)},2e3))});let u=t.querySelector(`[data-cex-full]`);u&&document.fullscreenEnabled&&(u.hidden=!1,u.addEventListener(`click`,()=>{document.fullscreenElement===t?document.exitFullscreen():t.requestFullscreen()}),document.addEventListener(`fullscreenchange`,()=>{let e=document.fullscreenElement===t;u.setAttribute(`aria-pressed`,String(e)),u.setAttribute(`aria-label`,e?`Exit full screen`:`Full screen`)}))}document.querySelectorAll(`[data-cex]`).forEach(r);</script>
+        </div>
+        <div class="gcard-meta">
+          <a class="gcard-name" href="component-codeexample.html"><i class="gcard-icon">💻</i>Code Example</a>
+          <p class="gcard-desc">A short program a reader can copy: a tab per language, numbered lines that scroll after nine, and the NuGet line that installs it.</p>
         </div>
       </article><article class="gcard">
         <div class="gcard-stage">
@@ -1405,22 +1501,21 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: var(--
         </div>
       </article><article class="gcard">
         <div class="gcard-stage">
-          <span class="tt show-on-hover" tabindex="0" aria-describedby="tt-demo-1">
+          <span class="tt show-on-hover" tabindex="0" aria-describedby="tt-demo-2">
             <button type="button" class="cursor-pointer inline-flex items-center justify-center font-sans no-underline border-solid outline-none rounded-full transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none whitespace-nowrap h-[var(--size-btn-sm)] border-[length:var(--border-width-1-5)] px-[calc(var(--spacing-md)-var(--border-width-1-5))] gap-micro text-btn-sm font-btn leading-btn-sm tracking-[0.4px] bg-button-outline text-on-tertiary border-border hover:bg-button-outline-hover hover:border-border-focused focus-visible:shadow-[var(--focus-ring-blue)]">
               Hover me
             </button>
-            <span id="tt-demo-1" role="tooltip" class="tt-bubble above">
+            <span id="tt-demo-2" role="tooltip" class="tt-bubble above">
               <span class="tt-arrow arrow-bottom"></span>
               <!-- .tt-content holds the rounded, filled box; keeps the arrow un-clipped -->
               <span class="tt-content">
                 <span class="tt-title">
                   Per-seat licensing
                 </span>
-                <span class="tt-body">Counts unique developers, not machines.</span>
+                <span class="tt-body" data-part="body">Counts unique developers, not machines.</span>
               </span>
             </span>
           </span>
-          <script type="module">function e(e=document){e.querySelectorAll(`.tt.show-on-hover:not([data-tt-init])`).forEach(e=>{e.dataset.ttInit=`1`;let t=e.querySelector(`.tt-bubble`);if(!t)return;let n=null,r=()=>{n&&clearTimeout(n),t.classList.add(`js-open`)},i=()=>{n&&clearTimeout(n),n=setTimeout(()=>t.classList.remove(`js-open`),200)};e.addEventListener(`mouseenter`,r),e.addEventListener(`mouseleave`,i),e.addEventListener(`focusin`,r),e.addEventListener(`focusout`,i),e.addEventListener(`keydown`,e=>{e.key===`Escape`&&t.classList.contains(`js-open`)&&(n&&clearTimeout(n),t.classList.remove(`js-open`))})})}document.addEventListener(`DOMContentLoaded`,()=>e()),document.addEventListener(`astro:page-load`,()=>e());</script>
         </div>
         <div class="gcard-meta">
           <a class="gcard-name" href="component-tooltip.html"><i class="gcard-icon">💬</i>Tooltip</a>

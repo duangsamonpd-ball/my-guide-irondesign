@@ -10,8 +10,242 @@
  * claim one selector, or if any selector starts with a bare tag — Astro
  * scoping makes both harmless in the component and neither is harmless here.
  *
- * 25 components with a <style> block.
+ * 26 components with a <style> block.
  */
+
+/* ── CodeExample ─────────────────────────────────────────────────
+   astro-components/components/CodeExample.astro */
+.cex {
+    --cex-line: calc(var(--leading-5) + 2 * var(--spacing-micro));  
+    --cex-gutter: 28px;  
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--rounded-xl);
+    background: var(--color-bg-code-block);
+    font-family: var(--font-sans);
+  }
+  .cex *, .cex *::before { box-sizing: border-box; }
+  .cex-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm) var(--spacing-md);
+    padding: var(--spacing-md) var(--spacing-md) var(--spacing-sm);  
+    box-shadow: inset 0 -1px 0 var(--transparent-white-10);
+  }
+  .cex-titlegroup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-sm) var(--spacing-md);
+    min-width: 0;
+  }
+  .cex-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin: 0;
+    color: var(--color-text-on-dark-heading);
+    font-size: var(--font-size-body-title);
+    line-height: var(--line-height-body-title);
+    font-weight: var(--fw-body-title);
+    letter-spacing: var(--letter-spacing-body-title);
+  }
+  .cex-logo { flex: none; width: 24px; height: 24px; }
+  .cex-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-micro);
+    height: 30px;  
+    padding: 0 var(--spacing-md);
+    border: var(--border-width-1-5) solid var(--neutral-500);
+    border-radius: var(--rounded-full);
+    color: var(--neutral-400);
+    font-size: var(--font-size-btn-sm);
+    line-height: var(--line-height-btn-sm);
+    font-weight: var(--fw-btn-sm);
+    letter-spacing: var(--letter-spacing-btn-sm);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+  }
+  .cex-demo:hover { color: var(--color-text-on-dark-body); border-color: var(--neutral-400); }
+  .cex-play { flex: none; width: 8px; height: 10px; color: var(--iron-green-500); }
+  .cex-all {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-micro);
+    color: var(--color-text-on-dark-body);
+    font-size: var(--font-size-caption-sm);
+    line-height: var(--line-height-caption-sm);
+    font-weight: var(--fw-caption-sm);
+    letter-spacing: var(--letter-spacing-caption-sm);
+    text-decoration: none;
+    transition: color var(--duration-fast) ease;
+  }
+  .cex-all:hover { color: var(--color-text-on-dark-heading); }
+  .cex-chevron { flex: none; width: 16px; height: 16px; }
+  .cex-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-micro) var(--spacing-md) 0;
+    background: var(--color-bg-code-block-stripe);
+    box-shadow: inset 0 -1px 0 var(--transparent-white-5);
+  }
+  .cex-tabs { display: flex; align-self: stretch; min-width: 0; overflow-x: auto; }
+  .cex-tab {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border: 0;
+    background: none;
+    color: var(--color-text-on-dark-heading);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-4);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .cex-tab[aria-selected="false"] { color: color-mix(in srgb, var(--color-text-on-dark-heading) 50%, transparent); }
+  .cex-tab[aria-selected="false"]:hover { color: color-mix(in srgb, var(--color-text-on-dark-heading) 75%, transparent); }
+  .cex-tab[aria-selected="true"] { box-shadow: inset 0 calc(-1 * var(--border-width-2)) 0 var(--color-accent-2); }
+  .cex-actions { display: flex; align-items: center; gap: var(--spacing-xs); padding-block: var(--spacing-micro); }
+  .cex-icon-btn {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--neutral-500);
+    cursor: pointer;
+    transition: color var(--duration-fast) ease;
+  }
+  .cex-icon-btn[hidden] { display: none; }
+  .cex-icon-btn:hover { color: var(--color-text-on-dark-body); }
+  .cex-body { padding: var(--spacing-md); }
+  .cex-panel[hidden] { display: none; }
+  .cex .astro-code {
+    margin: 0;
+    max-height: calc(9 * var(--cex-line));  
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-code);
+    line-height: var(--leading-5);
+    font-weight: var(--fw-code);
+    counter-reset: cex-line;
+  }
+  .cex .astro-code > code {
+    display: grid;
+    width: max-content;
+    min-width: 100%;
+    font: inherit;
+    overflow-wrap: normal;  
+  }
+  .cex .astro-code .line {
+    position: relative;
+    display: block;
+    min-height: var(--cex-line);
+    margin-left: calc(var(--cex-gutter) + var(--spacing-xs));
+    padding: var(--spacing-micro);
+    border-radius: var(--rounded-sm);
+    white-space: pre;
+    counter-increment: cex-line;
+  }
+  .cex .astro-code .line:nth-of-type(even) { background: var(--color-bg-code-block-stripe); }
+  .cex .astro-code .line::before {
+    content: counter(cex-line) ".";
+    position: absolute;
+    top: var(--spacing-micro);
+    left: calc(-1 * (var(--cex-gutter) + var(--spacing-xs)));
+    width: var(--cex-gutter);
+    text-align: right;
+    color: var(--color-text-code-line-number);
+    user-select: none;
+  }
+  .cex-foot { display: flex; }
+  .cex-install {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs) var(--spacing-sm);
+    min-width: 0;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--slate-100);
+  }
+  .cex-badge {
+    display: inline-flex;
+    overflow: hidden;
+    border-radius: var(--rounded-sm);
+    color: var(--color-text-on-dark-heading);
+    font-size: var(--font-size-caption-sm);
+    line-height: var(--line-height-caption-sm);
+    font-weight: var(--fw-caption-sm);
+    letter-spacing: var(--letter-spacing-caption-sm);
+    white-space: nowrap;
+  }
+  .cex-badge-label, .cex-badge-count {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-micro);
+    padding: 5px var(--spacing-xs);  
+  }
+  .cex-badge-label { background: var(--neutral-600); }
+  .cex-badge-label svg { width: 16px; height: 16px; }
+  .cex-badge-count { background: var(--iron-blue-700); }
+  .cex-cmd {
+    min-width: 0;
+    color: var(--color-text-on-light-body);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-code);
+    line-height: var(--line-height-code);
+    font-weight: var(--fw-code);
+    overflow-wrap: anywhere;
+  }
+  .cex-copy-install {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 48px;
+    padding: 0;
+    border: 0;
+    background: var(--color-button-secondary);
+    color: var(--color-text-on-dark-heading);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) ease;
+  }
+  .cex-copy-install:hover { background: var(--color-button-secondary-hover); }
+  .cex-copy-install svg { width: 24px; height: 24px; }
+  .cex-copy-install[data-copied],
+  .cex-copy-install[data-copied]:hover { background: var(--color-success-hover); }
+  .cex-copy-install .cex-icon-check,
+  .cex-copy-install[data-copied] .cex-icon-copy { display: none; }
+  .cex-copy-install[data-copied] .cex-icon-check { display: block; }
+  .cex .cex-foot > .cex-tip { display: flex; flex: none; }
+  .cex a:focus-visible,
+  .cex button:focus-visible,
+  .cex .astro-code:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+  .cex .cex-copy-install:focus-visible { outline-offset: -4px; }
+  .cex:fullscreen { border-radius: 0; }
+  .cex:fullscreen .cex-body { flex: 1 1 auto; min-height: 0; }
+  .cex:fullscreen .cex-panel, .cex:fullscreen .astro-code { height: 100%; max-height: none; }
+  .cex-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 
 /* ── FileUpload ──────────────────────────────────────────────────
    astro-components/components/FileUpload.astro */
@@ -776,6 +1010,7 @@
   .tt-bubble.has-link { text-align: left; }
   .tt-bubble.js-open { display: flex; }
   .tt-bubble.wide { width: 350px; }
+  .tt-bubble.fit { width: max-content; white-space: nowrap; }
   .tt-bubble.above { bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); }
   .tt-bubble.below { top: calc(100% + 10px); left: 50%; transform: translateX(-50%); }
   .tt-bubble.right { left: calc(100% + 10px); top: 50%; transform: translateY(-50%); }

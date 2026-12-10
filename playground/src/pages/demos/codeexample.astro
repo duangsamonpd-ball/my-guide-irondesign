@@ -1,0 +1,68 @@
+---
+/**
+ * Demo source for docs/component-codeexample.html.
+ *
+ * `preview` is Figma `Code example` 1921:519 with no props: the defaults ARE
+ * that frame. `figma` is the same card held to Figma's 800, which is where
+ * `@figma-size` measures it. `custom` is another product with three languages
+ * and a long line, so the sideways scroll is on the page; `bare` turns off the
+ * header and footer. Each demo passes its own `id`, because the ids come from
+ * the title and four cards share one page.
+ */
+import { CodeExample } from '@iron-software/astro-components';
+
+const barcodeCs = `using IronBarCode;
+
+// Read every barcode on the page, whatever its format
+var results = BarcodeReader.Read("shipping-label.png");
+foreach (var result in results)
+{
+    Console.WriteLine($"{result.BarcodeType}: {result.Value}");
+}
+
+var options = new BarcodeReaderOptions { Speed = ReadingSpeed.Balanced, ExpectMultipleBarcodes = true, ExpectBarcodeTypes = BarcodeEncoding.QRCode | BarcodeEncoding.Code128 };
+var many = BarcodeReader.Read("pallet.jpg", options);`;
+
+const barcodeVb = `Imports IronBarCode
+
+Dim results = BarcodeReader.Read("shipping-label.png")
+For Each result In results
+    Console.WriteLine($"{result.BarcodeType}: {result.Value}")
+Next`;
+
+const barcodeFs = `open IronBarCode
+
+let results = BarcodeReader.Read "shipping-label.png"
+for result in results do
+    printfn "%A: %s" result.BarcodeType result.Value`;
+---
+
+<html lang="en">
+  <body>
+    <div data-demo="preview">
+      <CodeExample id="cex-preview" />
+    </div>
+
+    <div data-demo="figma">
+      <CodeExample id="cex-figma" />
+    </div>
+
+    <div data-demo="custom">
+      <CodeExample
+        id="cex-custom"
+        title="Read barcodes"
+        installCommand="PM > Install-Package BarCode"
+        downloads="5M"
+        examples={[
+          { label: 'C#', lang: 'csharp', code: barcodeCs },
+          { label: 'VB', lang: 'vb', code: barcodeVb },
+          { label: 'F#', lang: 'fsharp', code: barcodeFs },
+        ]}
+      />
+    </div>
+
+    <div data-demo="bare">
+      <CodeExample id="cex-bare" showHeader={false} showFooter={false} examples={[{ label: 'C#', lang: 'csharp', code: `var pdf = new ChromePdfRenderer().RenderHtmlAsPdf("<h1>Hello</h1>");\npdf.SaveAs("hello.pdf");` }]} />
+    </div>
+  </body>
+</html>

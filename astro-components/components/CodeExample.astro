@@ -1,0 +1,611 @@
+---
+/**
+ * A code example card — a title and its links, a tab per language, the code
+ * with line numbers, and the NuGet install line under it. Built to Figma
+ * `Code example` `1921:519` (audited and rebuilt 2026-12-10); every default is
+ * that frame's copy, so `<CodeExample />` alone renders it.
+ *
+ * FIXED-DARK. The card is `--color-bg-code-block` in both themes and nothing on
+ * it flips under `.dark` (the footer's install bar is a fixed LIGHT band inside
+ * it, so its text takes `--color-text-on-light-body`).
+ *
+ * THE CODE is a string per language, highlighted at build time by Shiki through
+ * Astro's own `Code` component, with a theme whose every colour is a token —
+ * `--color-text-code-{keyword,type,string,plain}`. Figma's `Code lines` slot is
+ * this component's `examples` prop: one entry per tab, any number of lines.
+ * Line numbers come from a CSS counter, so they are never selected or copied,
+ * and every second line wears the stripe. Figma draws no comment colour; a
+ * comment takes the line-number grey (6.94:1) until one is ruled.
+ *
+ * THE VIEWPORT shows nine lines — 9 × 28 = 252, Ball's ruling — and scrolls
+ * both ways. A long line scrolls sideways and never wraps, so numbers stay
+ * aligned with their lines. The stripes run the width of the widest line.
+ *
+ * Deliberate, all Ball 2026-12-10: the Online demo pill is 30 tall and belongs
+ * to this component (not a `Button`: those are 36/48/56); the header is padded
+ * 16 above and 12 below; the chevron is `chevronDown` turned right.
+ *
+ * Behaviour: the tabs are an ARIA tablist (arrow keys, Home, End); both copy
+ * buttons announce "Copied" through one polite status; Full screen uses the
+ * Fullscreen API and is hidden where the browser has none. The install copy
+ * drops a leading `PM >` prompt, which is not part of the command.
+ *
+ * @figma-size card
+ *   node   1921:519
+ *   frame  Code example
+ *   page   component-codeexample.html
+ *   region figma
+ *   select .cex
+ *   at     1440
+ *   height 428
+ *   why    header 58 + tab bar 36 + code 16 + nine lines of 28 + 16 + footer 50
+ */
+import { Code } from 'astro:components';
+import { icons } from '../icons';
+import Tooltip from './Tooltip.astro';
+
+export interface CodeExampleTab {
+  /** The tab's label — `C#`, `VB`. */
+  label: string;
+  /** A Shiki language id — `csharp`, `vb`, `fsharp`, `powershell`, … */
+  lang: string;
+  /** The code. Leading and trailing blank lines are trimmed. */
+  code: string;
+}
+
+interface Props {
+  /** The card's title. */
+  title?: string;
+  /** One tab per language, in order. */
+  examples?: CodeExampleTab[];
+  /** Which tab is open first, 0-based. */
+  active?: number;
+  /** Where the Online demo pill goes. */
+  demoHref?: string;
+  /** The pill's text. Empty hides the pill. */
+  demoLabel?: string;
+  /** Where the link at the top right goes. */
+  allHref?: string;
+  /** That link's text. Empty hides it. */
+  allLabel?: string;
+  /** The install line, as shown. A leading `PM >` prompt is not copied. Empty hides the footer. */
+  installCommand?: string;
+  /** The download count in the badge. Empty hides the badge. */
+  downloads?: string;
+  /** Show the title row. */
+  showHeader?: boolean;
+  /** Show the tab bar with its copy and full-screen buttons. */
+  showTabs?: boolean;
+  /** Show the install line. */
+  showFooter?: boolean;
+  /** The title's heading level. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** Prefix for the ids the tabs and panels use. Defaults to one made from `title`; set it when two cards on a page share a title. */
+  id?: string;
+  /** Extra classes on the outermost element, after the component's own. */
+  class?: string;
+}
+
+const CSHARP = `using IronPdf;
+
+var renderer = new ChromePdfRenderer();
+
+var pdfFromUrl = renderer.RenderUrlAsPdf("https://ironpdf.com/");
+pdfFromUrl.SaveAs("website.pdf");
+
+var pdfFromHtmlFile = renderer.RenderHtmlFileAsPdf("design.html");
+pdfFromHtmlFile.SaveAs("markup.pdf");
+
+var pdfFromHtmlString = renderer.RenderHtmlAsPdf("<p>Hello World</p>", "C:/assets/");
+pdfFromHtmlString.SaveAs("markup_with_assets.pdf");`;
+
+const VB = `Imports IronPdf
+
+Dim renderer = New ChromePdfRenderer()
+
+Dim pdfFromUrl = renderer.RenderUrlAsPdf("https://ironpdf.com/")
+pdfFromUrl.SaveAs("website.pdf")
+
+Dim pdfFromHtmlFile = renderer.RenderHtmlFileAsPdf("design.html")
+pdfFromHtmlFile.SaveAs("markup.pdf")
+
+Dim pdfFromHtmlString = renderer.RenderHtmlAsPdf("<p>Hello World</p>", "C:/assets/")
+pdfFromHtmlString.SaveAs("markup_with_assets.pdf")`;
+
+/** Figma's frame: IronPDF's HTML to PDF in C# and VB. */
+const defaultExamples: CodeExampleTab[] = [
+  { label: 'C#', lang: 'csharp', code: CSHARP },
+  { label: 'VB', lang: 'vb', code: VB },
+];
+
+const {
+  title = 'HTML to PDF',
+  examples = defaultExamples,
+  active = 0,
+  demoHref = '#',
+  demoLabel = 'Online Demo',
+  allHref = '#',
+  allLabel = 'See All Code Examples',
+  installCommand = 'PM > Install-Package IronPdf',
+  downloads = '14M',
+  showHeader = true,
+  showTabs = true,
+  showFooter = true,
+  headingLevel = 3,
+  id,
+  class: className,
+} = Astro.props;
+
+/* Every colour is a token. A more specific scope wins in Shiki, so the operator
+   and variable rules undo the broad keyword / entity ones. */
+const theme = {
+  name: 'iron-code',
+  type: 'dark' as const,
+  colors: { 'editor.foreground': 'var(--color-text-code-plain)', 'editor.background': 'transparent' },
+  tokenColors: [
+    { scope: ['keyword', 'storage', 'storage.type', 'storage.modifier', 'constant.language'], settings: { foreground: 'var(--color-text-code-keyword)' } },
+    { scope: ['keyword.operator', 'punctuation'], settings: { foreground: 'var(--color-text-code-plain)' } },
+    { scope: ['keyword.operator.expression'], settings: { foreground: 'var(--color-text-code-keyword)' } },  /* new, typeof, nameof: words, not symbols */
+    { scope: ['entity.name', 'support.type', 'support.class', 'support.function'], settings: { foreground: 'var(--color-text-code-type)' } },
+    { scope: ['entity.name.variable', 'variable'], settings: { foreground: 'var(--color-text-code-plain)' } },
+    { scope: ['string', 'constant.character'], settings: { foreground: 'var(--color-text-code-string)' } },
+    { scope: ['comment'], settings: { foreground: 'var(--color-text-code-line-number)' } },
+  ],
+};
+
+/* A blank line is an empty block, and a browser copies an empty block as
+   NOTHING: drag-selecting the C# demo pasted 9 lines of 11. A <br> keeps the line
+   in a selection and adds nothing to textContent, which the copy button reads.
+   The type is written out because hast is not a dependency this package declares. */
+const keepBlankLines = {
+  line(node: { children: unknown[] }) {
+    if (node.children.length === 0) node.children.push({ type: 'element', tagName: 'br', properties: {}, children: [] });
+  },
+};
+
+/* The copy-install tooltip's two texts. The script swaps the first for the
+   second for as long as the button shows the copied state. */
+const copyTip = 'Copy NuGet Package';
+
+/* Deterministic, so the same props render the same HTML on every build. */
+const uid = id ?? `cex-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+const open = Math.min(Math.max(active, 0), examples.length - 1);
+const Heading = `h${headingLevel}` as "h2" | "h3" | "h4" | "h5" | "h6";
+const hasFooter = showFooter && installCommand !== '';
+---
+<section class:list={['cex', className]} data-cex aria-labelledby={showHeader ? `${uid}-title` : undefined} aria-label={showHeader ? undefined : title}>
+  {showHeader && (
+    <div class="cex-head" data-part="header">
+      <div class="cex-titlegroup">
+        <Heading class="cex-title" id={`${uid}-title`}>
+          <svg class="cex-logo" viewBox={icons.visualStudio.viewBox} aria-hidden="true"><path d={icons.visualStudio.path} fill="currentColor" /></svg>
+          {title}
+        </Heading>
+        {demoLabel && (
+          <a class="cex-demo" href={demoHref} data-part="demo">
+            <svg class="cex-play" viewBox={icons.play.viewBox} aria-hidden="true"><path d={icons.play.path} fill="currentColor" fill-rule="evenodd" /></svg>
+            {demoLabel}
+          </a>
+        )}
+      </div>
+      {allLabel && (
+        <a class="cex-all" href={allHref} data-part="all">
+          {allLabel}
+          <svg class="cex-chevron" viewBox={icons.chevronRight.viewBox} aria-hidden="true"><path d={icons.chevronRight.path} fill="currentColor" /></svg>
+        </a>
+      )}
+    </div>
+  )}
+
+  {showTabs && (
+    <div class="cex-bar" data-part="tabs">
+      <div class="cex-tabs" role="tablist" aria-label="Language">
+        {examples.map((ex, i) => (
+          <button
+            type="button"
+            class="cex-tab"
+            role="tab"
+            id={`${uid}-tab-${i}`}
+            aria-controls={`${uid}-panel-${i}`}
+            aria-selected={i === open ? 'true' : 'false'}
+            tabindex={i === open ? 0 : -1}
+          >{ex.label}</button>
+        ))}
+      </div>
+      <div class="cex-actions">
+        <button type="button" class="cex-icon-btn" data-cex-copy aria-label="Copy code">
+          <svg viewBox={icons.copyCode.viewBox} width="23" height="24" aria-hidden="true"><path d={icons.copyCode.path} fill="currentColor" fill-rule="evenodd" /></svg>
+        </button>
+        <button type="button" class="cex-icon-btn" data-cex-full aria-label="Full screen" aria-pressed="false" hidden>
+          <svg viewBox={icons.expand.viewBox} width="24" height="24" aria-hidden="true"><path d={icons.expand.path} fill="currentColor" fill-rule="evenodd" /></svg>
+        </button>
+      </div>
+    </div>
+  )}
+
+  <div class="cex-body" data-part="code">
+    {examples.map((ex, i) => (
+      <div
+        class="cex-panel"
+        role={showTabs ? 'tabpanel' : undefined}
+        id={`${uid}-panel-${i}`}
+        aria-labelledby={showTabs ? `${uid}-tab-${i}` : undefined}
+        hidden={i !== open}
+      >
+        <Code code={ex.code.replace(/^\s*\n|\s+$/g, '')} lang={ex.lang as any} theme={theme} transformers={[keepBlankLines as any]} wrap={null} aria-label={`${ex.label} code`} />
+      </div>
+    ))}
+  </div>
+
+  {hasFooter && (
+    <div class="cex-foot" data-part="footer">
+      <div class="cex-install">
+        {downloads && (
+          <span class="cex-badge">
+            <span class="cex-badge-label">
+              <svg viewBox={icons.nugetBadge.viewBox} aria-hidden="true"><path d={icons.nugetBadge.path} fill="currentColor" fill-rule="evenodd" /></svg>
+              Downloads
+            </span>
+            <span class="cex-badge-count">{downloads}</span>
+          </span>
+        )}
+        <code class="cex-cmd" data-cex-cmd>{installCommand}</code>
+      </div>
+      {/* Figma `_Copy install` 1938:203, State=Default|Hover|Pressed. The bubble is
+          the DS Tooltip at `left`: centred above, it hung 69px past the card. */}
+      <Tooltip class="cex-tip" body={copyTip} placement="left" fit focusable={false}>
+        <button type="button" class="cex-copy-install" data-cex-copy-install aria-label="Copy install command">
+          <svg class="cex-icon-copy" viewBox={icons.copyInstall.viewBox} aria-hidden="true"><path d={icons.copyInstall.path} fill="currentColor" fill-rule="evenodd" /></svg>
+          <svg class="cex-icon-check" viewBox="-96 -64 640 640" aria-hidden="true"><path d={icons.check.path} fill="currentColor" /></svg>
+        </button>
+      </Tooltip>
+    </div>
+  )}
+
+  <span class="cex-status" role="status" aria-live="polite" data-cex-status></span>
+</section>
+
+<script>
+  const PROMPT = /^\s*PM\s*>\s*/;
+
+  function announce(root: HTMLElement, text: string) {
+    const status = root.querySelector<HTMLElement>('[data-cex-status]');
+    if (!status) return;
+    status.textContent = text;
+    window.setTimeout(() => { if (status.textContent === text) status.textContent = ''; }, 2000);
+  }
+
+  async function copy(root: HTMLElement, text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      announce(root, 'Copied');
+      return true;
+    } catch {
+      announce(root, 'Copy failed');
+      return false;
+    }
+  }
+
+  function init(root: HTMLElement) {
+    if (root.dataset.cexReady) return;
+    root.dataset.cexReady = '';
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('.cex-panel')];
+
+    const select = (i: number, focus: boolean) => {
+      tabs.forEach((t, j) => {
+        const on = j === i;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach((p, j) => { p.hidden = j !== i; });
+      if (focus) tabs[i]?.focus();
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i, false));
+      tab.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        const to = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        select(to, true);
+      });
+    });
+
+    root.querySelector('[data-cex-copy]')?.addEventListener('click', () => {
+      /* Join the lines, not code.textContent: whitespace BETWEEN Shiki's line
+         spans is markup (a re-indenting build adds to it), not code. */
+      const lines = panels.find((p) => !p.hidden)?.querySelectorAll('.line');
+      if (lines) copy(root, [...lines].map((l) => l.textContent ?? '').join('\n'));
+    });
+
+    const install = root.querySelector<HTMLButtonElement>('[data-cex-copy-install]');
+    const tipBody = root.querySelector<HTMLElement>('.cex-tip [data-part="body"]');
+    const tipText = tipBody?.textContent ?? '';
+    let copiedTimer: number | undefined;
+    install?.addEventListener('click', async () => {
+      const cmd = root.querySelector('[data-cex-cmd]')?.textContent ?? '';
+      if (!(await copy(root, cmd.replace(PROMPT, '')))) return;
+      /* Figma's State=Pressed: green with a check, and the tooltip says so. */
+      install.dataset.copied = '';
+      if (tipBody) tipBody.textContent = 'Copied!';
+      window.clearTimeout(copiedTimer);
+      copiedTimer = window.setTimeout(() => {
+        delete install.dataset.copied;
+        if (tipBody) tipBody.textContent = tipText;
+      }, 2000);
+    });
+
+    const full = root.querySelector<HTMLButtonElement>('[data-cex-full]');
+    if (full && document.fullscreenEnabled) {
+      full.hidden = false;
+      full.addEventListener('click', () => {
+        if (document.fullscreenElement === root) document.exitFullscreen();
+        else root.requestFullscreen();
+      });
+      document.addEventListener('fullscreenchange', () => {
+        const on = document.fullscreenElement === root;
+        full.setAttribute('aria-pressed', String(on));
+        full.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+      });
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-cex]').forEach(init);
+</script>
+
+<style is:global>
+  .cex {
+    --cex-line: calc(var(--leading-5) + 2 * var(--spacing-micro));  /* a row: 20 + 4 + 4 = 28 */
+    --cex-gutter: 28px;  /* the number column — raw, deliberate: fits "99." in Roboto Mono 14 (25.2) */
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--rounded-xl);
+    background: var(--color-bg-code-block);
+    font-family: var(--font-sans);
+  }
+  .cex *, .cex *::before { box-sizing: border-box; }
+
+  /* ── Header ── */
+  .cex-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm) var(--spacing-md);
+    padding: var(--spacing-md) var(--spacing-md) var(--spacing-sm);  /* 16 / 12 below, deliberate */
+    /* Figma's strokes are INSIDE and take no height; a border would add 1px here,
+       1 under the tab bar and 2 under the open tab (432 against the frame's 428). */
+    box-shadow: inset 0 -1px 0 var(--transparent-white-10);
+  }
+  .cex-titlegroup {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-sm) var(--spacing-md);
+    min-width: 0;
+  }
+  .cex-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin: 0;
+    color: var(--color-text-on-dark-heading);
+    font-size: var(--font-size-body-title);
+    line-height: var(--line-height-body-title);
+    font-weight: var(--fw-body-title);
+    letter-spacing: var(--letter-spacing-body-title);
+  }
+  .cex-logo { flex: none; width: 24px; height: 24px; }
+  .cex-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-micro);
+    height: 30px;  /* deliberate, this component only (Ball, 2026-12-10) */
+    padding: 0 var(--spacing-md);
+    border: var(--border-width-1-5) solid var(--neutral-500);
+    border-radius: var(--rounded-full);
+    color: var(--neutral-400);
+    font-size: var(--font-size-btn-sm);
+    line-height: var(--line-height-btn-sm);
+    font-weight: var(--fw-btn-sm);
+    letter-spacing: var(--letter-spacing-btn-sm);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+  }
+  .cex-demo:hover { color: var(--color-text-on-dark-body); border-color: var(--neutral-400); }
+  .cex-play { flex: none; width: 8px; height: 10px; color: var(--iron-green-500); }
+  .cex-all {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-micro);
+    color: var(--color-text-on-dark-body);
+    font-size: var(--font-size-caption-sm);
+    line-height: var(--line-height-caption-sm);
+    font-weight: var(--fw-caption-sm);
+    letter-spacing: var(--letter-spacing-caption-sm);
+    text-decoration: none;
+    transition: color var(--duration-fast) ease;
+  }
+  .cex-all:hover { color: var(--color-text-on-dark-heading); }
+  .cex-chevron { flex: none; width: 16px; height: 16px; }
+
+  /* ── Tab bar ── */
+  .cex-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-lg);
+    padding: var(--spacing-micro) var(--spacing-md) 0;
+    background: var(--color-bg-code-block-stripe);
+    box-shadow: inset 0 -1px 0 var(--transparent-white-5);
+  }
+  .cex-tabs { display: flex; align-self: stretch; min-width: 0; overflow-x: auto; }
+  .cex-tab {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border: 0;
+    background: none;
+    color: var(--color-text-on-dark-heading);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-4);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  /* Figma: the inactive label at opacity-50 (5.37:1 on the bar); hover is not drawn, 75 is ours */
+  .cex-tab[aria-selected="false"] { color: color-mix(in srgb, var(--color-text-on-dark-heading) 50%, transparent); }
+  .cex-tab[aria-selected="false"]:hover { color: color-mix(in srgb, var(--color-text-on-dark-heading) 75%, transparent); }
+  .cex-tab[aria-selected="true"] { box-shadow: inset 0 calc(-1 * var(--border-width-2)) 0 var(--color-accent-2); }
+  .cex-actions { display: flex; align-items: center; gap: var(--spacing-xs); padding-block: var(--spacing-micro); }
+  .cex-icon-btn {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--neutral-500);
+    cursor: pointer;
+    transition: color var(--duration-fast) ease;
+  }
+  .cex-icon-btn[hidden] { display: none; }
+  .cex-icon-btn:hover { color: var(--color-text-on-dark-body); }
+
+  /* ── Code ── */
+  .cex-body { padding: var(--spacing-md); }
+  .cex-panel[hidden] { display: none; }
+  .cex .astro-code {
+    margin: 0;
+    max-height: calc(9 * var(--cex-line));  /* nine lines, Ball's ruling; scrolls both ways */
+    overflow: auto;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-code);
+    line-height: var(--leading-5);
+    font-weight: var(--fw-code);
+    counter-reset: cex-line;
+  }
+  .cex .astro-code > code {
+    display: grid;
+    width: max-content;
+    min-width: 100%;
+    font: inherit;
+    overflow-wrap: normal;  /* a page's bare `code { overflow-wrap }` must not reach a line */
+  }
+  .cex .astro-code .line {
+    position: relative;
+    display: block;
+    min-height: var(--cex-line);
+    margin-left: calc(var(--cex-gutter) + var(--spacing-xs));
+    padding: var(--spacing-micro);
+    border-radius: var(--rounded-sm);
+    white-space: pre;
+    counter-increment: cex-line;
+  }
+  .cex .astro-code .line:nth-of-type(even) { background: var(--color-bg-code-block-stripe); }
+  .cex .astro-code .line::before {
+    content: counter(cex-line) ".";
+    position: absolute;
+    top: var(--spacing-micro);
+    left: calc(-1 * (var(--cex-gutter) + var(--spacing-xs)));
+    width: var(--cex-gutter);
+    text-align: right;
+    color: var(--color-text-code-line-number);
+    user-select: none;
+  }
+
+  /* ── Footer — a fixed light install bar inside the dark card ── */
+  .cex-foot { display: flex; }
+  .cex-install {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs) var(--spacing-sm);
+    min-width: 0;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--slate-100);
+  }
+  .cex-badge {
+    display: inline-flex;
+    overflow: hidden;
+    border-radius: var(--rounded-sm);
+    color: var(--color-text-on-dark-heading);
+    font-size: var(--font-size-caption-sm);
+    line-height: var(--line-height-caption-sm);
+    font-weight: var(--fw-caption-sm);
+    letter-spacing: var(--letter-spacing-caption-sm);
+    white-space: nowrap;
+  }
+  .cex-badge-label, .cex-badge-count {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-micro);
+    padding: 5px var(--spacing-xs);  /* 26 tall: 16 + 5 + 5 */
+  }
+  .cex-badge-label { background: var(--neutral-600); }
+  .cex-badge-label svg { width: 16px; height: 16px; }
+  .cex-badge-count { background: var(--iron-blue-700); }
+  .cex-cmd {
+    min-width: 0;
+    color: var(--color-text-on-light-body);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-code);
+    line-height: var(--line-height-code);
+    font-weight: var(--fw-code);
+    overflow-wrap: anywhere;
+  }
+  .cex-copy-install {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 48px;
+    padding: 0;
+    border: 0;
+    background: var(--color-button-secondary);
+    color: var(--color-text-on-dark-heading);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) ease;
+  }
+  .cex-copy-install:hover { background: var(--color-button-secondary-hover); }
+  .cex-copy-install svg { width: 24px; height: 24px; }
+  /* Figma State=Pressed: --color-success-hover, iron-green/600. The live site's
+     #7BBFA2 is off the palette, and green/500 under a white check is 2.17:1,
+     below 1.4.11's 3:1; this is 3.12:1 (Ball, 2026-12-10). */
+  .cex-copy-install[data-copied],
+  .cex-copy-install[data-copied]:hover { background: var(--color-success-hover); }
+  .cex-copy-install .cex-icon-check,
+  .cex-copy-install[data-copied] .cex-icon-copy { display: none; }
+  .cex-copy-install[data-copied] .cex-icon-check { display: block; }
+  /* Tooltip's wrapper is the footer's flex item now, so it must stretch to the
+     footer's height as the bare button did. */
+  .cex .cex-foot > .cex-tip { display: flex; flex: none; }
+
+  /* ── Focus, everywhere a key can land ── */
+  .cex a:focus-visible,
+  .cex button:focus-visible,
+  .cex .astro-code:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+  .cex .cex-copy-install:focus-visible { outline-offset: -4px; }
+
+  /* ── Full screen: the code takes the height that is left ── */
+  .cex:fullscreen { border-radius: 0; }
+  .cex:fullscreen .cex-body { flex: 1 1 auto; min-height: 0; }
+  .cex:fullscreen .cex-panel, .cex:fullscreen .astro-code { height: 100%; max-height: none; }
+
+  .cex-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

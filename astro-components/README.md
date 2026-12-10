@@ -37,8 +37,8 @@ this package right now, and they do not have the same requirements:
 
 | | Styled by | You need |
 |---|---|---|
-| **Converted** (16 of 26) | Tailwind utility classes | Tailwind, or the pre-compiled stylesheet |
-| **Not yet converted** (10 of 26) | their own scoped `<style>` | the tokens, nothing else |
+| **Converted** (16 of 27) | Tailwind utility classes | Tailwind, or the pre-compiled stylesheet |
+| **Not yet converted** (11 of 27) | their own scoped `<style>` | the tokens, nothing else |
 
 Every converted component's section below carries a **Needs Tailwind** note, and
 `npm run check:exports` fails if one is missing or stale — the list above is not
@@ -567,7 +567,7 @@ The class strings live in `table.ts`, not in the component, because **every tabl
 </Tooltip>
 ```
 
-Props: `variant` (`default` | `action`, default `default`), `title` (omit for the compact, title-less variant), `icon` (a name from `../icons`), `body` (required), `linkHref`, `linkText`, `placement` (`above` | `below` | `left` | `right`, default `above`), `wide` (widens the bubble for longer copy), `class`. The trigger is whatever you put in the default slot.
+Props: `variant` (`default` | `action`, default `default`), `title` (omit for the compact, title-less variant), `icon` (a name from `../icons`), `body` (required), `linkHref`, `linkText`, `placement` (`above` | `below` | `left` | `right`, default `above`), `wide` (widens the bubble for longer copy), `fit` (the bubble takes the width of its one line, for a short label), `focusable` (default `true`; pass `false` when the trigger is already a button or link, so the control keeps one tab stop), `class`. The trigger is whatever you put in the default slot. The body publishes `data-part="body"`, so a composer can change its words without reaching for Tooltip's classes; CodeExample does that for "Copied!".
 
 `variant` is Figma's own axis. `action` left-aligns the bubble and opens the
 title's icon slot; `default` centres everything and draws no icon. **A tooltip
@@ -823,6 +823,28 @@ Props: `product` (Logo's short key, default `'pdf'`), `productName` (the coloure
 Slots: `col-<n>` (1-based, or the column's own `slot` name) replaces that column's links and keeps its heading. Pass `<li>` elements, which are styled like the generated links because the stylesheet is global. `logo` replaces the lockup.
 
 The default columns are `productFooterMenuColumns` in `nav-content.ts`. Links are `text/default/link`'s Default value, `--color-secondary` (#2693EC, 5.52:1 on the band), and hover to `--color-primary`. The `tone: 'primary'` link is pink at rest and on hover: 3.81:1, below AA, kept by Ball's ruling of 2026-12-07. The rule under the tagline is Figma's `Rainbow` component (`1506:3307`), drawn as a gradient over its twelve palette steps.
+
+### `CodeExample.astro`
+
+A code example card, from Figma `Code example` (`1921:519`): a title with an Online demo pill and a link to every example, a tab per language, the code with line numbers, and the NuGet install line. It is fixed-dark and does not follow the theme. With no props it renders the frame, IronPDF's HTML to PDF in C# and VB:
+
+```astro
+<CodeExample
+  title="Read a barcode"
+  demoHref="/demos/barcode/"
+  allHref="/examples/"
+  installCommand="PM > Install-Package BarCode"
+  downloads="5M"
+  examples={[
+    { label: 'C#', lang: 'csharp', code: `var result = BarcodeReader.Read("barcode.png");` },
+    { label: 'VB', lang: 'vb', code: `Dim result = BarcodeReader.Read("barcode.png")` },
+  ]}
+/>
+```
+
+Props: `title` (default `'HTML to PDF'`), `examples` (`{ label, lang, code }[]`, one tab each; `lang` is any Shiki language id), `active` (the tab open first, 0-based), `demoHref` / `demoLabel` (the pill; an empty label hides it), `allHref` / `allLabel` (the link at the top right; an empty label hides it), `installCommand` (an empty string hides the footer), `downloads` (the badge's count; empty hides the badge), `showHeader`, `showTabs`, `showFooter` (Figma's three booleans), `headingLevel` (the title's, default 3), `id` (the prefix for the tab and panel ids; set it when two cards on a page share a title), `class`.
+
+The code is highlighted at build time by Shiki, through Astro's own `Code` component, with a theme whose colours are the `--color-text-code-*` tokens. Figma's `Code lines` slot is `examples` here. Nine lines show (252px) and the rest scroll, both ways; a long line never wraps. Line numbers are a CSS counter, so they are never copied. Copy code copies the open tab, Copy install command drops a leading `PM >` prompt, and both announce "Copied". Full screen uses the Fullscreen API and is hidden where the browser has none.
 
 ### `Logo.astro`
 
@@ -1307,7 +1329,7 @@ survives a third option; `filled={true}` does not.
 ### Defaults and required props
 
 - **Give every prop a default that has an obvious "plain" value**, in the
-  destructure rather than the interface. Only 11 of 26 components take a required
+  destructure rather than the interface. Only 11 of 27 components take a required
   prop at all, and each one is genuinely un-defaultable content: `Notice.title`,
   `Select.options`, `Radio.name`/`value`, `TextLink.href`, `Footer.products`,
   `Tooltip.body`, `VideoThumbnail.label`, `PasswordChecklist.for`, `Breadcrumb.items`, and the card components' labels.
@@ -1416,11 +1438,11 @@ There's no permanent Astro app in this repo to preview against. Before committin
 
 For a refactor that is meant to change nothing — the `icons.ts` extraction was one — save the rendered HTML **before** the change and diff it after. Two ids regenerate on every build and will always differ: `Select`'s `randomUUID()` and `Checkbox`'s `Math.random()` fallback. Normalise those two, and the rest of the document should match byte for byte.
 
-## 26 components ported
+## 27 components ported
 
 Button, NugetButton, TextLink, Prose, Input, PasswordChecklist, Textarea, FileUpload, Select, Checkbox,
 Radio, Badge, Notice, Table, Tooltip, FlyoutMenu, Product Footer, FooterBar, FormCard,
-TrialKeyCard, VideoThumbnail, Logo, TopNav, ProductMenu, SiteHeader, Breadcrumb and ProductFooterMenu are all available. `TopNav` + `ProductMenu` inside `SiteHeader` are the full
+TrialKeyCard, VideoThumbnail, Logo, TopNav, ProductMenu, SiteHeader, Breadcrumb, ProductFooterMenu and CodeExample are all available. `TopNav` + `ProductMenu` inside `SiteHeader` are the full
 two-bar site header, and `Footer` + `FooterBar` the full two-band site footer. If
 the design system docs (`docs/component-*.html`) gain a new
 variant or pattern, check it here too — the docs' own Code-tab samples have

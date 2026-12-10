@@ -142,7 +142,7 @@ function extractRegion(html, name) {
  */
 function normalise(html, seen) {
   const scripts = [];
-  let out = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (block) => {
+  let out = html.replace(/<(script|pre)\b[^>]*>[\s\S]*?<\/\1>/gi, (block) => {
     scripts.push(block);
     return `\n__DEMO_SCRIPT_${scripts.length - 1}__\n`;
   });
@@ -160,8 +160,13 @@ function normalise(html, seen) {
   return reindent(out).flatMap((line) => {
     const placeholder = line.match(/^(\s*)__DEMO_SCRIPT_(\d+)__$/);
     if (!placeholder) return [line];
+    // Restored VERBATIM: only the first line is indented. Every newline inside a
+    // script or a <pre> is content. Indenting after it put 8 spaces into a
+    // minified `join(`<newline>`)`, so CodeExample's copy button on its docs page
+    // (and only there) pasted every line after the first indented. It also
+    // indented a <pre>'s code. Measured 2026-12-10.
     const [, indent, index] = placeholder;
-    return scripts[Number(index)].split('\n').map((l) => indent + l);
+    return [indent + scripts[Number(index)]];
   });
 }
 

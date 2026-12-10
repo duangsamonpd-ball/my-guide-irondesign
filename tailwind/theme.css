@@ -371,6 +371,11 @@
   --color-text-on-dark-body: var(--neutral-200); /* #E5E5E5 — neutral/200 — body copy on any dark surface */
   --color-text-on-light-heading: var(--neutral-900); /* #171717 — headings on a fixed light surface; also a solid badge on a LIGHT fill: success 8.25:1, warning 9.02:1, info 5.52:1 (white there is 2.17/1.99/3.25 — fails AA) */
   --color-text-on-light-body: var(--neutral-800); /* #262626 — body copy on a fixed light surface. Same value as --color-text-body today, deliberately NOT an alias: that one flips under .dark and this one must not. */
+  --color-text-code-keyword: #93C763;         /* keywords — using, var, new · 9.04:1 */
+  --color-text-code-type: #678CB1;            /* types, namespaces, methods · 5.09:1 */
+  --color-text-code-string: #EC7600;          /* string literals · 6.11:1 */
+  --color-text-code-plain: var(--slate-100);  /* #F1F5F9 — identifiers and punctuation · 16.36:1. Figma had raw #F1F2F3 here, ΔE 2.0 */
+  --color-text-code-line-number: var(--neutral-400); /* #A1A1A1 — line numbers · 6.94:1. Was text/default/muted at 2.29:1 */
   --color-bg-base: #FFFFFF;                   /* white — main page background */
   --color-bg-shade: var(--slate-100);         /* #F1F5F9 — slate/100 — band fills, alternating sections */
   --color-bg-card: #FFFFFF;                   /* white — card, modal, panel backgrounds */
@@ -386,6 +391,8 @@
   --color-bg-nav-alt: var(--slate-50);        /* #F8FAFC — slate/50 — the header's second tier, fixed with it */
   --color-bg-footer: var(--neutral-900);      /* #171717 — neutral/900 — footer / dark band background */
   --color-bg-footer-alt: var(--neutral-950);  /* #0A0A0A — neutral/950 — deeper footer sub-band */
+  --color-bg-code-block: var(--neutral-900);  /* #171717 — Code example card; fixed-dark like the footer. The -block sibling of --color-bg-code-inline */
+  --color-bg-code-block-stripe: var(--neutral-950); /* #0A0A0A — Code example: even-line stripe and the language-tab bar · 1.10:1 on the card, decorative */
   --color-bg-dark: var(--iron-violet-950);    /* #260F27 — iron-violet/950 — main page background (was 900) */
   --color-bg-dark-shade: var(--iron-violet-850); /* #462244 — iron-violet/850 — band fills, alternating sections (was 950) */
   --color-bg-dark-card: var(--iron-violet-800); /* #522950 — iron-violet/800 — card, modal, panel backgrounds */

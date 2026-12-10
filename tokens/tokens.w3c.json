@@ -526,6 +526,34 @@
         "$description": "Neutral/200 — body copy on any dark surface."
       }
     },
+    "text-code": {
+      "_group": "text/code — syntax colours on surface/code-block in a Code example; fixed-dark, .dark never remaps these",
+      "keyword": {
+        "$value": "#93C763",
+        "$type": "color",
+        "$description": "Keywords (using, var, new). 9.04:1 on surface/code-block. The ironsoftware.com code example value, off the palette on purpose (Ball, 2026-12-10); the nearest step, iron-green/500, is ΔE 36 away."
+      },
+      "type": {
+        "$value": "#678CB1",
+        "$type": "color",
+        "$description": "Types, namespaces and methods. 5.09:1 on surface/code-block. Site value, off the palette on purpose (Ball, 2026-12-10); slate/500 is the nearest step at ΔE 11.5 and only 3.76:1."
+      },
+      "string": {
+        "$value": "#EC7600",
+        "$type": "color",
+        "$description": "String literals. 6.11:1 on surface/code-block. Site value, off the palette on purpose (Ball, 2026-12-10); iron-orange/600 is ΔE 20.8 away."
+      },
+      "plain": {
+        "$value": "#F1F5F9",
+        "$type": "color",
+        "$description": "Slate/100 — identifiers and punctuation. 16.36:1 on surface/code-block. Figma had raw #F1F2F3, ΔE 2.0."
+      },
+      "line-number": {
+        "$value": "#A1A1A1",
+        "$type": "color",
+        "$description": "Neutral/400 — line numbers. 6.94:1 on surface/code-block; was text/default/muted at 2.29:1."
+      }
+    },
     "text-on-light": {
       "_group": "text/on light — text on a FIXED LIGHT surface; .dark never remaps these, which is the point",
       "heading": {
@@ -580,6 +608,16 @@
         "$value": "#0A0A0A",
         "$type": "color",
         "$description": "Neutral/950 — deeper footer sub-band (Figma: surface/footer-alt)"
+      },
+      "code-block": {
+        "$value": "#171717",
+        "$type": "color",
+        "$description": "Neutral/900 — the Code example card. Fixed-dark: .dark never remaps it. The -block sibling of surface/code-inline."
+      },
+      "code-block-stripe": {
+        "$value": "#0A0A0A",
+        "$type": "color",
+        "$description": "Neutral/950 — Code example even-line stripe and language-tab bar; 1.10:1 on surface/code-block, decorative. Fixed-dark: .dark never remaps it."
       },
       "disabled": {
         "$value": "#F8FAFC",
@@ -1752,7 +1790,7 @@
           "fontWeight": 400,
           "lineHeight": "24px"
         },
-        "$description": "C# code BLOCKS. Always monospace, light background, thin border to separate from prose. Inline code inside an article takes typography.ui.code-inline (16/28) instead (2026-11-16)."
+        "$description": "C# code BLOCKS. Always monospace. The Code example component sets its lines 14/20 in a 28 row and uses this 14/24 for its install command. Inline code inside an article takes typography.ui.code-inline (16/28) instead (2026-11-16)."
       }
     },
     "ui": {

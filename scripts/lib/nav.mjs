@@ -36,6 +36,7 @@ export const NAV = [
   { href: 'component-badge.html', icon: '🏷️', label: 'Badge' },
   { href: 'component-notice.html', icon: '💡', label: 'Notice' },
   { href: 'component-table.html', icon: '▦', label: 'Table' },
+  { href: 'component-codeexample.html', icon: '💻', label: 'Code Example' },
   { href: 'component-logo.html', icon: '✳️', label: 'Logo' },
   { href: 'component-topnav.html', icon: '📍', label: 'Top Nav' },
   { href: 'component-productmenu.html', icon: '🧭', label: 'Product Menu' },

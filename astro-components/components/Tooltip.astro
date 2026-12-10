@@ -93,6 +93,15 @@ interface Props {
   /** Widens the bubble to a fixed 350px for long copy. Was `maxWidth` until
    *  2026-08-06 — a boolean named like a length, setting `width`, not `max-width`. */
   wide?: boolean;
+  /** Sizes the bubble to its one line of text instead of Figma's 200. For a
+   *  label of a few words, such as CodeExample's "Copied!"; Figma draws it as an
+   *  instance resized to the text plus 16 a side. Wins over `wide`. */
+  fit?: boolean;
+  /** Set false when the trigger is itself focusable, such as a button. The
+   *  wrapper otherwise takes a tab stop of its own, which would put two in a row
+   *  on one control. The bubble still opens on focus, because `focusin` bubbles
+   *  up from the trigger. */
+  focusable?: boolean;
   /** Extra classes on the trigger wrapper, after the component's own. */
   class?: string;
 }
@@ -106,6 +115,8 @@ const {
   linkText,
   placement = 'above',
   wide = false,
+  fit = false,
+  focusable = true,
   class: className,
 } = Astro.props;
 
@@ -125,9 +136,9 @@ const isAction = variant === 'action' || hasLink;
 const titleIcon = isAction && title && icon ? icons[icon] : null;
 ---
 
-<span class:list={['tt', 'show-on-hover', className]} tabindex="0" aria-describedby={ttId}>
+<span class:list={['tt', 'show-on-hover', className]} tabindex={focusable ? 0 : undefined} aria-describedby={ttId}>
   <slot />
-  <span id={ttId} role="tooltip" class:list={['tt-bubble', placement, { wide, 'has-link': isAction }]}>
+  <span id={ttId} role="tooltip" class:list={['tt-bubble', placement, { wide: wide && !fit, fit, 'has-link': isAction }]}>
     <span class:list={['tt-arrow', arrowFor[placement]]}></span>
     <!-- .tt-content holds the rounded, filled box; keeps the arrow un-clipped -->
     <span class="tt-content">
@@ -139,7 +150,7 @@ const titleIcon = isAction && title && icon ? icons[icon] : null;
           {title}
         </span>
       )}
-      <span class="tt-body">{body}</span>
+      <span class="tt-body" data-part="body">{body}</span>
       {linkHref && linkText && (
         <a class="tt-link" href={linkHref}>
           {linkText}
@@ -159,6 +170,7 @@ const titleIcon = isAction && title && icon ? icons[icon] : null;
   .tt-bubble.has-link { text-align: left; }
   .tt-bubble.js-open { display: flex; }
   .tt-bubble.wide { width: 350px; }
+  .tt-bubble.fit { width: max-content; white-space: nowrap; }
   .tt-bubble.above { bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); }
   .tt-bubble.below { top: calc(100% + 10px); left: 50%; transform: translateX(-50%); }
   .tt-bubble.right { left: calc(100% + 10px); top: 50%; transform: translateY(-50%); }

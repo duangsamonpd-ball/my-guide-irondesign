@@ -26,6 +26,7 @@ export { default as Badge } from './components/Badge.astro';
 export { default as Breadcrumb } from './components/Breadcrumb.astro';
 export { default as Button } from './components/Button.astro';
 export { default as Checkbox } from './components/Checkbox.astro';
+export { default as CodeExample } from './components/CodeExample.astro';
 export { default as FileUpload } from './components/FileUpload.astro';
 export { default as Footer } from './components/Footer.astro';
 export { default as FooterBar } from './components/FooterBar.astro';
