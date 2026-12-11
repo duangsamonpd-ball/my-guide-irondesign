@@ -1002,8 +1002,14 @@
     .sh.sh--sticky:not(:has(> .pm)) { top: 0; }
   }
   html:has(.sh.sh--sticky) { --sh-pin: 0px; scroll-padding-top: var(--sh-pin); }
+  .sh.sh--sticky.sh--overlay { position: fixed; inset-inline: 0; }
+  .sh.sh--overlay > .tn--transparent { transition: background-color var(--duration-base) var(--ease-default); }
+  .sh.sh--overlay.is-scrolled > .tn--transparent { background: var(--slate-800); }
+  @media (max-width: 768px) {
+    .sh.sh--sticky.sh--overlay { top: 0; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .sh.sh--sticky { transition-duration: 1ms; }
+    .sh.sh--sticky, .sh.sh--overlay > .tn--transparent { transition-duration: 1ms; }
   }
 
 /* ── TextLink ────────────────────────────────────────────────────

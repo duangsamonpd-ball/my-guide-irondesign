@@ -1246,7 +1246,7 @@ import { ProductMenu, SiteHeader, TopNav } from '@iron-software/astro-components
 </SiteHeader>
 ```
 
-Props: `scrim` (dim the page below the strip while a TopNav flyout is open, default `true`), `sticky` (keep the header at the top while the page scrolls, default `false`), `class`.
+Props: `scrim` (dim the page below the strip while a TopNav flyout is open, default `true`), `sticky` (keep the header at the top while the page scrolls: `true`, or `'overlay'` over a hero; default `false`), `class`.
 
 **`sticky`**, as ironpdf.com and ironsoftware.com do it (measured 2026-12-11):
 
@@ -1264,6 +1264,23 @@ Props: `scrim` (dim the page below the strip while a TopNav flyout is open, defa
   needs nothing extra. It never tucks while a menu inside is open
   (`aria-expanded="true"`), and in-page links land below the pinned bar
   (`scroll-padding-top` on the root).
+
+**`sticky="overlay"`**, as ironsoftware.com does it over its hero image: for a
+page whose `transparent` TopNav sits over a picture.
+
+```astro
+<SiteHeader sticky="overlay">
+  <TopNav variant="transparent" />
+</SiteHeader>
+<section class="hero">…</section>   <!-- starts at y=0, under the header -->
+```
+
+- **The header is `fixed`** and takes no space, so the hero runs up under it.
+- **At scroll 0 the strip has no fill.** From the first pixel of scroll a
+  `transparent` TopNav takes the `default` variant's `--slate-800`, fading in.
+  The live site paints `#263040`, which has no token.
+- **It tucks and returns on desktop** exactly as `sticky` does. On a phone it
+  stays at the top, because it is the only bar there is.
 
 - **It owns the banner landmark**, the way `FooterBar` owns the `<footer>`. Do not
   wrap it in another `<header>`.

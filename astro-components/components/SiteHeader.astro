@@ -66,13 +66,28 @@
  * sticks within the header's PARENT: put SiteHeader straight in `<body>` (or in
  * something as tall as the page). 200ms is `--duration-base`; the live site's
  * 250ms has no token.
+ *
+ * OVERLAY (`sticky="overlay"`, #18), as ironsoftware.com does it over its hero
+ * image, measured 2026-12-11. For a page whose `transparent` TopNav sits over
+ * a picture:
+ *   - the header is FIXED, so it floats over the hero and takes no space in
+ *     the flow (the page's first section starts at y=0, under it);
+ *   - at scroll 0 the strip has no fill; from the first pixel of scroll a
+ *     `transparent` TopNav takes the `default` variant's own `--slate-800`
+ *     (TopNav's `.tn--default`), fading over `--duration-base`. The live site
+ *     paints #263040, which has no token; Ball's room chose the variant's fill;
+ *   - it tucks and returns on desktop exactly as `sticky` does;
+ *   - on a phone it never tucks: it is the only bar there is, and the live
+ *     site keeps its phone bar at the top too.
+ * `is-scrolled` (scrollY > 0) is the class the fill keys on; it is set on every
+ * sticky header, and only overlay styles it.
  */
 
 interface Props {
   /** Dim the page below the corporate strip while a TopNav flyout is open. */
   scrim?: boolean;
-  /** Keep the header at the top of the screen while the page scrolls, tucking the TopNav strip away on a scroll down (desktop) as ironpdf.com does. */
-  sticky?: boolean;
+  /** Keep the header at the top of the screen while the page scrolls, tucking the TopNav strip away on a scroll down (desktop) as ironpdf.com does. `'overlay'` floats it over the page's hero instead, and a `transparent` TopNav takes its default fill once the page scrolls, as ironsoftware.com does. */
+  sticky?: boolean | 'overlay';
   /** Extra classes on the `<header>`, after the component's own. */
   class?: string;
 }
@@ -80,7 +95,7 @@ interface Props {
 const { scrim = true, sticky = false, class: className } = Astro.props;
 ---
 
-<header class:list={['sh', { 'sh--sticky': sticky }, className]}>
+<header class:list={['sh', { 'sh--sticky': !!sticky, 'sh--overlay': sticky === 'overlay' }, className]}>
   <slot />
   {scrim && <div class="sh-scrim" data-part="scrim" aria-hidden="true" />}
 </header>
@@ -150,8 +165,16 @@ const { scrim = true, sticky = false, class: className } = Astro.props;
     .sh.sh--sticky:not(:has(> .pm)) { top: 0; }
   }
   html:has(.sh.sh--sticky) { --sh-pin: 0px; scroll-padding-top: var(--sh-pin); }
+
+  /* ── overlay ── fixed rather than sticky; `top` still does the tucking. */
+  .sh.sh--sticky.sh--overlay { position: fixed; inset-inline: 0; }
+  .sh.sh--overlay > .tn--transparent { transition: background-color var(--duration-base) var(--ease-default); }
+  .sh.sh--overlay.is-scrolled > .tn--transparent { background: var(--slate-800); }
+  @media (max-width: 768px) {
+    .sh.sh--sticky.sh--overlay { top: 0; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .sh.sh--sticky { transition-duration: 1ms; }
+    .sh.sh--sticky, .sh.sh--overlay > .tn--transparent { transition-duration: 1ms; }
   }
 </style>
 
@@ -178,6 +201,7 @@ const { scrim = true, sticky = false, class: className } = Astro.props;
       measure();
       new ResizeObserver(measure).observe(header);
 
+      header.classList.toggle('is-scrolled', window.scrollY > 0);
       let last = window.scrollY;
       let ticking = false;
       const update = () => {
@@ -185,6 +209,7 @@ const { scrim = true, sticky = false, class: className } = Astro.props;
         const y = window.scrollY;
         const dy = y - last;
         last = y;
+        header.classList.toggle('is-scrolled', y > 0);
         if (!desktop.matches) return;
         if (header.querySelector('[aria-expanded="true"]')) return;
         if (dy > 0 && y > THRESHOLD) header.classList.add('is-tucked');
