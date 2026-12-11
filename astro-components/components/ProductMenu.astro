@@ -510,8 +510,22 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
      where 790:1177 draws it; an inset shadow paints it without taking a pixel,
      the same reading as `.pm-sub` and `.pm-chip` below.
      Only the ONE-TIER variant closes here. In the submenu variant the component
-     closes on `.pm-sub`, which has carried that rule since 13828a1. */
-  .pm:not(.pm--submenu) { box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--slate-300); }
+     closes on `.pm-sub`, which has carried that rule since 13828a1.
+     THE RULE WAS HIDDEN FROM 2026-08-31 TO 2026-12-11 (#15). `.pm-bar` painted
+     its own `--color-bg-nav` (the same fill as this root) over the root's inset
+     shadow. Below 1440 the bar is full width, so the rule was hidden all the way
+     across. Above 1440 it showed only in the margins. Every gate was green: an
+     inset shadow that is covered still computes, and `figma-size` measures boxes,
+     not paint. The bar no longer paints a fill, so nothing sits over the rule.
+     THE FLOAT SHADOW (#16) is `shadow/float` on the IRONPDF instance `3038:9350`,
+     0 2 16 0 slate-900/20, which is `--shadow-float` to the value. It goes in the
+     same declaration as the rule because both are one `box-shadow`. It shows
+     only where an ancestor lifts the menu (SiteHeader is `z-index: 40`). On its
+     own, the menu is unpositioned on purpose (see SiteHeader), so the next
+     section's background paints over it. The phone drawer bar replaces both
+     with its own shadow, below. */
+  .pm { box-shadow: var(--shadow-float); }
+  .pm:not(.pm--submenu) { box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--slate-300), var(--shadow-float); }
   /* NO border-bottom here. It used to carry one, in border/strong, ON TOP of the
      one .pm-bar already keeps inside its 72 — two rules stacked, and the
      component measured 73 against 790:1177's 72 in the default variant and
@@ -532,8 +546,10 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
      that stacks these two jobs splits them — `.tn-inner`, `.fb-mid-inner`,
      `.fb-tools-inner`, `.fb-info-inner` — and this one did not.
      `position: relative` is here for the narrow-width menu panel, which drops
-     out of the bar and is positioned against it rather than against the page. */
-  .pm-bar { display: flex; align-items: stretch; gap: var(--spacing-md); min-height: 72px; box-sizing: border-box; max-width: var(--size-container-max); margin-inline: auto; padding: 0 var(--spacing-xl); background: var(--color-bg-nav); position: relative; }
+     out of the bar and is positioned against it rather than against the page.
+     NO BACKGROUND: the root already paints this fill, and a fill here covered
+     the root's closing rule (#15, above). */
+  .pm-bar { display: flex; align-items: stretch; gap: var(--spacing-md); min-height: 72px; box-sizing: border-box; max-width: var(--size-container-max); margin-inline: auto; padding: 0 var(--spacing-xl); position: relative; }
 
   /* Both side columns are flex:1 0 0 (Figma `flex-[1_0_0]`), not 1 0 auto — that is
      what keeps the menu optically centred instead of pushed by the brand's width. */
