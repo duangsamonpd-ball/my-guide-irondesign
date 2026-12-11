@@ -171,6 +171,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
       <a href="component-notice.html" class="sidebar-link"><i class="sidebar-icon">💡</i>Notice</a>
       <a href="component-table.html" class="sidebar-link"><i class="sidebar-icon">▦</i>Table</a>
       <a href="component-codeexample.html" class="sidebar-link"><i class="sidebar-icon">💻</i>Code Example</a>
+      <a href="component-nugetdownload.html" class="sidebar-link"><i class="sidebar-icon">📈</i>NuGet Download</a>
       <a href="component-logo.html" class="sidebar-link"><i class="sidebar-icon">✳️</i>Logo</a>
       <a href="component-topnav.html" class="sidebar-link"><i class="sidebar-icon">📍</i>Top Nav</a>
       <a href="component-productmenu.html" class="sidebar-link"><i class="sidebar-icon">🧭</i>Product Menu</a>
@@ -1238,6 +1239,8 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
               <li>One <b>Primary</b> button per view — the single main action.</li>
               <li>Pair with Outline / Ghost for secondary actions.</li>
               <li>Keep labels short, verb-first ("Download", "Start trial").</li>
+              <li>Pick the size by the button's role, not the screen width: a band's or hero's main CTA is <b>Large</b> at every width, a button in a card, form or dialog is <b>Default</b>, and table or compact actions are <b>Small</b>.</li>
+              <li>Where a long label meets a narrow screen, let it wrap with <code>wrap</code> rather than stepping the size down.</li>
             </ul>
           </div>
           <div class="card dont">
@@ -1256,6 +1259,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
               <li>Don't stack two Primary buttons — they compete.</li>
               <li>Don't hard-code colours; always use the button tokens.</li>
               <li>Small (36px) is for desktop / compact & table actions only — use Default (48px) or larger for primary mobile tap targets.</li>
+              <li>Don't step a CTA down a size on mobile (Large to Default). The phone is where the tap target matters most, and a size that changes with the width is one more breakpoint every page has to agree on.</li>
             </ul>
           </div>
         </div>

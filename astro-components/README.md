@@ -37,8 +37,8 @@ this package right now, and they do not have the same requirements:
 
 | | Styled by | You need |
 |---|---|---|
-| **Converted** (16 of 27) | Tailwind utility classes | Tailwind, or the pre-compiled stylesheet |
-| **Not yet converted** (11 of 27) | their own scoped `<style>` | the tokens, nothing else |
+| **Converted** (16 of 28) | Tailwind utility classes | Tailwind, or the pre-compiled stylesheet |
+| **Not yet converted** (12 of 28) | their own scoped `<style>` | the tokens, nothing else |
 
 Every converted component's section below carries a **Needs Tailwind** note, and
 `npm run check:exports` fails if one is missing or stale — the list above is not
@@ -259,6 +259,24 @@ string's presence is the switch, because unlike `TextLink`'s `external` the
 layer being toggled has content of its own and there is nothing to draw without
 it. `trailingIcon` stays a boolean for the opposite reason — the caret is the
 same caret whether or not it is there.
+
+### `NugetDownload.astro`
+
+The NuGet downloads band, from Figma component set `NuGet download` (`1971:4`): `Viewport=Desktop` (1440 x 550), `Tablet` (754 x 550) and `Mobile` (390 x 476). A headline, six customer marks, the running total in a glowing card, and the downloads per year drawn as a curve over a dotted axis. It is fixed-dark, as every frame is pinned to Dark Purple, and does not follow the theme. With no props it renders the frame:
+
+```astro
+<NugetDownload
+  title="22M+ NuGet Installs and Only Accelerating"
+  figure="22"
+  unit="M+"
+  year="2026"
+  basePath="/assets/ds"
+/>
+```
+
+Props: `title`, `figure` (painted secondary), `unit` (beside the figure from 1100 up, default `'M+'`), `unitLong` (beside it below 1100, default `'Million'`), `year` (under the total from 1100 up; below it the line reads "NuGet Download in {year}"), `logos` (`{ name, file, w, h }[]`, masks painted iron-violet/400 at 50%; default the frame's six `nuget-*.svg`), `years` (`[year, value][]`, oldest first; default the frame's twelve; a value that is not a number is shown as given at Tablet too), `basePath` (where the `nuget-*.svg` marks are served from), `id` (the prefix for the heading and gradient ids; set it when two bands share a page), `class`.
+
+From 1100 up it is the Desktop frame, every value in full: twelve values up to 82px wide need the plot's full width. From 769 to 1099 it is the Tablet frame: the same layout with each value written short (`23.6K`, `20.9M`, from the full value through `Intl.NumberFormat`), which fits the ~47px between dots at 769; the full value stays in the accessible name. From 768 down it is the Mobile frame: centred, the marks wrap, the card runs the width less 24 a side, and the plot is not drawn, as the frame does not draw it. The axis is the frame's own flex row and the curve is its vector in a box measured off the plot, so the curve follows the dots at every width the plot is drawn. The figure is a fixed 48 at both frames, as Figma's `size/6xl` is; the DS's `--font-size-6xl` is h1-hero's fluid 36 to 48. The six marks' files carry no opacity of their own: four of Figma's exports had `opacity="0.5"` baked in, which a mask multiplied by the 50% again.
 
 ### `TextLink.astro`
 
@@ -1363,7 +1381,7 @@ survives a third option; `filled={true}` does not.
 ### Defaults and required props
 
 - **Give every prop a default that has an obvious "plain" value**, in the
-  destructure rather than the interface. Only 11 of 27 components take a required
+  destructure rather than the interface. Only 11 of 28 components take a required
   prop at all, and each one is genuinely un-defaultable content: `Notice.title`,
   `Select.options`, `Radio.name`/`value`, `TextLink.href`, `Footer.products`,
   `Tooltip.body`, `VideoThumbnail.label`, `PasswordChecklist.for`, `Breadcrumb.items`, and the card components' labels.
@@ -1472,11 +1490,11 @@ There's no permanent Astro app in this repo to preview against. Before committin
 
 For a refactor that is meant to change nothing — the `icons.ts` extraction was one — save the rendered HTML **before** the change and diff it after. Two ids regenerate on every build and will always differ: `Select`'s `randomUUID()` and `Checkbox`'s `Math.random()` fallback. Normalise those two, and the rest of the document should match byte for byte.
 
-## 27 components ported
+## 28 components ported
 
 Button, NugetButton, TextLink, Prose, Input, PasswordChecklist, Textarea, FileUpload, Select, Checkbox,
 Radio, Badge, Notice, Table, Tooltip, FlyoutMenu, Product Footer, FooterBar, FormCard,
-TrialKeyCard, VideoThumbnail, Logo, TopNav, ProductMenu, SiteHeader, Breadcrumb, ProductFooterMenu and CodeExample are all available. `TopNav` + `ProductMenu` inside `SiteHeader` are the full
+TrialKeyCard, VideoThumbnail, Logo, TopNav, ProductMenu, SiteHeader, Breadcrumb, ProductFooterMenu, CodeExample and NugetDownload are all available. `TopNav` + `ProductMenu` inside `SiteHeader` are the full
 two-bar site header, and `Footer` + `FooterBar` the full two-band site footer. If
 the design system docs (`docs/component-*.html`) gain a new
 variant or pattern, check it here too — the docs' own Code-tab samples have

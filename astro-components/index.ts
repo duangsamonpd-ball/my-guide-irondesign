@@ -35,6 +35,7 @@ export { default as Input } from './components/Input.astro';
 export { default as Logo } from './components/Logo.astro';
 export { default as Notice } from './components/Notice.astro';
 export { default as NugetButton } from './components/NugetButton.astro';
+export { default as NugetDownload } from './components/NugetDownload.astro';
 export { default as PasswordChecklist } from './components/PasswordChecklist.astro';
 export { default as ProductFooterMenu } from './components/ProductFooterMenu.astro';
 export { default as ProductMenu } from './components/ProductMenu.astro';

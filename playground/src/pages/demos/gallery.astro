@@ -43,7 +43,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { NAV } from '../../../../scripts/lib/nav.mjs';
-import { Badge, Breadcrumb, Button, Checkbox, CodeExample, FileUpload, Footer, FooterBar, FormCard, Input, Logo, Notice, NugetButton, PasswordChecklist, ProductFooterMenu, ProductMenu, Prose, Radio, Select, SiteHeader, Table, TextLink, Textarea, Tooltip, TopNav, TrialKeyCard, VideoThumbnail } from '@iron-software/astro-components';
+import { Badge, Breadcrumb, Button, Checkbox, CodeExample, FileUpload, Footer, FooterBar, FormCard, Input, Logo, Notice, NugetButton, NugetDownload, PasswordChecklist, ProductFooterMenu, ProductMenu, Prose, Radio, Select, SiteHeader, Table, TextLink, Textarea, Tooltip, TopNav, TrialKeyCard, VideoThumbnail } from '@iron-software/astro-components';
 
 const DOCS = join(dirname(fileURLToPath(import.meta.url)), '../../../../docs');
 
@@ -134,6 +134,7 @@ const cards: Record<string, { kind?: 'wide' | 'band' }> = {
   'component-notice.html': { kind: 'wide' },
   'component-table.html': { kind: 'wide' },
   'component-codeexample.html': { kind: 'wide' },
+  'component-nugetdownload.html': { kind: 'band' },
   'component-logo.html': {},
   'component-topnav.html': { kind: 'band' },
   'component-productmenu.html': { kind: 'band' },
@@ -319,6 +320,7 @@ const entries = [
                 </div>
               )}
               {c.href === 'component-codeexample.html' && <CodeExample id="cex-gallery" />}
+              {c.href === 'component-nugetdownload.html' && <NugetDownload id="ngd-gallery" basePath="assets" />}
               {c.href === 'component-productfootermenu.html' && <ProductFooterMenu basePath="assets" label="Product footer menu example" />}
               {c.href === 'component-footer.html' && (
                 /* Relative paths, for the reason written in demos/footer.astro:

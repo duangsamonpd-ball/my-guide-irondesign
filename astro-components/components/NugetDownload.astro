@@ -1,0 +1,658 @@
+---
+/**
+ * NuGet downloads band: a headline, six customer marks, a running total in a
+ * glowing card, and twelve years of downloads drawn as a curve over a dotted
+ * axis. Figma component set `NuGet download` 1971:4: Viewport=Desktop 1971:2
+ * (1440 x 550), Tablet (762 x 550) and Mobile 1971:3 (390 x 476). Promoted
+ * from page-experiments' ironpdf page (Ball, 2026-12-11), where it was
+ * measured against 2991:11258.
+ *
+ * ── Fixed dark ────────────────────────────────────────────────────────────
+ *
+ * Every frame is pinned to Dark Purple, and the card's fill, its glow and the
+ * plot's wash are dark colours with no light twin. So the band is one mode, as
+ * CodeExample is: it paints from the dark column (--color-bg-dark, on-dark
+ * text, iron-violet/300 where Figma binds text/default/support) whatever the
+ * page's mode.
+ *
+ * ── Three layouts ─────────────────────────────────────────────────────────
+ *
+ * ≥1100 Desktop: title and marks left, the 203 total card right, the plot
+ * below, every value in full. Twelve values up to 82px wide need the plot's
+ * full width; below 1100 the dots are too close for them.
+ * 769-1099 Tablet: the same layout, the marks wrap, and each value is written
+ * short ("23.6K", "20.9M", at most ~38px) so it fits the ~47px between dots at
+ * 769 (Ball, 2026-12-11: short values over a sideways scroll, which would lose
+ * the curve, or every other year, which would lose half the data). The full
+ * value stays in the accessible name.
+ * ≤768 Mobile: everything centred, the card runs the width less 24 a side and
+ * reads "22 Million / NuGet Download in 2026". The plot is not drawn, as the
+ * frame does not draw it: at 358 the dots are ~15px apart.
+ *
+ * ── The axis ──────────────────────────────────────────────────────────────
+ *
+ * The frame's own flex row: a 59 tag, a 64 lead-in, twelve dots with an 87.09
+ * rule between each pair, a last rule capped at 64, and an arrowhead. The
+ * curve is the frame's vector in a box measured off the plot, so it stays on
+ * the dots wherever the row lands. Each dot is the frame's 6.58 box with its
+ * 1.5 ring drawn OUTSIDE (a box-shadow, so the ring takes no room and every
+ * child keeps the frame's coordinates), and each guide sits 3 in from the
+ * dot's left: centred, it landed 0.22 off a whole pixel and its 1px dashes
+ * smeared at half strength.
+ *
+ * ── Gradients ─────────────────────────────────────────────────────────────
+ *
+ * Converted from Figma's transforms with their isolines in PIXEL space, which
+ * is why the angle differs between the 203 and the 310 card. Figma's codegen
+ * prints the glow's first stop as +9.32%; it is -9.32%. The card's stroke is a
+ * 1px INSIDE gradient, primary fading to nothing by 38% of its line, so only
+ * the top-left corner is pink: a masked ring, since a border cannot fade out
+ * over a fill that also fades out. Off-palette, by Ball's ruling (2026-12-10):
+ * the guides' #AA7AAA and the glows' #460A48 are iron-violet/400 and /800. The
+ * curve tip's #2A95D5 ends in --color-secondary.
+ *
+ * ── The marks ─────────────────────────────────────────────────────────────
+ *
+ * Masks painted iron-violet/400 at 50%, as the frame paints them, from the
+ * `nuget-*.svg` files in basePath. Four of the six Figma exports carry their
+ * own `opacity="0.5"`, which a mask multiplies by the 50% again: the room's
+ * copy showed them at 25%. The files here are stripped of it.
+ *
+ * @figma-size band
+ *   node   1971:2
+ *   frame  Nuget dowload
+ *   page   component-nugetdownload.html
+ *   region figma
+ *   select .ngd
+ *   at     1440
+ *   height 550
+ *   why    80 + head 106 + 120 + plot 164 + 80
+ */
+
+interface Logo {
+  /** What a screen reader hears, e.g. "NASA". */
+  name: string;
+  /** File inside basePath. */
+  file: string;
+  /** Width in px, as the frame draws it. */
+  w: number;
+  /** Height in px, as the frame draws it. */
+  h: number;
+}
+
+interface Props {
+  /** The headline. The frame says "22M+ Million": "M+" already says million, so the default drops it. */
+  title?: string;
+  /** The total's figure, painted secondary. */
+  figure?: string;
+  /** The unit beside the figure at ≥1100. */
+  unit?: string;
+  /** The unit beside the figure below 1100, where the card is wider. */
+  unitLong?: string;
+  /** The year under the total at ≥1100. Below 1100 the line reads "NuGet Download in {year}". */
+  year?: string;
+  /** The customer marks, in order. Default: the frame's six. */
+  logos?: Logo[];
+  /** Downloads per year, oldest first, as `[year, value]`. Default: the frame's twelve, 2015 to 2026. */
+  years?: [string, string][];
+  /** Where the `nuget-*.svg` marks are served from. */
+  basePath?: string;
+  /** Prefix for the heading's and the tip gradient's ids. Give one when two bands share a page. Default: from the title. */
+  id?: string;
+  /** Extra classes on the `<section>`. */
+  class?: string;
+}
+
+const {
+  title = '22M+ NuGet Installs and Only Accelerating',
+  figure = '22',
+  unit = 'M+',
+  unitLong = 'Million',
+  year = '2026',
+  logos = [
+    { name: 'Aetna', file: 'nuget-aetna.svg', w: 79.68, h: 20 },
+    { name: 'NASA', file: 'nuget-nasa.svg', w: 64.133, h: 52 },
+    { name: 'GE', file: 'nuget-ge.svg', w: 54, h: 54 },
+    { name: 'Porsche', file: 'nuget-porsche.svg', w: 39.937, h: 52 },
+    { name: 'U.S. Department of State', file: 'nuget-seal.svg', w: 54, h: 54 },
+    { name: 'Qatar Airways', file: 'nuget-qatar.svg', w: 113.4, h: 32 },
+  ],
+  years = [
+    ['2015', '23,558'],
+    ['2016', '32,716'],
+    ['2017', '55,889'],
+    ['2018', '77,238'],
+    ['2019', '100,595'],
+    ['2020', '326,186'],
+    ['2021', '1,213,410'],
+    ['2022', '2,734,791'],
+    ['2023', '5,205,721'],
+    ['2024', '10,847,002'],
+    ['2025', '16,498,086'],
+    ['2026', '20,870,816'],
+  ],
+  basePath = 'assets',
+  id,
+  class: className,
+} = Astro.props;
+
+/* Deterministic, as CodeExample's: a random id would rebuild every docs page differently. */
+const uid = id ?? `ngd-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+const base = basePath.replace(/\/$/, '');
+
+/* "23,558" -> "23.6K", "20,870,816" -> "20.9M": the Tablet label. A value that
+   is not a number is shown as given. */
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumSignificantDigits: 3 });
+const short = (v: string) => {
+  const n = Number(v.replace(/[^0-9.]/g, ''));
+  return Number.isFinite(n) && n > 0 ? compact.format(n) : v;
+};
+---
+
+<section class:list={['ngd', className]} aria-labelledby={`${uid}-title`}>
+  <div class="ngd-inner">
+    <div class="ngd-head">
+      <div class="ngd-intro">
+        <h2 id={`${uid}-title`} class="ngd-title">{title}</h2>
+        <ul class="ngd-logos" aria-label="Customers">
+          {
+            logos.map((l) => (
+              <li>
+                <span
+                  class="ngd-logo"
+                  style={`width:${l.w}px;height:${l.h}px;--ngd-logo:url('${base}/${l.file}')`}
+                  role="img"
+                  aria-label={l.name}
+                />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <p class="ngd-total">
+        <span class="ngd-total-glow" aria-hidden="true"></span>
+        <span class="ngd-total-card">
+          <span class="ngd-total-row">
+            <span class="ngd-figure">{figure}</span>
+            <span class="ngd-figure ngd-unit ngd-wide">{unit}</span>
+            <span class="ngd-figure ngd-unit ngd-narrow">{unitLong}</span>
+          </span>
+          <span class="ngd-caption ngd-wide">{year}</span>
+          <span class="ngd-caption ngd-narrow">NuGet Download in {year}</span>
+        </span>
+      </p>
+    </div>
+
+    <div class="ngd-plot">
+      <div class="ngd-plot-bg" aria-hidden="true"></div>
+      <div class="ngd-label">
+        <svg class="ngd-mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+          <path
+            d="M8.50007 4.72719C8.50007 6.78566 6.82112 8.45438 4.75003 8.45438C2.67895 8.45438 1 6.78566 1 4.72719C1 2.66872 2.67895 1 4.75003 1C6.82112 1 8.50007 2.66872 8.50007 4.72719Z"
+          ></path>
+          <path
+            fill-rule="evenodd"
+            d="M19.8996 9.20074H33.1001C38.5677 9.20074 43 13.6061 43 19.0404V32.1604C43 37.5947 38.5677 42 33.1001 42H19.8996C14.432 42 9.99969 37.5947 9.99969 32.1604V19.0404C9.99969 13.6061 14.432 9.20074 19.8996 9.20074ZM39.4751 31.575C39.4751 35.3977 36.3572 38.4966 32.5111 38.4966C28.6649 38.4966 25.5469 35.3977 25.5469 31.575C25.5469 27.7522 28.6649 24.6533 32.5111 24.6533C36.3572 24.6533 39.4751 27.7522 39.4751 31.575ZM23.0806 17.7491C23.0806 20.2192 21.0659 22.2217 18.5805 22.2217C16.0952 22.2217 14.0805 20.2192 14.0805 17.7491C14.0805 15.279 16.0952 13.2765 18.5805 13.2765C21.0659 13.2765 23.0806 15.279 23.0806 17.7491Z"
+          ></path>
+        </svg>
+        <span class="ngd-label-text">
+          <span class="ngd-label-name">NuGet</span>
+          <span class="ngd-label-sub">Downloads</span>
+        </span>
+      </div>
+
+      <div class="ngd-curve" aria-hidden="true">
+        <svg class="ngd-curve-line" viewBox="0 0 1053.16 179" preserveAspectRatio="none" fill="none">
+          <path
+            d="M2 177L233.612 175.638L462.785 171.722L692.771 163.693C867.119 153.514 977.112 86.1134 1051.16 2.00003"
+            stroke-width="4"
+            stroke-miterlimit="10"
+            stroke-linecap="round"
+            vector-effect="non-scaling-stroke"></path>
+        </svg>
+        <svg class="ngd-curve-tip" viewBox="0 0 97.0453 146.823" fill="none">
+          <defs>
+            <linearGradient id={`${uid}-tip`} x1="49.1951" y1="0" x2="49.1951" y2="144" gradientUnits="userSpaceOnUse">
+              <stop class="ngd-tip-top"></stop>
+              <stop class="ngd-tip-end" offset="1"></stop>
+            </linearGradient>
+          </defs>
+          <path
+            fill={`url(#${uid}-tip)`}
+            d="M1.32154 142.678L0 144.18L3.00235 146.823L4.32389 145.322L2.82272 144L1.32154 142.678ZM2.82272 144L4.32389 145.322C4.77213 144.812 5.21905 144.303 5.66467 143.792L4.15811 142.477L2.65156 141.161C2.20951 141.668 1.76618 142.173 1.32154 142.678L2.82272 144ZM6.80755 139.417L8.32471 140.721C9.20817 139.692 10.0864 138.661 10.9595 137.628L9.43189 136.337L7.9043 135.046C7.03811 136.071 6.16682 137.094 5.29039 138.114L6.80755 139.417ZM12.0328 133.234L13.5706 134.513C14.4378 133.47 15.2998 132.425 16.1566 131.378L14.6088 130.111L13.0609 128.845C12.2106 129.884 11.3553 130.921 10.4949 131.956L12.0328 133.234ZM17.1598 126.969L18.7176 128.223C19.568 127.167 20.4132 126.109 21.2535 125.049L19.6861 123.806L18.1187 122.564C17.2848 123.616 16.446 124.666 15.6021 125.714L17.1598 126.969ZM22.1875 120.625L23.7644 121.855C24.5984 120.786 25.4274 119.715 26.2514 118.643L24.6652 117.424L23.079 116.206C22.2612 117.271 21.4384 118.334 20.6107 119.395L22.1875 120.625ZM27.119 114.204L28.7143 115.41C29.5321 114.329 30.3448 113.246 31.1527 112.161L29.5484 110.966L27.9442 109.772C27.1423 110.849 26.3355 111.924 25.5237 112.998L27.119 114.204ZM31.9536 107.711L33.5666 108.893C34.368 107.8 35.1645 106.705 35.9561 105.609L34.3346 104.438L32.7131 103.267C31.9271 104.356 31.1363 105.443 30.3406 106.528L31.9536 107.711ZM36.6917 101.148L38.3216 102.307C39.1073 101.202 39.8881 100.096 40.6641 98.9882L39.0259 97.8408L37.3878 96.6934C36.6172 97.7935 35.8419 98.8922 35.0617 99.9893L36.6917 101.148ZM41.3368 94.5168L42.983 95.6527C43.7528 94.5369 44.5179 93.4199 45.2782 92.3014L43.6243 91.177L41.9703 90.0526C41.2151 91.1634 40.4553 92.2729 39.6907 93.3809L41.3368 94.5168ZM45.8884 87.8219L47.55 88.9349C48.3042 87.809 49.0537 86.6818 49.7985 85.5534L48.1294 84.4516L46.4603 83.3499C45.7204 84.4707 44.9759 85.5904 44.2267 86.7088L45.8884 87.8219ZM50.3475 81.0667L52.024 82.1574C52.7631 81.0212 53.4975 79.884 54.2274 78.7458L52.5438 77.6663L50.8602 76.5867C50.135 77.7176 49.4053 78.8474 48.6711 79.9761L50.3475 81.0667ZM54.7179 74.2512L56.4085 75.3198C57.1326 74.1741 57.8522 73.0276 58.5672 71.8801L56.8697 70.8224L55.1723 69.7647C54.4618 70.9049 53.7468 72.0442 53.0273 73.1826L54.7179 74.2512ZM58.9996 67.3803L60.7036 68.4273C61.413 67.2727 62.1178 66.1175 62.8182 64.9615L61.1076 63.9251L59.3971 62.8888C58.701 64.0377 58.0005 65.1859 57.2955 66.3333L58.9996 67.3803ZM63.1941 60.4573L64.911 61.4831C65.6059 60.3201 66.2963 59.1565 66.9824 57.9924L65.2593 56.977L63.5363 55.9615C62.8543 57.1188 62.168 58.2754 61.4772 59.4314L63.1941 60.4573ZM67.3045 53.4829L69.0336 54.4881C69.7147 53.3166 70.3914 52.1446 71.0638 50.9722L69.3289 49.9771L67.594 48.9821C66.9254 50.1477 66.2526 51.313 65.5755 52.4777L67.3045 53.4829ZM71.3328 46.4599L73.0734 47.4449C73.7407 46.2657 74.4038 45.0863 75.0626 43.9066L73.3164 42.9315L71.5703 41.9563C70.9151 43.1294 70.2558 44.3023 69.5922 45.4748L71.3328 46.4599ZM75.2801 39.3922L77.0316 40.3577C77.6856 39.1713 78.3353 37.9848 78.9809 36.7983L77.2241 35.8424L75.4673 34.8866C74.8252 36.0667 74.179 37.2468 73.5286 38.4267L75.2801 39.3922ZM79.1487 32.2824L80.9106 33.2289C81.5518 32.0353 82.1888 30.8418 82.8217 29.6485L81.0549 28.7113L79.288 27.7742C78.6584 28.9614 78.0246 30.1487 77.3869 31.336L79.1487 32.2824ZM82.9426 25.1299L84.7143 26.0579C85.343 24.8577 85.9676 23.6577 86.5882 22.4581L84.8119 21.5391L83.0355 20.6201C82.418 21.8138 81.7964 23.0077 81.1709 24.2019L82.9426 25.1299ZM86.663 17.9391L88.4439 18.8493C88.7516 18.2473 89.0583 17.6453 89.364 17.0435L87.5809 16.1377L85.7978 15.2319C85.4935 15.8308 85.1883 16.4298 84.8821 17.029L86.663 17.9391ZM95.5674 0L76.3474 12.8033L97.0454 23.0467L95.5674 0Z"
+          ></path>
+        </svg>
+      </div>
+
+      <ol class="ngd-axis" aria-label="NuGet downloads per year">
+        <li class="ngd-tag" aria-hidden="true">Year</li>
+        <li class="ngd-rule ngd-rule-lead" aria-hidden="true"></li>
+        {
+          years.map(([y, value], i) => (
+            <>
+              {i > 0 && <li class="ngd-rule" aria-hidden="true" />}
+              <li class="ngd-dot">
+                <span class="ngd-guide" aria-hidden="true" />
+                <span class="ngd-value">
+                  <span class="ngd-value-full">{value}</span>
+                  <span class="ngd-value-short" aria-hidden="true">{short(value)}</span>
+                </span>
+                <span class="ngd-year">
+                  <span class="ngd-sr">in </span>
+                  {y}
+                </span>
+              </li>
+            </>
+          ))
+        }
+        <li class="ngd-rule ngd-rule-end" aria-hidden="true"></li>
+        <li class="ngd-arrow" aria-hidden="true"></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .ngd {
+    --ngd-ink: var(--iron-violet-300);
+    background: var(--color-bg-dark);
+    padding: var(--layout-section-padding) var(--layout-margin);
+    font-family: var(--font-sans);
+  }
+  .ngd-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-2xl);
+    min-height: 390px;
+    max-width: calc(var(--size-container-max) - 2 * var(--layout-margin-desktop));
+    margin-inline: auto;
+  }
+  .ngd-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-xl);
+  }
+  .ngd-intro {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+  .ngd-title {
+    margin: 0;
+    font-size: var(--font-size-h2);
+    font-weight: var(--fw-h2);
+    line-height: var(--line-height-h2);
+    letter-spacing: var(--letter-spacing-h2);
+    color: var(--color-text-on-dark-heading);
+  }
+  .ngd-logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-lg) var(--spacing-2xl);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ngd-logos > li {
+    margin: 0;
+    flex: none;
+  }
+  .ngd-logo {
+    display: block;
+    opacity: 0.5;
+    background-color: var(--iron-violet-400);
+    -webkit-mask: var(--ngd-logo) 0 0 / 100% 100% no-repeat;
+    mask: var(--ngd-logo) 0 0 / 100% 100% no-repeat;
+  }
+
+  /* 1969:7280: a 203 card over a blurred primary-to-violet glow. */
+  .ngd-total {
+    position: relative;
+    flex: none;
+    width: 203px;
+    margin: 0;
+  }
+  .ngd-total-glow {
+    position: absolute;
+    inset: -0.5px 0 0.5px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(145.34deg, var(--color-primary) -9.32%, var(--iron-violet-800) 75.34%);
+    filter: blur(16px);
+    opacity: 0.9;
+  }
+  .ngd-total-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-xs);
+    /* No side padding: the frame's 32 a side leaves 139 for "22 M+", which
+       Montserrat sets at 140.05. The card is a fixed 203 with its row centred,
+       so dropping the sides moves nothing. */
+    padding: var(--spacing-lg) 0;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(98.69deg, color-mix(in srgb, var(--color-bg-dark) 85%, black) 0%, transparent 100%);
+  }
+  .ngd-total-card::before {
+    --ngd-ring: 132.5deg;
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: var(--border-width-1);
+    border-radius: inherit;
+    background: linear-gradient(var(--ngd-ring), var(--color-primary) 1.3%, transparent 37.9%);
+    -webkit-mask:
+      linear-gradient(var(--color-text-on-dark-heading) 0 0) content-box,
+      linear-gradient(var(--color-text-on-dark-heading) 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(var(--color-text-on-dark-heading) 0 0) content-box exclude,
+      linear-gradient(var(--color-text-on-dark-heading) 0 0);
+    pointer-events: none;
+  }
+  .ngd-total-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+  }
+  /* Figma's size/6xl, which in Figma is a fixed 48 at every frame (Mobile
+     included: "22 Million" is 238 wide there). The DS's --font-size-6xl is
+     h1-hero's FLUID 36-48 and would read 36 on a phone, so the figure takes
+     its 48 from the matching line-height rung. */
+  .ngd-figure {
+    font-size: var(--leading-12);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--leading-12);
+    color: var(--color-secondary);
+    text-box: trim-both cap alphabetic;
+    white-space: nowrap;
+  }
+  .ngd-unit {
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.5px;
+    color: var(--color-text-on-dark-heading);
+  }
+  .ngd-caption {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+    color: var(--ngd-ink);
+    white-space: nowrap;
+  }
+  .ngd-narrow {
+    display: none;
+  }
+
+  /* 1969:7287: the plot, 164 tall, the axis on its floor. */
+  .ngd-plot {
+    position: relative;
+    height: 164px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .ngd-plot-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    height: 212px;
+    background: linear-gradient(
+      to left,
+      transparent 0%,
+      color-mix(in srgb, var(--iron-violet-800) 90%, transparent) 6.73%,
+      color-mix(in srgb, var(--iron-violet-800) 70%, transparent) 14.9%,
+      transparent 100%
+    );
+  }
+  .ngd-label {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-on-dark-heading);
+  }
+  .ngd-mark {
+    display: block;
+    width: 44px;
+    height: 44px;
+    fill: var(--color-secondary);
+  }
+  .ngd-label-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .ngd-label-name {
+    font-size: var(--font-size-lg);
+    line-height: 20px;
+  }
+  .ngd-label-sub {
+    font-size: var(--font-size-2xs);
+    line-height: 12px;
+  }
+
+  /* 1969:7295: 80 in, 10.1 short of the right, 70 above the plot's floor.
+     Above the head (z 1): the frame draws the white-to-blue tip OVER the
+     total's glow. */
+  .ngd-curve {
+    position: absolute;
+    z-index: 2;
+    left: 80px;
+    right: 10.1px;
+    bottom: 70px;
+    height: 319px;
+    pointer-events: none;
+  }
+  .ngd-curve-line {
+    position: absolute;
+    left: -2px;
+    /* The line ends where the tip begins, 92.72 short of the box's right: the
+       frame's 8.12% of 1141.9. In pixels, not percent, because the tip is a
+       fixed 97 wide: as a percentage the line shortened with the box at Tablet
+       and the tip ran 9px past the band at 769. */
+    right: calc(92.72px - 2px);
+    top: calc(45.14% - 2px);
+    bottom: -2px;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    stroke: var(--color-secondary);
+  }
+  .ngd-curve-tip {
+    position: absolute;
+    left: calc(100% - 95.54px);
+    top: 0;
+    width: 97.045px;
+    height: 146.823px;
+  }
+  .ngd-tip-top {
+    stop-color: var(--color-text-on-dark-heading);
+  }
+  .ngd-tip-end {
+    stop-color: var(--color-secondary);
+  }
+
+  .ngd-axis {
+    display: flex;
+    align-items: center;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ngd-axis > li {
+    margin: 0;
+  }
+  .ngd-tag {
+    flex: none;
+    width: 59px;
+    height: 24px;
+    padding: 4px 0 0 8.42px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    line-height: 16px;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-on-light-heading);
+    background: var(--ngd-ink);
+    clip-path: polygon(0 0, 48.7466px 0, 100% 11px, 100% 13px, 48.7466px 100%, 0 100%);
+  }
+  .ngd-rule {
+    flex: 1 1 0;
+    min-width: 1px;
+    height: 2px;
+    background: var(--ngd-ink);
+  }
+  .ngd-rule-lead {
+    flex: none;
+    width: 64px;
+  }
+  .ngd-rule-end {
+    max-width: 64px;
+  }
+  .ngd-arrow {
+    flex: none;
+    width: 8px;
+    height: 10px;
+    background: var(--ngd-ink);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  .ngd-dot {
+    position: relative;
+    flex: none;
+    width: 6.58px;
+    height: 6.58px;
+    border-radius: var(--radius-full);
+    background: var(--color-bg-dark);
+    box-shadow: 0 0 0 1.5px var(--ngd-ink);
+  }
+  /* 1969:7305: 3 in from the dot's left, 178 above it, 170 long; iron-violet/400
+     fading in to 32% and out again, at 50%. */
+  .ngd-guide {
+    position: absolute;
+    left: 3px;
+    top: -178px;
+    width: 1px;
+    height: 170px;
+    background: repeating-linear-gradient(to bottom, var(--iron-violet-400) 0 2.82px, transparent 2.82px 5.64px);
+    -webkit-mask: linear-gradient(to bottom, transparent, var(--color-text-on-dark-heading) 32.2%, transparent);
+    mask: linear-gradient(to bottom, transparent, var(--color-text-on-dark-heading) 32.2%, transparent);
+    opacity: 0.5;
+  }
+  .ngd-value,
+  .ngd-year {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .ngd-value {
+    top: -30px;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    line-height: 20px;
+    color: var(--color-secondary);
+  }
+  .ngd-value-short {
+    display: none;
+  }
+  .ngd-year {
+    top: 20.58px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    line-height: 16px;
+    letter-spacing: var(--tracking-wide);
+    color: var(--ngd-ink);
+  }
+  .ngd-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Tablet: the short value shows, the full one stays for a screen reader. */
+  @media (max-width: 1099px) {
+    .ngd-value-short {
+      display: inline;
+    }
+    .ngd-value-full {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* Only where it does wrap does it take a line-height, so 390 stays the frame's 20. */
+  @media (max-width: 359px) {
+    .ngd-caption.ngd-narrow {
+      line-height: var(--leading-ratio-title);
+    }
+  }
+
+  /* The Mobile frame (1971:3). */
+  @media (max-width: 768px) {
+    .ngd-inner {
+      min-height: 0;
+      gap: var(--spacing-3xl);
+    }
+    .ngd-head {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--spacing-3xl);
+    }
+    .ngd-title {
+      text-align: center;
+    }
+    .ngd-logos {
+      justify-content: center;
+      gap: var(--spacing-sm) var(--spacing-xl);
+    }
+    .ngd-total {
+      width: auto;
+      margin-inline: var(--spacing-xl);
+    }
+    .ngd-total-glow {
+      inset: 0;
+      background: linear-gradient(165.46deg, var(--color-primary) 0.27%, var(--iron-violet-800) 100.27%);
+    }
+    .ngd-total-card {
+      background: linear-gradient(103.14deg, color-mix(in srgb, var(--color-bg-dark) 85%, black) 0%, transparent 100%);
+    }
+    .ngd-total-card::before {
+      --ngd-ring: 144.45deg;
+    }
+    .ngd-wide {
+      display: none;
+    }
+    .ngd-narrow {
+      display: block;
+    }
+    /* "NuGet Download in 2026" is 248 at 20px; the card is 240 at 320. It
+       wraps there, centred, rather than leaving the card. */
+    .ngd-caption.ngd-narrow {
+      padding-inline: var(--spacing-sm);
+      white-space: normal;
+      text-align: center;
+    }
+    .ngd-plot {
+      display: none;
+    }
+  }
+</style>

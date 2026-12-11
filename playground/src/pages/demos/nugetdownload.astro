@@ -1,0 +1,23 @@
+---
+/**
+ * Demo source for docs/component-nugetdownload.html.
+ *
+ * `preview` is the band with no props: the defaults ARE the Figma frames
+ * (set 1971:4: Desktop, Tablet, Mobile). `figma` is the same band where
+ * `@figma-size` measures it at 1440. Each passes its own `id`, because the ids
+ * come from the title and both share one page.
+ */
+import { NugetDownload } from '@iron-software/astro-components';
+---
+
+<html lang="en">
+  <body>
+    <div data-demo="preview">
+      <NugetDownload id="ngd-preview" />
+    </div>
+
+    <div data-demo="figma">
+      <NugetDownload id="ngd-figma" />
+    </div>
+  </body>
+</html>
