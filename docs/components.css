@@ -990,6 +990,21 @@
   @media (prefers-reduced-motion: reduce) {
     .sh-scrim::before { transition-duration: 1ms; }
   }
+  .sh.sh--sticky {
+    --sh-tuck: 0px;
+    position: sticky;
+    top: 0;
+    transition: top var(--duration-base) var(--ease-default);
+  }
+  .sh.sh--sticky.is-tucked { top: calc(-1 * var(--sh-tuck)); }
+  @media (max-width: 768px) {
+    .sh.sh--sticky { top: calc(-1 * var(--sh-tuck)); transition: none; }
+    .sh.sh--sticky:not(:has(> .pm)) { top: 0; }
+  }
+  html:has(.sh.sh--sticky) { --sh-pin: 0px; scroll-padding-top: var(--sh-pin); }
+  @media (prefers-reduced-motion: reduce) {
+    .sh.sh--sticky { transition-duration: 1ms; }
+  }
 
 /* ── TextLink ────────────────────────────────────────────────────
    astro-components/components/TextLink.astro */

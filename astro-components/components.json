@@ -1746,7 +1746,7 @@
       "name": "SiteHeader",
       "file": "astro-components/components/SiteHeader.astro",
       "docs": "docs/component-siteheader.html",
-      "interactive": false,
+      "interactive": true,
       "figmaNodes": [],
       "props": [
         {
@@ -1755,6 +1755,13 @@
           "required": false,
           "default": "true",
           "description": "Dim the page below the corporate strip while a TopNav flyout is open."
+        },
+        {
+          "name": "sticky",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Keep the header at the top of the screen while the page scrolls, tucking the TopNav strip away on a scroll down (desktop) as ironpdf.com does."
         },
         {
           "name": "class",

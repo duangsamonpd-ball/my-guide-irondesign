@@ -39,19 +39,48 @@
  *
  * This component OWNS the banner landmark, like FooterBar owns the `<footer>`:
  * do not wrap it in another `<header>`.
+ *
+ * STICKY (`sticky`, #17), as ironpdf.com and ironsoftware.com do it, measured
+ * 2026-12-11 at 1440 and 390. Proven first in page-experiments
+ * (`shared/StickyHeader.astro`, all 9 pages):
+ *
+ *   ≥769  both bars stay at the top. Scrolling DOWN past 80 tucks the strip
+ *         (TopNav) up out of view, so the product bar sits flush at the top.
+ *         Any scroll UP brings it back. With no ProductMenu, the whole header
+ *         tucks and returns.
+ *   ≤768  only the product bar sticks; the strip scrolls away and stays away.
+ *         With no ProductMenu, the bar is the only one there is, so it stays at
+ *         the top and never tucks.
+ *
+ * The tuck moves `top`, never a transform. A transform would make the header
+ * the containing block for ProductMenu's `position: fixed` phone layers
+ * (drawer, site menu, search), and they would be laid out against the header
+ * instead of the screen. The drawer measures `.pm-bar`'s bottom on screen when
+ * it opens, so it still starts where the bar ends.
+ *
+ * The strip's height is MEASURED into `--sh-tuck`, not written down: a page
+ * that hides TopNav on a phone has a 0 strip there. It never tucks while
+ * anything inside has `aria-expanded="true"`, so an open flyout is not pulled
+ * out from under the pointer. `scroll-padding-top` on the root is the pinned
+ * height, so an in-page link lands below the bar and not under it. Sticky
+ * sticks within the header's PARENT: put SiteHeader straight in `<body>` (or in
+ * something as tall as the page). 200ms is `--duration-base`; the live site's
+ * 250ms has no token.
  */
 
 interface Props {
   /** Dim the page below the corporate strip while a TopNav flyout is open. */
   scrim?: boolean;
+  /** Keep the header at the top of the screen while the page scrolls, tucking the TopNav strip away on a scroll down (desktop) as ironpdf.com does. */
+  sticky?: boolean;
   /** Extra classes on the `<header>`, after the component's own. */
   class?: string;
 }
 
-const { scrim = true, class: className } = Astro.props;
+const { scrim = true, sticky = false, class: className } = Astro.props;
 ---
 
-<header class:list={['sh', className]}>
+<header class:list={['sh', { 'sh--sticky': sticky }, className]}>
   <slot />
   {scrim && <div class="sh-scrim" data-part="scrim" aria-hidden="true" />}
 </header>
@@ -103,4 +132,73 @@ const { scrim = true, class: className } = Astro.props;
   @media (prefers-reduced-motion: reduce) {
     .sh-scrim::before { transition-duration: 1ms; }
   }
+
+  /* ── sticky ── one class past `.sh`, later in the file, so it wins the
+     `position` without !important. `top` moves, never a transform: see the
+     header comment. */
+  /* Both custom properties are written by the script below; the 0 here is
+     what a page gets before it runs, and the declaration the vars gate asks for. */
+  .sh.sh--sticky {
+    --sh-tuck: 0px;
+    position: sticky;
+    top: 0;
+    transition: top var(--duration-base) var(--ease-default);
+  }
+  .sh.sh--sticky.is-tucked { top: calc(-1 * var(--sh-tuck)); }
+  @media (max-width: 768px) {
+    .sh.sh--sticky { top: calc(-1 * var(--sh-tuck)); transition: none; }
+    .sh.sh--sticky:not(:has(> .pm)) { top: 0; }
+  }
+  html:has(.sh.sh--sticky) { --sh-pin: 0px; scroll-padding-top: var(--sh-pin); }
+  @media (prefers-reduced-motion: reduce) {
+    .sh.sh--sticky { transition-duration: 1ms; }
+  }
 </style>
+
+<script>
+  /* ironpdf.com has tucked by 80 of scroll (it had not at 41); 80 is the
+     first reading at which it had. */
+  const THRESHOLD = 80;
+
+  function init(root: ParentNode = document) {
+    root.querySelectorAll<HTMLElement>('.sh.sh--sticky:not([data-sh-init])').forEach((header) => {
+      header.dataset.shInit = '1';
+      const strip = header.querySelector<HTMLElement>(':scope > .tn');
+      const desktop = window.matchMedia('(min-width: 769px)');
+      const doc = document.documentElement;
+
+      const measure = () => {
+        const tuck = strip ? strip.offsetHeight : 0;
+        header.style.setProperty('--sh-tuck', `${tuck}px`);
+        /* What stays on screen once the strip is gone: on a phone with no
+           ProductMenu that is the strip itself, which never tucks. */
+        const pinned = !desktop.matches && !header.querySelector(':scope > .pm') ? header.offsetHeight : header.offsetHeight - tuck;
+        doc.style.setProperty('--sh-pin', `${pinned}px`);
+      };
+      measure();
+      new ResizeObserver(measure).observe(header);
+
+      let last = window.scrollY;
+      let ticking = false;
+      const update = () => {
+        ticking = false;
+        const y = window.scrollY;
+        const dy = y - last;
+        last = y;
+        if (!desktop.matches) return;
+        if (header.querySelector('[aria-expanded="true"]')) return;
+        if (dy > 0 && y > THRESHOLD) header.classList.add('is-tucked');
+        else if (dy < 0 || y <= THRESHOLD) header.classList.remove('is-tucked');
+      };
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+      }, { passive: true });
+      desktop.addEventListener('change', () => { header.classList.remove('is-tucked'); measure(); });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => init());
+  document.addEventListener('astro:page-load', () => init());
+</script>

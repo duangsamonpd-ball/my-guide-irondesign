@@ -1246,7 +1246,24 @@ import { ProductMenu, SiteHeader, TopNav } from '@iron-software/astro-components
 </SiteHeader>
 ```
 
-Props: `scrim` (dim the page below the strip while a TopNav flyout is open, default `true`), `class`.
+Props: `scrim` (dim the page below the strip while a TopNav flyout is open, default `true`), `sticky` (keep the header at the top while the page scrolls, default `false`), `class`.
+
+**`sticky`**, as ironpdf.com and ironsoftware.com do it (measured 2026-12-11):
+
+| | ≥769 | ≤768 |
+|---|---|---|
+| TopNav + ProductMenu | Both bars stay at the top. Scrolling down past 80 tucks the strip away, so the product bar sits flush at the top; any scroll up brings it back. | Only the product bar sticks. The strip scrolls away and does not come back. |
+| TopNav only | The whole header tucks on a scroll down and returns on a scroll up. | The bar stays at the top and never tucks. |
+
+- **Put it straight in `<body>`.** Sticky sticks within its parent, so a wrapper
+  as short as the header pins nothing.
+- **The tuck moves `top`, never a transform.** A transform would make the header
+  the containing block for ProductMenu's fixed phone layers (drawer, site menu,
+  search).
+- **The strip's height is measured**, so a page that hides TopNav on a phone
+  needs nothing extra. It never tucks while a menu inside is open
+  (`aria-expanded="true"`), and in-page links land below the pinned bar
+  (`scroll-padding-top` on the root).
 
 - **It owns the banner landmark**, the way `FooterBar` owns the `<footer>`. Do not
   wrap it in another `<header>`.

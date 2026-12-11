@@ -1059,6 +1059,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: var(--
             -->
             <div class="sh-scrim" data-part="scrim" aria-hidden="true"></div>
           </header>
+          <script type="module">function e(e=document){e.querySelectorAll(`.sh.sh--sticky:not([data-sh-init])`).forEach(e=>{e.dataset.shInit=`1`;let t=e.querySelector(`:scope > .tn`),n=window.matchMedia(`(min-width: 769px)`),r=document.documentElement,i=()=>{let i=t?t.offsetHeight:0;e.style.setProperty(`--sh-tuck`,`${i}px`);let a=!n.matches&&!e.querySelector(`:scope > .pm`)?e.offsetHeight:e.offsetHeight-i;r.style.setProperty(`--sh-pin`,`${a}px`)};i(),new ResizeObserver(i).observe(e);let a=window.scrollY,o=!1,s=()=>{o=!1;let t=window.scrollY,r=t-a;a=t,n.matches&&(e.querySelector(`[aria-expanded="true"]`)||(r>0&&t>80?e.classList.add(`is-tucked`):(r<0||t<=80)&&e.classList.remove(`is-tucked`)))};window.addEventListener(`scroll`,()=>{o||(o=!0,requestAnimationFrame(s))},{passive:!0}),n.addEventListener(`change`,()=>{e.classList.remove(`is-tucked`),i()})})}document.addEventListener(`DOMContentLoaded`,()=>e()),document.addEventListener(`astro:page-load`,()=>e());</script>
         </div>
         <div class="gcard-meta">
           <a class="gcard-name" href="component-siteheader.html"><i class="gcard-icon">🎩</i>Site Header</a>
