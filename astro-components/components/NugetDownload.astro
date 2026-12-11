@@ -171,7 +171,12 @@ const short = (v: string) => {
       </div>
       <p class="ngd-total">
         <span class="ngd-total-glow" aria-hidden="true"></span>
-        <span class="ngd-total-card">
+        {/* One accessible sentence, at every width. The two drawn wordings below
+            are both always in the DOM and only the one for the width is shown,
+            so neither a screen reader nor a page's innerText reads different
+            words at a different width. */}
+        <span class="ngd-sr">{figure} {unitLong} NuGet downloads in {year}</span>
+        <span class="ngd-total-card" aria-hidden="true">
           <span class="ngd-total-row">
             <span class="ngd-figure">{figure}</span>
             <span class="ngd-figure ngd-unit ngd-wide">{unit}</span>
@@ -387,8 +392,15 @@ const short = (v: string) => {
     color: var(--ngd-ink);
     white-space: nowrap;
   }
+  /* The wording that is not this width's: hidden from sight, not from the DOM
+     (see the markup). The whole card is aria-hidden, so it is not read twice. */
   .ngd-narrow {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* 1969:7287: the plot, 164 tall, the axis on its floor. */
@@ -639,10 +651,20 @@ const short = (v: string) => {
       --ngd-ring: 144.45deg;
     }
     .ngd-wide {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     .ngd-narrow {
+      position: static;
       display: block;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
     }
     /* "NuGet Download in 2026" is 248 at 20px; the card is 240 at 320. It
        wraps there, centred, rather than leaving the card. */

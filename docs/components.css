@@ -643,7 +643,12 @@
     white-space: nowrap;
   }
   .ngd-narrow {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .ngd-plot {
     position: relative;
@@ -875,10 +880,20 @@
       --ngd-ring: 144.45deg;
     }
     .ngd-wide {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     .ngd-narrow {
+      position: static;
       display: block;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
     }
     .ngd-caption.ngd-narrow {
       padding-inline: var(--spacing-sm);
