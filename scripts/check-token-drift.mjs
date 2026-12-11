@@ -626,6 +626,7 @@ const COLORS = {
   'surface.code-inline': 'color-bg-code-inline',
   'surface.code-block': 'color-bg-code-block',
   'surface.code-block-stripe': 'color-bg-code-block-stripe',
+  'surface.code-line-stripe': 'color-bg-code-line-stripe',
   'surface-dark.background': 'color-bg-dark',
   'surface-dark.background-shade': 'color-bg-dark-shade',
   'surface-dark.card': 'color-bg-dark-card',
