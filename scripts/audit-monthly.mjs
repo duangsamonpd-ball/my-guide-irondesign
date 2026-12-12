@@ -80,10 +80,60 @@ export function classify(r, { timeoutMs } = {}) {
   return { status: 'finding', why: `exit ${r.status}` };
 }
 
+let watching = false;
 function run(cmd, args, { cwd = ROOT, timeoutMs = 20 * 60_000, env = {} } = {}) {
   const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 1 << 28, env: { ...process.env, ...env } });
   const out = (r.stdout ?? '') + (r.stderr ?? '');
+  if (watching) lookForOthers();
   return { ...classify(r, { timeoutMs }), out, stdout: r.stdout ?? '', code: r.status };
+}
+
+/* ── nothing else may run beside it ───────────────────────────────────────── */
+
+/**
+ * On 2026-12-12 the pass ran while a separate `npm run check` ran in another
+ * shell. Both build the playground and write the same generated files, so the
+ * audit's own `npm run check` (a class-collisions self-test, six rows) and
+ * `overflow` (a page that could not arm) went red — and both were green the
+ * moment they ran alone. The red rows were written to that day's
+ * .audit/monthly-*.json, the file next month compares itself with, so two
+ * faults that never existed would have read as RESOLVED a month later.
+ *
+ * A lock file would not have stopped it: the other run was a plain
+ * `npm run check`, which takes no lock. So the process table is asked. A run
+ * refuses to START beside another harness, and every command it runs is
+ * followed by another look; anything foreign seen mid-run makes the pass an
+ * error row and it writes NO baseline. Its own process tree — the npm that
+ * started it above, every child below — is not foreign.
+ */
+/* ANCHORED: the process must BE the harness — `node …scripts/x.mjs`, `npm run x`
+   (npm shows as `node …/npm run x` or as `npm run x`), `node …astro build` — and
+   not a shell whose -c script merely MENTIONS one. Unanchored, the first live
+   run refused because the terminal's own `zsh -c '… audit-monthly.mjs | sed'`
+   read as a harness beside it. */
+const HARNESS = /^(?:\S*\/)?(?:node\s+(?:\S*\/)?scripts\/(?:check-[\w-]+|preview|style-diff|state-diff|build-[\w-]+|audit-monthly)\.mjs\b|(?:node\s+\S*\/)?npm(?:-cli\.js)?\s+run\s+(?:check|audit|overflow|wide|layout|figma-size|demo-styles|open-panels|preview|style-diff|build)[\w:-]*|node\s+\S*astro(?:\.m?js)?\s+(?:build|check)\b)/;
+
+/** Foreign harness processes in `ps -Ao pid=,ppid=,command=` text. Pure. */
+export function foreignHarnesses(psText, selfPid) {
+  const procs = [];
+  for (const line of psText.split('\n')) {
+    const m = line.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/);
+    if (m) procs.push({ pid: Number(m[1]), ppid: Number(m[2]), cmd: m[3] });
+  }
+  const parent = new Map(procs.map((p) => [p.pid, p.ppid]));
+  const chain = (pid) => { const out = []; for (let q = parent.get(pid); q && !out.includes(q); q = parent.get(q)) out.push(q); return out; };
+  const mine = new Set([selfPid, ...chain(selfPid)]);                     // self and the npm/shell above it
+  for (const p of procs) if (chain(p.pid).includes(selfPid)) mine.add(p.pid); // everything it started
+  return procs.filter((p) => !mine.has(p.pid) && HARNESS.test(p.cmd));
+}
+
+const overlap = new Map();
+function lookForOthers() {
+  const r = spawnSync('ps', ['-Ao', 'pid=,ppid=,command='], { encoding: 'utf8' });
+  if (r.status !== 0) return null;
+  const found = foreignHarnesses(r.stdout, process.pid);
+  for (const p of found) if (!overlap.has(p.pid)) overlap.set(p.pid, p.cmd.slice(0, 120));
+  return found;
 }
 
 /* ── the report ───────────────────────────────────────────────────────────── */
@@ -391,6 +441,48 @@ if (process.argv.includes('--self-test')) {
   const c = compare(['a', 'b'], ['b', 'c']);
   expect('compare: new / resolved / still', `${c.added}|${c.resolved}|${c.still}`, 'c|a|b');
 
+  /* Running beside another harness: the process table, read as text. 500 is
+     this pass, 400 the npm above it, 300 the shell above that. */
+  const ps = [
+    '  1     0 /sbin/launchd',
+    '300     1 -zsh',
+    '400   300 node /usr/local/bin/npm run audit:monthly',
+    '500   400 node scripts/audit-monthly.mjs',
+    '510   500 npm run check',
+    '511   510 node scripts/check-wide.mjs --self-test',
+    '600   300 npm run check',
+    '601   600 node scripts/build-demos.mjs --check',
+    '700     1 node /x/scripts/check-overflow.mjs',
+    '800   300 node server.js',
+    '900   300 grep -E scripts/check-wide.mjs',
+    '950   300 sh -c (cd /x && node scripts/check-wide.mjs &)',
+    '960   300 /bin/zsh -c source snap.sh && node scripts/audit-monthly.mjs | sed s/x/y/',
+  ].join('\n');
+  const others = foreignHarnesses(ps, 500).map((p) => p.pid).join(',');
+  expect('a harness in another shell is foreign, with its child', others.split(',').filter((x) => ['600', '601'].includes(x)).length, 2);
+  expect('an orphaned harness (parent 1) is foreign', others.includes('700'), true);
+  expect('REFUSAL: its own children are not foreign', /\b51[01]\b/.test(others), false);
+  expect('REFUSAL: the npm that started it is not foreign', others.includes('400'), false);
+  expect('REFUSAL: a node server and a grep for a harness are not harnesses', /\b[89]00\b/.test(others), false);
+  expect('REFUSAL: a shell whose script only MENTIONS a harness is not one', /\b9[56]0\b/.test(others), false);
+  expect('exactly those three', others, '600,601,700');
+
+  /* PLUMBING, live: a real harness-shaped process this pass did NOT start —
+     double-forked so its parent is launchd, as a second terminal's would be. */
+  {
+    const td = mkdtempSync(join(tmpdir(), 'audit-overlap-'));
+    mkdirSync(join(td, 'scripts'));
+    const fake = join(td, 'scripts', 'check-fake.mjs');
+    writeFileSync(fake, 'setTimeout(() => {}, 20000);\n');
+    spawnSync('sh', ['-c', `(cd ${td} && ${JSON.stringify(node)} scripts/check-fake.mjs &)`], { stdio: 'ignore' });
+    spawnSync('sleep', ['0.5']);
+    const seen = lookForOthers() ?? [];
+    const hit = seen.find((p) => p.cmd.includes('scripts/check-fake.mjs'));
+    expect('LIVE: a harness started elsewhere is seen in the real process table', !!hit, true);
+    if (hit) process.kill(hit.pid);
+    rmSync(td, { recursive: true, force: true });
+  }
+
   console.log(bad ? red(`\nSELF-TEST FAILED (${bad})\n`) : green(`\nSELF-TEST PASSED — ok, finding and error are told apart, and every parser refuses what it cannot read\n`));
   process.exit(bad ? 1 : 0);
 }
@@ -401,6 +493,19 @@ const SKIP_BROWSER = process.argv.includes('--skip-browser');
 const started = new Date();
 const today = started.toISOString().slice(0, 10);
 console.log(`\naudit:monthly — ${today}${SKIP_BROWSER ? dim('  (--skip-browser)') : ''}\n`);
+
+{
+  const already = lookForOthers();
+  if (already === null) { console.error(red('✖  could not read the process table (ps) — refusing rather than auditing blind\n')); process.exit(2); }
+  if (already.length) {
+    console.error(red(`✖  ${already.length} harness(es) already running beside this pass — refusing to start:`));
+    for (const p of already) console.error(red(`     ${p.pid}  ${p.cmd.slice(0, 120)}`));
+    console.error(dim('\n   Both would build the playground and write the same generated files, and the rows\n   this pass wrote would become the baseline next month compares with. Let them finish.\n'));
+    process.exit(2);
+  }
+  overlap.clear();
+  watching = true;
+}
 
 console.log('gates');
 commandRow('gates', 'gates:check', 'npm run check', 'npm', ['run', 'check']);
@@ -415,6 +520,8 @@ if (SKIP_BROWSER) {
     ['wide', 'wide:self-test', 'wide'],
     ['layout', 'layout:self-test', 'layout'],
     ['figma-size', 'figma-size:self-test', 'figma-size'],
+    ['demo-styles', 'demo-styles:self-test', 'demo-styles'],
+    ['open-panels', 'open-panels:self-test', 'open-panels'],
     ['state-diff', 'state-diff:self-test', null],
   ];
   for (const [name, selfTest, real] of HARNESSES) {
@@ -612,10 +719,18 @@ mirror: {
 
 /* ── record, compare, exit ────────────────────────────────────────────────── */
 
+watching = false;
+lookForOthers();
+if (overlap.size) {
+  console.log('\naudit');
+  row('audit', 'audit:overlap', 'error', `${overlap.size} other harness(es) ran during this pass — its rows are not evidence`,
+    [...overlap].map(([pid, cmd]) => `${pid} ${cmd}`).join(' ⏎ '));
+}
+
 const open = rows.filter((r) => r.status === 'finding' || r.status === 'error');
 mkdirSync(OUT_DIR, { recursive: true });
 const earlier = readdirSync(OUT_DIR).filter((f) => /^monthly-\d{4}-\d{2}-\d{2}\.json$/.test(f) && f < `monthly-${today}.json`).sort();
-writeFileSync(join(OUT_DIR, `monthly-${today}.json`), JSON.stringify({ date: today, at: started.toISOString(), skipBrowser: SKIP_BROWSER, rows }, null, 2) + '\n');
+if (!overlap.size) writeFileSync(join(OUT_DIR, `monthly-${today}.json`), JSON.stringify({ date: today, at: started.toISOString(), skipBrowser: SKIP_BROWSER, rows }, null, 2) + '\n');
 
 console.log('');
 if (earlier.length) {
@@ -634,5 +749,7 @@ const mins = ((Date.now() - started) / 60000).toFixed(1);
 console.log(open.length
   ? red(`\n✖  ${findings} finding(s), ${errors} instrument(s) that did not answer — ${rows.length} rows in ${mins} min\n`)
   : green(`\n✔  nothing has decayed — ${rows.length} rows in ${mins} min\n`));
-console.log(dim(`   written to .audit/monthly-${today}.json\n`));
+console.log(overlap.size
+  ? red(`   NOT written — an overlapped pass must not become the baseline. Run it again alone.\n`)
+  : dim(`   written to .audit/monthly-${today}.json\n`));
 process.exit(open.length ? 1 : 0);

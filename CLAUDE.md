@@ -36,6 +36,10 @@ radar — a year ahead as well — the skill wiring, both repos' issues, PRs and
 CI, and the org mirror (below) — whether it still matches, is still push-only, and
 whether anything reached it that the primary never sees; it compares itself with the previous pass in `.audit/`. Its rows are decided by
 exit code, and an instrument that did not answer is reported as such, never as ok.
+**Run it alone.** It refuses to start beside another harness — a plain
+`npm run check` in a second shell included — and if one starts mid-pass the pass
+becomes an error row and writes no baseline: on 2026-12-12 an overlap turned two
+green gates red, and that file is what next month compares with.
 
 `npm run preview <page>` renders the docs in a real browser (needs Chrome),
 `node scripts/state-diff.mjs <page> --ref HEAD` compares interactive states pixel
