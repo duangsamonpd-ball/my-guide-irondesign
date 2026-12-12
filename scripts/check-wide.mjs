@@ -110,34 +110,6 @@ const ACCEPTED = new Map([
       'disclosure, and the content inside it — `.fb-tools-inner` — carries the cap as of 8ac7610. ' +
       'Capping the clipper instead would stop the gradient at 1440.',
   ],
-  [
-    'table|table.w-full',
-    'Table fills its container by design — `w-full`, as Flowbite\'s reference does — and ships no ' +
-      'width of its own, the same call as Select above: the page decides how wide a table is. The ' +
-      'demo sits in a full-width docs cell, so above 1440 it grows with the viewport (2558px at ' +
-      '2560). Accepted 2026-09-18, the day the component shipped.',
-  ],
-  [
-    'table|tr',
-    'Table fills its container by design — `w-full`, as Flowbite\'s reference does — and ships no ' +
-      'width of its own, the same call as Select above: the page decides how wide a table is. The ' +
-      'demo sits in a full-width docs cell, so above 1440 it grows with the viewport (2558px at ' +
-      '2560). Accepted 2026-09-18, the day the component shipped.',
-  ],
-  [
-    'gallery|table.w-full',
-    'Table fills its container by design — `w-full`, as Flowbite\'s reference does — and ships no ' +
-      'width of its own, the same call as Select above: the page decides how wide a table is. The ' +
-      'demo sits in a full-width docs cell, so above 1440 it grows with the viewport (2558px at ' +
-      '2560). Accepted 2026-09-18, the day the component shipped.',
-  ],
-  [
-    'gallery|tr',
-    'Table fills its container by design — `w-full`, as Flowbite\'s reference does — and ships no ' +
-      'width of its own, the same call as Select above: the page decides how wide a table is. The ' +
-      'demo sits in a full-width docs cell, so above 1440 it grows with the viewport (2558px at ' +
-      '2560). Accepted 2026-09-18, the day the component shipped.',
-  ],
 ]);
 
 /* ── 0b. components whose width is the page's ────────────────────────────────
@@ -647,9 +619,10 @@ if (opts.json) {
   }
   if (widthDecls.decls.length) {
     console.log(dim(`\n  ${widthDecls.decls.length} component(s) declare @width page — the page decides their width:`));
+    const selW = Math.max(...widthDecls.decls.map((d) => d.select.length)) + 2;
     for (const d of widthDecls.decls) {
       const n = new Set(filled.filter((f) => f.fills === d.select).map((f) => `${f.page}|${f.demo}|${f.key}`)).size;
-      console.log(dim(`    ${d.component.padEnd(16)} ${d.select.padEnd(18)} ${n} element(s) filled their slot`));
+      console.log(dim(`    ${d.component.padEnd(16)} ${d.select.padEnd(selW)} ${n} element(s) filled their slot`));
     }
   }
   if (seen.size) {

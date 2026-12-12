@@ -54,6 +54,13 @@
  * A table wider than its container scrolls sideways inside the rounded box
  * rather than widening the page. The scroller is published as
  * `[data-part="scroller"]` for a page that needs to reach it.
+ *
+ * WIDTH is the page's — `w-full`, as Flowbite's reference does, and no width of
+ * its own (2026-09-18, the day it shipped; the same call as Select). Declared
+ * for `npm run wide` on the scroller, which is the root:
+ *
+ * @width page
+ *   select [data-part="scroller"]
  */
 import { tableWrap, tableClass } from '../table';
 
