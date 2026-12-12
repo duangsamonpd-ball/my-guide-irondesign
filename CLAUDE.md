@@ -67,6 +67,12 @@ side of it did. `wide` exists for that class and asks a different question from
 it just did not stop where its neighbours did. Widening the overflow sweep would
 not have found it, so do not reach for that instead.
 
+A component whose width is the page's by ruling — it fills its container and
+ships no cap — says so in its own header with an `@width page` block naming its
+root (`select`), and `wide` then asks only that the root stays inside its slot
+and nothing inside outgrows the root. Declare it there; do not add an ACCEPTED
+entry for it. A declaration that excuses nothing is stale and fails the run.
+
 **CI does have a browser** — this file said otherwise until 2026-08-12 and it was
 never true. `ubuntu-latest` ships Google Chrome, and every browser harness
 launches `channel: 'chrome'`, which is that install. `overflow`, `layout`,

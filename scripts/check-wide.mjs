@@ -40,16 +40,18 @@
  * `state-diff` sits: run it when you touch how something is laid out.
  *
  * Exit code is non-zero when anything is found that is not in ACCEPTED, when an
- * ACCEPTED entry goes stale, or when a page cannot arm the detector.
+ * ACCEPTED entry or an @width declaration goes stale, when an @width block cannot
+ * be read, or when a page cannot arm the detector.
  */
 
 import { serveStatic } from './lib/serve.mjs';
 import { readFile } from 'node:fs/promises';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, basename } from 'node:path';
 
 import { LOCAL_FONT_LINK, installOfflineGuard } from './lib/local-fonts.mjs';
+import { componentSources } from './lib/sources.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = join(ROOT, 'docs');
@@ -117,25 +119,79 @@ const ACCEPTED = new Map([
       'demo sits in a full-width docs cell, so above 1440 it grows with the viewport (2558px at ' +
       '2560). Accepted 2026-09-18, the day the component shipped.',
   ],
-  [
-    'videothumbnail|span.absolute',
-    'VideoThumbnail is `w-full` and ships no width of its own — Ball\'s ruling 2026-11-05, option ' +
-      '(b): the page decides how wide a thumbnail is, the same call as Table and Select. This is ' +
-      'its image layer (`absolute inset-0`), which is exactly as wide as the button around it, so ' +
-      'in a full-width demo cell it reached 2558px at 2560. Found by the first monthly audit — ' +
-      '`wide` is not in CI, so it had been red since the component shipped in b890288. ' +
-      'The key is wider than it should be: VideoThumbnail is fully converted, so the element\'s first ' +
-      'class is the utility `absolute`, not a semantic name, and this entry would also excuse any ' +
-      'other absolutely positioned span on this page. Measured 2026-11-05 at 2560 on the playground ' +
-      'pages this sweep reads: every `span.absolute` there is inside a VideoThumbnail button — 9 of 9 ' +
-      'on demos/videothumbnail.html, 2 of 2 on demos/gallery.html.',
-  ],
-  [
-    'gallery|span.absolute',
-    'VideoThumbnail\'s image layer on the gallery page — same ruling as the entry above ' +
-      '(Ball, 2026-11-05, option (b): the page decides the width).',
-  ],
 ]);
+
+/* ── 0b. components whose width is the page's ────────────────────────────────
+ *
+ * Some components ship no width of their own on purpose — the page decides how
+ * wide a thumbnail or a code card is (Ball's rulings 2026-11-05 and 2026-12-12).
+ * In a full-width demo cell they grow with the viewport, which is correct, and
+ * excusing them here one element at a time had two faults: a converted
+ * component's key is a utility (`span.absolute` excused EVERY absolute span on
+ * the page), and every new component of the kind arrived as a red run waiting
+ * for an entry.
+ *
+ * So the component says it, in its own header, the way `@figma-size` does:
+ *
+ *   @width page
+ *     select .cex
+ *
+ * and inside a root that `select` matches, this sweep asks the two questions
+ * that ARE still faults for such a component, instead of "is it capped":
+ *
+ *   - is the root no wider than the slot it was given (its parent), and
+ *   - is nothing inside it wider than the root.
+ *
+ * Both hold → the element fills its slot as declared, and is listed as such.
+ * Either fails → it is a finding like any other. A declaration that excuses
+ * nothing on a full run is STALE and fails the run, and a block that cannot be
+ * read is an error, never a skip.
+ */
+const WIDTH_KEYS = ['select'];
+
+export function parseWidthDecls(src, file) {
+  const lines = src.split('\n');
+  const decls = [];
+  const errors = [];
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/@width\b(.*)$/);
+    if (!m) continue;
+    const where = `${file}:${i + 1}`;
+    const value = m[1].replace(/\*\/.*$/, '').trim();
+    if (value !== 'page') {
+      errors.push(`${where}  @width takes one value, \`page\` — got \`${value || '(nothing)'}\``);
+      continue;
+    }
+    const fields = {};
+    let closed = false;
+    for (let j = i + 1; j < lines.length; j++) {
+      const body = lines[j].replace(/^\s*\*(?!\/)\s?/, '').trimEnd();
+      if (/\*\//.test(lines[j]) || !body.trim()) { closed = true; break; }
+      const f = body.match(/^\s*([a-z]+)\s+(.+?)\s*$/);
+      if (!f) { errors.push(`${where}  cannot read \`${body.trim()}\` — every line is \`key value\``); closed = true; break; }
+      const [, key, val] = f;
+      if (!WIDTH_KEYS.includes(key)) errors.push(`${where}  \`${key}\` is not a field — try ${WIDTH_KEYS.join(', ')}`);
+      else if (key in fields) errors.push(`${where}  \`${key}\` is given twice`);
+      else fields[key] = val;
+      i = j;
+    }
+    if (!closed) errors.push(`${where}  the block never ends`);
+    else if (!fields.select) errors.push(`${where}  @width page needs \`select <root selector>\``);
+    else decls.push({ file, select: fields.select });
+  }
+  return { decls, errors };
+}
+
+function readWidthDecls() {
+  const decls = [];
+  const errors = [];
+  for (const c of componentSources()) {
+    const r = parseWidthDecls(readFileSync(c.file, 'utf8'), c.rel ?? c.name);
+    decls.push(...r.decls.map((d) => ({ ...d, component: c.name })));
+    errors.push(...r.errors);
+  }
+  return { decls, errors };
+}
 
 /* ── 1. arguments ─────────────────────────────────────────────────────────── */
 
@@ -224,13 +280,31 @@ const SELF_TEST_HTML = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-
 </div>
 </body></html>`;
 
+/* The page-width fixture, a page of its own so its deliberately wide elements
+   cannot move the readings the rows above are about. Roots: .pw, .pw2, .pw3. */
+const SELF_TEST_PW_HTML = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>check-wide.mjs self-test — @width page</title>
+<style>
+  :root { --size-container-max: 90rem; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [data-demo] { background: #0B0B0B; }
+  .slot { overflow: hidden; }
+  .pw, .pw2, .pw3 { display: block; width: 100%; background: #1E293B; }
+</style></head><body>
+<div data-demo="self-test">
+  <div class="slot"><section class="pw"><div class="pw-inner">fills its slot, must be excused</div></section></div>
+  <div class="slot"><section class="pw2"><div class="pw-over" style="width:3000px">wider than its root, must be reported</div></section></div>
+  <div class="slot" style="width:1600px"><section class="pw3" style="width:1800px"><div>root wider than its slot</div></section></div>
+</div>
+</body></html>`;
+
 async function startServer() {
   /* Same arrangement as check-overflow: `/demos/*` is the playground render
      with the docs styling injected, everything else is a file from docs/ or
      the build, and a demo's `assets/x` resolves from either root. */
   return serveStatic({
     roots: [DOCS, DIST],
-    fixtures: { '/__self-test.html': SELF_TEST_HTML },
+    fixtures: { '/__self-test.html': SELF_TEST_HTML, '/__self-test-pw.html': SELF_TEST_PW_HTML },
     handle: async (path) => {
       if (!path.startsWith('/demos/')) return null;
       try { return { body: (await readFile(join(DIST, normalize(path)), 'utf8')).replace('<body>', `${INJECT}<body>`) }; }
@@ -292,11 +366,43 @@ function demoOf(el) {
   return root ? root.getAttribute('data-demo') : '?';
 }
 
-function wide(cap) {
+/* The nearest ancestor-or-self that a component declared page-width
+   (\@width page). Returns the root and the selector that matched it. */
+function pageWidthRoot(el, roots) {
+  let best = null;
+  for (const sel of roots) {
+    const r = el.closest(sel);
+    if (r && (!best || best.root.contains(r))) best = { root: r, sel };
+  }
+  return best;
+}
+
+/* Returns findings; an element inside a declared page-width root that fills
+   its slot comes back with fills set, so a caller can list it apart. */
+function wide(cap, roots = []) {
   const out = [];
   for (const el of document.querySelectorAll('[data-demo] *')) {
     const w = el.getBoundingClientRect().width;
     if (w <= cap + 0.5) continue;
+    /* Inside a page-width component the question is not "is it capped" but
+       "does it stay inside the slot it was given". Asked of every element in
+       the root, painted or not and outermost or not, because the root itself
+       usually paints and would otherwise end the walk unasked. */
+    const pw = roots.length ? pageWidthRoot(el, roots) : null;
+    if (pw) {
+      const rootW = pw.root.getBoundingClientRect().width;
+      const slot = pw.root.parentElement ? pw.root.parentElement.getBoundingClientRect().width : rootW;
+      const ok = rootW <= slot + 0.5 && w <= rootW + 0.5;
+      {
+        out.push({ key: keyOf(el), name: elName(el), elWidth: Math.round(w * 10) / 10,
+                   parent: el.parentElement ? elName(el.parentElement) : '—', demo: demoOf(el),
+                   fills: ok ? pw.sel : null,
+                   why: ok ? '' : rootW > slot + 0.5
+                     ? 'declared @width page, but the root (' + Math.round(rootW) + ') is wider than its slot (' + Math.round(slot) + ')'
+                     : 'declared @width page, but this is wider than its root (' + Math.round(rootW) + ')' });
+      }
+      continue;
+    }
     if (paints(el)) continue;
     /* An empty spacer that happens to be full width is not content. */
     if (el.children.length === 0 && !el.textContent.trim()) continue;
@@ -305,7 +411,7 @@ function wide(cap) {
     const p = el.parentElement;
     if (p && p.closest('[data-demo]') && p.getBoundingClientRect().width > cap + 0.5 && !paints(p)) continue;
     out.push({ key: keyOf(el), name: elName(el), elWidth: Math.round(w * 10) / 10,
-               parent: p ? elName(p) : '—', demo: demoOf(el) });
+               parent: p ? elName(p) : '—', demo: demoOf(el), fills: null, why: '' });
   }
   return out;
 }
@@ -314,10 +420,11 @@ function wide(cap) {
    holding an uncapped wrapper, assert the detector SEES it and names it, then
    remove it and assert the reading returns to what it was. A detector that
    cannot see a fault it was just handed is not evidence about the page. */
-function armCheck(cap) {
+function armCheck(cap, roots = []) {
+  const live = () => wide(cap, roots).filter((f) => !f.fills);
   const root = document.querySelector('[data-demo]');
   if (!root) return { ok: false, why: 'no [data-demo] root' };
-  const before = wide(cap).length;
+  const before = live().length;
 
   const band = document.createElement('div');
   band.style.cssText = 'background:#123456;display:flex;justify-content:center';
@@ -328,11 +435,11 @@ function armCheck(cap) {
   band.appendChild(child);
   root.appendChild(band);
 
-  const during = wide(cap);
+  const during = live();
   const saw = during.some((f) => f.key.includes('__arm'));
 
   band.remove();
-  const after = wide(cap).length;
+  const after = live().length;
 
   return { ok: saw && after === before, saw, before, during: during.length, after,
            why: !saw ? 'planted fault not seen' : after !== before ? 'reading did not return to baseline' : '' };
@@ -372,7 +479,7 @@ if (opts['self-test'] || opts.selfTest) {
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
   const armed = await page.evaluate((c) => armCheck(c), cap);
 
-  const checks = [
+  let checks = [
     ['the cap is read from the page, not from this file', cap === 1440, `${cap}px`],
     ['the uncapped wrapper is reported', keys1920.includes('uncapped'), keys1920 || '(nothing)'],
     ['REFUSAL: the capped wrapper beside it is not', !wide1920.some((f) => f.key === 'div.capped'), ''],
@@ -384,8 +491,35 @@ if (opts['self-test'] || opts.selfTest) {
       !wide1920.some((f) => f.key === 'div.spacer') && wide1920.every((f) => f.elWidth > 0), ''],
     ['REFUSAL: nothing at all below the cap', wide1280.length === 0, `${wide1280.length} at 1280`],
     ['the arming plants a fault and sees it', armed.ok, armed.why || `${armed.before}/${armed.during}/${armed.after}`],
-    ['nothing left the local origin', escaped.length === 0, escaped.join(', ')],
   ];
+
+  /* @width page — on its own page, then the parser on strings. */
+  await page.goto(`${origin}/__self-test-pw.html`, { waitUntil: 'networkidle' });
+  await page.addScriptTag({ content: IN_PAGE });
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
+  const PW = ['.pw', '.pw2', '.pw3'];
+  const pw = await page.evaluate(([c, rs]) => wide(c, rs), [cap, PW]);
+  const pwBare = await page.evaluate((c) => wide(c), cap);
+  const pwLive = (k) => pw.some((f) => f.key === k && !f.fills);
+  const pwFill = (k) => pw.some((f) => f.key === k && f.fills);
+  checks.push(
+    ['@width: an element filling its slot is excused', pwFill('div.pw-inner') && !pwLive('div.pw-inner'), ''],
+    ['CONTROL: undeclared, the same element is reported', pwBare.some((f) => f.key === 'div.pw-inner'), ''],
+    ['REFUSAL @width: wider than its root is reported', pwLive('div.pw-over'), pw.find((f) => f.key === 'div.pw-over')?.why ?? '(not seen)'],
+    ['REFUSAL @width: a root wider than its slot is reported', pwLive('section.pw3'), pw.find((f) => f.key === 'section.pw3')?.why ?? '(not seen)'],
+  );
+  const goodDecl = `/**\n * A thing.\n *\n * @width page\n *   select .cex\n *\n * More prose.\n */`;
+  const parse = (src) => parseWidthDecls(src, 'X.astro');
+  checks.push(
+    ['CONTROL: a well-formed @width block parses', (() => { const r = parse(goodDecl); return r.decls.length === 1 && r.decls[0].select === '.cex' && !r.errors.length; })(), ''],
+    ['@width with a value other than page is an error', parse(goodDecl.replace('@width page', '@width 1180')).errors.length > 0, ''],
+    ['@width page with no select is an error', (() => { const r = parse(goodDecl.replace(' *   select .cex\n', '')); return r.errors.length > 0 && !r.decls.length; })(), ''],
+    ['@width with an unknown field is an error', parse(goodDecl.replace('select .cex', 'selector .cex')).errors.length > 0, ''],
+    ['@width given select twice is an error', parse(goodDecl.replace(' *   select .cex\n', ' *   select .cex\n *   select .x\n')).errors.length > 0, ''],
+    ['a file with no @width is no declaration and no error', (() => { const r = parse('const x = 1;\n'); return !r.decls.length && !r.errors.length; })(), ''],
+    ['nothing left the local origin', escaped.length === 0, escaped.join(', ')],
+  );
 
   console.log(bold('\n  check-wide.mjs self-test\n'));
   for (const [label, ok, detail] of checks) {
@@ -401,6 +535,13 @@ if (opts['self-test'] || opts.selfTest) {
 
 /* ── 4b. the sweep ────────────────────────────────────────────────────────── */
 
+const widthDecls = readWidthDecls();
+if (widthDecls.errors.length) {
+  await browser.close(); server.close();
+  fail(`an @width block cannot be read — that is not a component that is fine:\n   ${widthDecls.errors.join('\n   ')}`);
+}
+const ROOTS = widthDecls.decls.map((d) => d.select);
+
 let pages = readdirSync(join(DIST, 'demos')).filter((f) => f.endsWith('.html')).sort();
 if (opts.pages.length) {
   const want = new Set(opts.pages.map((p) => p.replace(/\.html$/, '')));
@@ -411,6 +552,7 @@ if (opts.pages.length) {
 
 const WIDTHS = opts.widths;
 const findings = [];
+const filled = [];
 const rows = [];
 let unarmed = 0;
 
@@ -432,7 +574,11 @@ for (const file of pages) {
   await page.evaluate(() => document.fonts.ready);
 
   const cap = await page.evaluate(() => capOf());
-  const armed = cap > 0 ? await page.evaluate((c) => armCheck(c), cap) : { ok: false, why: '' };
+  /* A selector the browser will not parse would throw inside closest() for
+     every element; ask once, up front, and refuse. */
+  const badSel = await page.evaluate((rs) => rs.filter((r) => { try { document.querySelector(r); return false; } catch { return true; } }), ROOTS);
+  if (badSel.length) { await browser.close(); server.close(); fail(`@width select is not a selector: ${badSel.join(', ')}`); }
+  const armed = cap > 0 ? await page.evaluate(([c, rs]) => armCheck(c, rs), [cap, ROOTS]) : { ok: false, why: '' };
   const ready = cap > 0 && armed.ok;
 
   const cells = [];
@@ -440,8 +586,9 @@ for (const file of pages) {
     if (!ready) { cells.push(null); continue; }
     await page.setViewportSize({ width: w, height: 1200 });
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
-    const found = await page.evaluate((c) => wide(c), cap);
-    for (const f of found) findings.push({ page: name, width: w, ...f });
+    const all = await page.evaluate(([c, rs]) => wide(c, rs), [cap, ROOTS]);
+    const found = all.filter((f) => !f.fills);
+    for (const f of all) (f.fills ? filled : findings).push({ page: name, width: w, ...f });
     cells.push(found.length);
   }
   await page.close();
@@ -480,15 +627,28 @@ for (const g of grouped.values()) {
 }
 
 const stale = fullRun ? [...ACCEPTED.keys()].filter((k) => !seen.has(k)) : [];
+/* The same anti-rot rule for declarations: one that excused nothing on a full
+   run is either aimed at a root that no longer exists or no longer needed. */
+const usedSel = new Set(filled.map((f) => f.fills));
+const staleDecls = fullRun ? widthDecls.decls.filter((d) => !usedSel.has(d.select)) : [];
+for (const d of staleDecls) stale.push(`@width page in ${d.file} (select ${d.select}) excused nothing`);
 
 if (opts.json) {
-  console.log(JSON.stringify({ widths: WIDTHS, fullRun, rows, live, accepted: [...seen], stale, escapes }, null, 2));
+  console.log(JSON.stringify({ widths: WIDTHS, fullRun, rows, live, accepted: [...seen], pageWidth: widthDecls.decls, filled: filled.length, stale, escapes }, null, 2));
 } else {
   if (live.length) {
     console.log(red(bold(`\n  ${live.length} element(s) still growing past the canvas:\n`)));
     for (const g of live) {
       console.log(`    ${bold(g.page)} ${dim('· ' + g.demo)}  ${g.name}`);
       console.log(dim(`      ${g.widest}px wide inside ${g.parent} — at viewport ${[...new Set(g.widths)].join(', ')}`));
+      if (g.why) console.log(red(`      ${g.why}`));
+    }
+  }
+  if (widthDecls.decls.length) {
+    console.log(dim(`\n  ${widthDecls.decls.length} component(s) declare @width page — the page decides their width:`));
+    for (const d of widthDecls.decls) {
+      const n = new Set(filled.filter((f) => f.fills === d.select).map((f) => `${f.page}|${f.demo}|${f.key}`)).size;
+      console.log(dim(`    ${d.component.padEnd(16)} ${d.select.padEnd(18)} ${n} element(s) filled their slot`));
     }
   }
   if (seen.size) {
@@ -496,7 +656,7 @@ if (opts.json) {
     for (const k of seen) console.log(dim(`    ${k}\n      ${ACCEPTED.get(k)}`));
   }
   if (stale.length) {
-    console.log(red(bold(`\n  ${stale.length} ACCEPTED entr(y/ies) never fired — the excuse outlived the thing:\n`)));
+    console.log(red(bold(`\n  ${stale.length} excuse(s) never fired — ACCEPTED entries or @width declarations that outlived the thing:\n`)));
     for (const k of stale) console.log(red(`    ${k}`));
   }
   if (escapes.length) console.log(red(`\n  requests left the local origin: ${escapes.join(', ')}`));
