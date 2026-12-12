@@ -41,6 +41,17 @@ const dropItems = (open: Drop | null) => [
 
 <html lang="en">
   <body>
+    <style is:global>
+      /* Kept identical to docs/component-productmenu.html's own `.pmp-phone*`
+         rules. Without them the phone-layers region below was never framed
+         here, so every sweep that reads this page measured the three phone
+         layers at the full viewport — found by `npm run wide`, 2026-12-12. */
+      .pmp-phones { display:flex; flex-wrap:wrap; gap:32px; justify-content:center; padding:32px; }
+      .pmp-phone { flex:none; width:min(375px, 100%); height:640px; overflow:hidden; border-radius:16px; box-shadow:0 0 0 1px var(--slate-200), var(--shadow-card-hover); }
+      /* Below 375 + 2 × 32 the padding would squeeze the frame narrower than any
+         phone and cut layers that fit a real one; the viewport IS the phone there. */
+      @media (max-width:438px){ .pmp-phones { padding:32px 0; } .pmp-phone { border-radius:0; } }
+    </style>
     <div data-demo="default">
       <ProductMenu items={items} />
     </div>

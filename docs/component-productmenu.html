@@ -93,8 +93,9 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 /* The phone layers. In the viewport preview at <=768 the drawer is fixed to
    the iframe, so the stage gives it a phone's height to open into. */
 @media (max-width:768px){ .pmp-stage { min-height: 640px; } }
-.pmp-phones { display:flex; gap:32px; justify-content:center; padding:32px; }
-.pmp-phone { flex:none; width:375px; height:640px; overflow:hidden; border-radius:16px; box-shadow:0 0 0 1px var(--slate-200), var(--shadow-card-hover); }
+.pmp-phones { display:flex; flex-wrap:wrap; gap:32px; justify-content:center; padding:32px; }
+.pmp-phone { flex:none; width:min(375px, 100%); height:640px; overflow:hidden; border-radius:16px; box-shadow:0 0 0 1px var(--slate-200), var(--shadow-card-hover); }
+@media (max-width:438px){ .pmp-phones { padding:32px 0; } .pmp-phone { border-radius:0; } }
   </style>
 </head>
 <body>
