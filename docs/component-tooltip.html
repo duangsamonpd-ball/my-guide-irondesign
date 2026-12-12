@@ -83,7 +83,6 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .chip { font-size:0.66rem; font-weight:700; padding:4px 10px; border-radius:20px; background:#F1F5F9; color:#62748E; }
 .canvas { border:1px solid #E2E8F0; border-radius:14px; background:#fff; padding:56px 40px; display:flex; gap:56px; align-items:center; justify-content:center; flex-wrap:wrap; background-image:radial-gradient(#EEF1F5 1px,transparent 1px); background-size:16px 16px; }
 .spec-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px; }
-.cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:56px 16px 18px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; position:relative; }
 .tok td { vertical-align:middle; overflow-wrap:normal; }
 .tok td.prop { color:#62748E; }
 .c-tag {color:#89D3DF;}
@@ -95,28 +94,34 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .anatomy { border:1px solid #E2E8F0; border-radius:14px; background:#fff; padding:70px 34px 44px; display:flex; flex-direction:column; align-items:center; gap:26px; }
 .atag b { color:#2E9468; }
 @media (max-width:640px){ .page-title {padding:24px 20px 18px;} .page-title h1 {font-size:1.5rem;} .canvas {padding:44px 20px;gap:32px;} }
-
-.tt-trigger { font-family:'Montserrat',sans-serif; font-size:0.85rem; font-weight:600; color:#45556C; background:#F1F5F9; border:1px solid #E2E8F0; border-radius:8px; padding:9px 16px; cursor:pointer; }
 .tt-trigger-box { display:inline-block; width:72px; height:36px; border:1.5px dashed var(--slate-400); border-radius:6px; background:color-mix(in srgb, var(--slate-400) 8%, transparent); }
 .tt-bubble.force-show, .tt-bubble.js-open { display:flex; }
-/* The Variants grid is generated, so the forced-open state has to travel as a
-   class on the WRAPPER — `class` on Tooltip lands on `.tt`, and `js-open` is a
-   bubble class the prop cannot reach.
-   It must come AFTER the four placement rules and reset `inset`, not just
-   `transform`. Written above them it lost every tie: `.demo-open .tt-bubble`
-   and `.tt-bubble.above` are both (0,2,0), so the later one won `transform`,
-   and `bottom: calc(100% + 10px)` was never being overridden at all — the
-   bubbles hung a full card-height above their cells, across the section
-   heading. The three hand-written cards below survived only because they carry
-   `style="position:relative;transform:none"` inline, which outranks both. */
-.demo-open .tt-bubble { display: flex; position: relative; inset: auto; transform: none; }
-/* Scoped with :has() so the Placement cells keep their 56px of headroom — they
-   still hold an absolutely-positioned bubble and genuinely need the room. Here
-   the bubble is in flow, so that padding was empty space above four bubbles of
-   three different heights, and every label landed on a different line. */
-.cell:has(.demo-open) { padding: 24px 16px 18px; }
-.cell:has(.demo-open) .tt { margin-block: auto; }
   </style>
+  <!-- demo-css -->
+  <style>
+    /* The CSS this page's demos need. Generated from playground/src/pages/demos/tooltip.astro
+       by `npm run build:demos` — edit it there, where the sweeps measure it too. */
+    .cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:56px 16px 18px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; position:relative; }
+    .tt-trigger { font-family:'Montserrat',sans-serif; font-size:0.85rem; font-weight:600; color:#45556C; background:#F1F5F9; border:1px solid #E2E8F0; border-radius:8px; padding:9px 16px; cursor:pointer; }
+    /* The Variants grid is generated, so the forced-open state has to travel as a
+       class on the WRAPPER — `class` on Tooltip lands on `.tt`, and `js-open` is a
+       bubble class the prop cannot reach.
+       It must come AFTER the four placement rules and reset `inset`, not just
+       `transform`. Written above them it lost every tie: `.demo-open .tt-bubble`
+       and `.tt-bubble.above` are both (0,2,0), so the later one won `transform`,
+       and `bottom: calc(100% + 10px)` was never being overridden at all — the
+       bubbles hung a full card-height above their cells, across the section
+       heading. The three hand-written cards below survived only because they carry
+       `style="position:relative;transform:none"` inline, which outranks both. */
+    .demo-open .tt-bubble { display: flex; position: relative; inset: auto; transform: none; }
+    /* Scoped with :has() so the Placement cells keep their 56px of headroom — they
+       still hold an absolutely-positioned bubble and genuinely need the room. Here
+       the bubble is in flow, so that padding was empty space above four bubbles of
+       three different heights, and every label landed on a different line. */
+    .cell:has(.demo-open) { padding: 24px 16px 18px; }
+    .cell:has(.demo-open) .tt { margin-block: auto; }
+  </style>
+  <!-- /demo-css -->
 </head>
 <body>
 <header class="mast">

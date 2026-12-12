@@ -97,68 +97,74 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .vstate { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; background:#FAFBFC; border-radius:8px; border:1px solid #F1F5F9; }
 .vstate-lbl { font-size:0.64rem; font-family:'Roboto Mono',monospace; color:#90A1B9; white-space:nowrap; }
 .mode-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-.mode-cell { border:1px solid #E2E8F0; border-radius:10px; padding:20px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; background:#FAFBFC; }
-.mode-cell.dark { background:#0A0A0A; border-color:#171717; }
-.mode-lbl { font-size:0.66rem; font-weight:700; color:#62748E; }
 @media (max-width:640px){ .page-title {padding:24px 20px 18px;} .page-title h1 {font-size:1.5rem;} .canvas {padding:24px;} }
-  /* Hover cannot be rendered statically. These two were inline styles on the
-   Anatomy examples; TextLink puts `class` on the anchor, so they travel as
-   classes now and the markup can be generated. */
-/* `.tlink.plain` is (0,2,0); a single class lost to it and the hover example
-   rendered in the RESTING blue instead of the hover pink. The inline styles
-   these replace never had to win that fight. Match the weight. */
-.tlink.demo-link-hover { color: var(--color-text-link-hover); }
-.tlink.demo-link-hover .arrow-icon { transform: translateX(0.25em); }
-.tlink.demo-link-hover .ext-icon { transform: translate(0.15em, -0.15em); }
-/* A white panel, not the canvas's dot grid: the audit reads the painted pixels
-   under each run, and a dot under the hover pink took 4.71:1 down to 4.15. */
-.arrow-grid { display:grid; grid-template-columns:auto auto; gap:14px 56px; align-items:center; font-size:1rem; background:#fff; padding:20px 28px; border-radius:12px; border:1px solid #E2E8F0; }
-.arrow-lbl { font-size:0.66rem; font-weight:700; color:#62748E; }
 /* A demo link is one line. The grid sizes its columns to them (auto auto), so
    the only thing that could wrap them was a box narrower than their text, and
    the lead-icon card sat in a 520px canvas that did exactly that at 1440. */
 .arrow-grid > .tlink { white-space:nowrap; }
 .canvas.col.mid { align-items:center; }
-/* Below 640 two columns cannot hold two one-line links side by side. Stack:
-   the Default label and its links, then the Hover label and its links. The
-   markup is row-major (label, label, then default/hover pairs), so the order
-   comes from position, not from a class per cell. */
-@media (max-width:640px){
-  .arrow-grid { grid-template-columns:auto; gap:12px; padding:20px; }
-  .arrow-grid > :nth-child(2n+3) { order:1; }
-  .arrow-grid > :nth-child(2) { order:2; margin-top:10px; }
-  .arrow-grid > :nth-child(2n+4) { order:3; }
-}
-.tlink.demo-link-hover-underline { text-decoration-thickness: var(--border-width-2); }
-.ds-prose :where(a) {
-  color: var(--color-text-heading);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--color-border-selected);
-  text-decoration-thickness: var(--border-width-1);
-  text-underline-offset: 21.5%;
-  transition: text-decoration-thickness var(--duration-fast);
-}
-.ds-prose :where(a:hover) {
-  text-decoration-thickness: var(--border-width-2);
-}
-.ds-prose :where(a:focus-visible) {
-  outline: var(--border-width-2) solid var(--color-border-selected);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-.ds-prose.dark :where(a) {
-  color: var(--color-text-dark-heading);
-  text-decoration-color: var(--color-border-dark-alt);
-}
-.ds-prose.dark :where(a:focus-visible) { outline-color: var(--color-border-dark-alt); }
-
-@media (prefers-reduced-motion: reduce) {
-  .ds-prose :where(a) { transition-duration: 1ms; }
-}
 .props-h { font-size:1rem; font-weight:800; margin:28px 0 6px; }
 .prose-code { margin:14px 0 0; padding:16px 20px; border-radius:12px; background:#0A0A0A; color:#E5E5E5; font-family:'Roboto Mono',monospace; font-size:0.8rem; line-height:1.6; overflow-x:auto; }
 </style>
+  <!-- demo-css -->
+  <style>
+    /* The CSS this page's demos need. Generated from playground/src/pages/demos/textlink.astro
+       by `npm run build:demos` — edit it there, where the sweeps measure it too. */
+    .mode-cell { border:1px solid #E2E8F0; border-radius:10px; padding:20px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; background:#FAFBFC; }
+    .mode-cell.dark { background:#0A0A0A; border-color:#171717; }
+    .mode-lbl { font-size:0.66rem; font-weight:700; color:#62748E; }
+      /* Hover cannot be rendered statically. These two were inline styles on the
+       Anatomy examples; TextLink puts `class` on the anchor, so they travel as
+       classes now and the markup can be generated. */
+    /* `.tlink.plain` is (0,2,0); a single class lost to it and the hover example
+       rendered in the RESTING blue instead of the hover pink. The inline styles
+       these replace never had to win that fight. Match the weight. */
+    .tlink.demo-link-hover { color: var(--color-text-link-hover); }
+    .tlink.demo-link-hover .arrow-icon { transform: translateX(0.25em); }
+    .tlink.demo-link-hover .ext-icon { transform: translate(0.15em, -0.15em); }
+    /* A white panel, not the canvas's dot grid: the audit reads the painted pixels
+       under each run, and a dot under the hover pink took 4.71:1 down to 4.15. */
+    .arrow-grid { display:grid; grid-template-columns:auto auto; gap:14px 56px; align-items:center; font-size:1rem; background:#fff; padding:20px 28px; border-radius:12px; border:1px solid #E2E8F0; }
+    .arrow-lbl { font-size:0.66rem; font-weight:700; color:#62748E; }
+    .tlink.demo-link-hover-underline { text-decoration-thickness: var(--border-width-2); }
+    .ds-prose :where(a) {
+      color: var(--color-text-heading);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: var(--color-border-selected);
+      text-decoration-thickness: var(--border-width-1);
+      text-underline-offset: 21.5%;
+      transition: text-decoration-thickness var(--duration-fast);
+    }
+    .ds-prose :where(a:hover) {
+      text-decoration-thickness: var(--border-width-2);
+    }
+    .ds-prose :where(a:focus-visible) {
+      outline: var(--border-width-2) solid var(--color-border-selected);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+    .ds-prose.dark :where(a) {
+      color: var(--color-text-dark-heading);
+      text-decoration-color: var(--color-border-dark-alt);
+    }
+    .ds-prose.dark :where(a:focus-visible) { outline-color: var(--color-border-dark-alt); }
+    @media (prefers-reduced-motion: reduce) {
+      .ds-prose :where(a) { transition-duration: 1ms; }
+    }
+
+    /* Below 640 two columns cannot hold two one-line links side by side. Stack:
+       the Default label and its links, then the Hover label and its links. The
+       markup is row-major (label, label, then default/hover pairs), so the order
+       comes from position, not from a class per cell. */
+    @media (max-width:640px){
+      .arrow-grid { grid-template-columns:auto; gap:12px; padding:20px; }
+      .arrow-grid > :nth-child(2n+3) { order:1; }
+      .arrow-grid > :nth-child(2) { order:2; margin-top:10px; }
+      .arrow-grid > :nth-child(2n+4) { order:3; }
+    }
+  </style>
+  <!-- /demo-css -->
 </head>
 <body>
 <header class="mast">

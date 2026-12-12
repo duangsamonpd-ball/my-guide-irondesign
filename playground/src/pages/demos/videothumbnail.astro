@@ -18,7 +18,22 @@ const backdrop = 'background:linear-gradient(-60.945deg, var(--iron-violet-800) 
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-videothumbnail.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .demo-vt { width:100%; max-width:420px; }
+      .demo-vt-row { display:flex; gap:32px; align-items:flex-start; justify-content:center; flex-wrap:wrap; width:100%; }
+      .demo-vt-476 { max-width:476px; }
+      .demo-vt-248 { max-width:248px; }
+      .demo-vt .lbl { margin-top:12px; font-size:0.72rem; font-weight:700; color:#62748E; display:flex; flex-direction:column; gap:2px; }
+      .demo-vt .lbl small { font-weight:500; }
+      .vt-canvas .demo-vt .lbl { color:var(--color-text-dark-support); }
+      .vt-box-3x2 { aspect-ratio:3/2; }
+      .vt-box-476 { aspect-ratio:476/270; }
+      .vt-box-248 { aspect-ratio:248/140; }
+    </style>
+    <div data-demo="preview" class="vt-canvas">
       <div class="demo-vt">
         <VideoThumbnail label="Play the video: What is Iron Suite?" class="vt-box-3x2" data-video="demo">
           <span class="absolute inset-0 block" style={backdrop}></span>
@@ -26,7 +41,7 @@ const backdrop = 'background:linear-gradient(-60.945deg, var(--iron-violet-800) 
       </div>
     </div>
 
-    <div data-demo="sizes">
+    <div data-demo="sizes" class="vt-canvas">
       <div class="demo-vt-row">
         <div class="demo-vt demo-vt-476">
           <VideoThumbnail label="Play the video: 476 wide" playSize={12.4497} class="vt-box-476">

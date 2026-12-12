@@ -15,7 +15,15 @@ import { FormCard, Input, Checkbox } from '@iron-software/astro-components';
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-formcard.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+        /* The anatomy diagram draws the card at full width; the component cannot emit
+         an inline max-width. */
+      .anatomy .demo-wide { max-width: none; }
+    </style>
+    <div data-demo="preview" class="canvas col" style="max-width:600px;margin:0 auto;">
       <FormCard
         icon="quote"
         title="Request Your Discounted Quote"
@@ -31,7 +39,7 @@ import { FormCard, Input, Checkbox } from '@iron-software/astro-components';
     {/* `elevated`, no icon — Figma 2787:10701, the card this component now
         follows. The light square behind it is the docs page's, so the shadow
         has something to fall on. */}
-    <div data-demo="elevated">
+    <div data-demo="elevated" class="canvas" style="padding:40px;">
       <FormCard
         variant="elevated"
         headingLevel={2}
@@ -47,7 +55,7 @@ import { FormCard, Input, Checkbox } from '@iron-software/astro-components';
         replaces an inline max-width:none the component cannot emit. The slot
         held a hand-written `.field` stub in pre-Tailwind classes — a real Input
         is what a consumer would actually put there. */}
-    <div data-demo="anatomy">
+    <div data-demo="anatomy" class="anatomy" style="align-items:stretch;max-width:600px;margin:0 auto;">
       <FormCard
         icon="key"
         title="Card title"

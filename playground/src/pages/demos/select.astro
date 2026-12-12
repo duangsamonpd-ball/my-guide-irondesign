@@ -12,8 +12,13 @@
  *
  * What is left is docs-only LAYOUT, and it is page CSS now instead of inline
  * styles the component cannot emit:
- *   .demo-sel-menu   position:static + max-width, so the floating menu lays out
- *                    inside the canvas instead of over it
+ *   .demo-sel-menu   max-width, and the MENU static (`.demo-sel-menu .sel-menu`),
+ *                    so the floating menu lays out inside the canvas instead of
+ *                    over it. The shell itself stays `relative`: it was static
+ *                    too until 2026-12-12, which left the hidden native
+ *                    <select> (absolute inset-0) anchored to the VIEWPORT —
+ *                    a 1440x900 invisible control at 0,0 of the docs page,
+ *                    found by `npm run wide` once the demos had their boxes.
  *   .demo-sel-anatomy / .demo-sel-card  the two widths the page already used,
  *                    260px and 220px, lifted out of inline styles
  *   .demo-trigger    hides the menu in the States grid, where the cell is about
@@ -51,11 +56,37 @@ const locked = [{ value: 'locked', label: 'Locked' }];
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-select.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:20px; display:flex; flex-direction:column; gap:12px; }
+      /* Demo layout only — the component no longer sizes itself, so the canvas gives
+         it the width a form would. Not a component rule; do not copy into Select.astro. */
+      .canvas .sel { max-width:280px; }
+      /* Docs-only layout for the generated regions, lifted out of inline styles the
+         component cannot emit. `position:static` lets the floating menu lay out
+         inside the canvas instead of over it; `.demo-trigger` hides the menu in the
+         States grid, where the cell is about the trigger's open styling and a real
+         menu would break the grid it sits in. Not component rules. */
+      /* `.canvas .sel` above is (0,2,0) and beat a single class — the mock only won
+         because an inline style beats everything. Match its weight instead. */
+      .canvas .sel.demo-sel-menu { max-width: 260px; }
+      /* The menu floats. Making it static too lets it lay out INSIDE the 260px
+         shell rather than resolving `left-0 right-0` against the viewport, which is
+         what stretched it to 1440. The hand-written mock also forced `display:block`
+         here, which silently dropped the component's own `gap-micro` between rows —
+         the menu in these docs was 142px where a real one is 150. Not reproduced. */
+      .demo-sel-menu .sel-menu { position: static; }
+      .demo-sel-anatomy { max-width: 260px; }
+      .demo-sel-card { max-width: 220px; }
+      .demo-trigger .sel-menu { display: none; }
+    </style>
+    <div data-demo="preview" class="canvas">
       <Select label="Country" name="country" value="us" options={countries} required />
     </div>
 
-    <div data-demo="states">
+    <div data-demo="states" class="spec-grid">
       {states.map((s) => (
         <div class="cell">
           <Select options={s.props.value === 'locked' ? locked : plans} {...s.props} />
@@ -64,19 +95,19 @@ const locked = [{ value: 'locked', label: 'Locked' }];
       ))}
     </div>
 
-    <div data-demo="menu">
+    <div data-demo="menu" class="canvas" style="align-items:flex-start;">
       <Select name="sel-menu" value="pro" options={plans} class="open demo-sel-menu" />
     </div>
 
-    <div data-demo="anatomy">
+    <div data-demo="anatomy" class="anatomy">
       <Select name="sel-anatomy" value="selected" options={[{ value: 'selected', label: 'Selected value' }]} class="demo-sel-anatomy" />
     </div>
 
-    <div data-demo="do">
+    <div data-demo="do" class="body">
       <Select name="sel-do" value="th" options={countries} class="demo-sel-card" />
     </div>
 
-    <div data-demo="dont">
+    <div data-demo="dont" class="body">
       <Select name="sel-dont" value="yn" options={[{ value: 'yn', label: 'Yes / No' }]} class="demo-sel-card" />
     </div>
   </body>

@@ -104,8 +104,6 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
       background-image: radial-gradient(#EEF1F5 1px, transparent 1px); background-size: 16px 16px;
     }
 .spec-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 14px; }
-.cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:22px 16px 14px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }
-@keyframes spin { to { transform: rotate(360deg); } }
 .anatomy { border:1px solid #E2E8F0; border-radius:14px; background:#fff; padding:34px; display:flex; flex-direction:column; align-items:center; gap:22px; }
 .atag b { color:#E01A59; }
 .tok td { vertical-align:top; overflow-wrap:normal; }
@@ -119,17 +117,24 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
       .page-title {padding:24px 20px 18px;}
       .page-title h1 {font-size:1.5rem;} .canvas {padding:28px;}
     }
-  
-.spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .6s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.demo-focus-magenta { box-shadow: var(--shadow-focus-magenta); }
-.demo-focus-ghost { border-color: var(--color-border-focused); }
-/* `.demo-disabled-btn` used to sit here. It was decoration: Button ships
-   `disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none`
-   and the cell now uses the real prop. The hover fill was an inline style. */
-.demo-hover-primary { background: var(--color-primary-hover); }
 .props-h { font-size:1rem; font-weight:800; margin:28px 0 6px; }
 </style>
+  <!-- demo-css -->
+  <style>
+    /* The CSS this page's demos need. Generated from playground/src/pages/demos/button.astro
+       by `npm run build:demos` — edit it there, where the sweeps measure it too. */
+    .cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:22px 16px 14px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .demo-focus-magenta { box-shadow: var(--shadow-focus-magenta); }
+    .demo-focus-ghost { border-color: var(--color-border-focused); }
+    /* `.demo-disabled-btn` used to sit here. It was decoration: Button ships
+       `disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none`
+       and the cell now uses the real prop. The hover fill was an inline style. */
+    .demo-hover-primary { background: var(--color-primary-hover); }
+  </style>
+  <!-- /demo-css -->
 </head>
 <body>
 

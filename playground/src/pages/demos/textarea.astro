@@ -33,7 +33,23 @@ const states = [
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-textarea.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:20px; display:flex; flex-direction:column; gap:12px; }
+      /* Focus is the only state that cannot be rendered statically. `class` on
+         Textarea lands on the field shell, so the fake is aimed through it.
+         `.demo-disabled` was decoration — the control already carried the
+         `disabled` attribute and the component styles it.
+         The cards used to shrink the control with an inline `min-height:60px`. That
+         never worked once Textarea took its Figma height on 2026-08-11 — the
+         component sets `height: 98px`, so a min-height cannot pull it down — and
+         the docs had simply kept rendering the OLD 86px box from before that
+         reconcile. The cards show the real control now. */
+      .demo-focus textarea { border-color: var(--color-border-focus); box-shadow: inset 0 0 0 1px var(--color-border-focus), var(--shadow-focus-blue); }
+    </style>
+    <div data-demo="preview" class="canvas col" style="max-width:420px;margin:0 auto;">
       <Textarea class="demo-field"
         label="Message"
         name="message"
@@ -42,7 +58,7 @@ const states = [
       />
     </div>
 
-    <div data-demo="states">
+    <div data-demo="states" class="spec-grid">
       {states.map((s) => (
         <div class="cell">
           <Textarea {...s.props} class={['demo-field', s.props.class].filter(Boolean).join(' ')} />
@@ -51,15 +67,15 @@ const states = [
       ))}
     </div>
 
-    <div data-demo="anatomy">
+    <div data-demo="anatomy" class="anatomy" style="align-items:stretch;max-width:420px;margin:0 auto;">
       <Textarea class="demo-field" label="Message" name="anatomy-message" placeholder="Type your message here…" hint="Helper text." />
     </div>
 
-    <div data-demo="do">
+    <div data-demo="do" class="body">
       <Textarea class="demo-field" label="Message" name="do-message" placeholder="Type your message here…" />
     </div>
 
-    <div data-demo="dont">
+    <div data-demo="dont" class="body">
       <Textarea class="demo-field" name="dont-message" placeholder="Message" />
     </div>
   </body>

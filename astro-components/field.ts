@@ -35,8 +35,11 @@
    a field, so every wider layout had to undo it — suite-upgrade with
    `max-w-none!` at 376, FormCard with `[&>*]:max-w-none` on its slot. Select
    never had it. The width is the caller's now: the docs demos pass
-   `class="max-w-[340px]"` to draw the frame they are measured against. */
-export const fieldShell = 'flex flex-col gap-xs w-full';
+   `class="max-w-[340px]"` to draw the frame they are measured against.
+   `fld` (2026-12-12) is the shell's own name, so a tool can find a field's root
+   without matching utilities — `npm run wide` reads Input's and Textarea's
+   page-width declaration by it. It is not a Tailwind utility; keep it that way. */
+export const fieldShell = 'fld flex flex-col gap-xs w-full';
 
 /** Figma binds Typography/Label text — Montserrat Medium, size/sm, leading/5. */
 export const fieldLabel = 'text-label font-label text-text-heading leading-label';

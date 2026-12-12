@@ -255,6 +255,71 @@ function renderedRegions(html) {
   return [...html.matchAll(/<div[^>]*\sdata-demo="([a-z0-9-]+)"/g)].map((m) => m[1]);
 }
 
+/* ── 4b. the CSS the demos need ─────────────────────────────────────────── */
+
+/**
+ * A docs page used to style its own demos — a phone frame, a stage, a card —
+ * in its own <style>, while every browser sweep measured the PLAYGROUND page,
+ * which did not carry those rules. The sweeps measured boxes no reader sees:
+ * found 2026-12-12, when ProductMenu's phone layers turned out to be measured
+ * at full width, and a probe (`check-demo-styles`) then found 94 such rules on
+ * 20 pages. Ball's ruling the same day: the playground is the source of that
+ * CSS, as it is of the markup, and this script writes it into the docs page.
+ *
+ * In the demo page, one `<style is:global>` whose text OPENS with the marker:
+ *
+ *     <style is:global>
+ *       /* demo-css … *\/
+ *       .pmp-phone { … }
+ *     </style>
+ *
+ * In the docs page, a pair of sentinels in <head>, after the page's own <style>
+ * so the cascade order is the one the page had:
+ *
+ *     <!-- demo-css -->
+ *     <style>…generated…</style>
+ *     <!-- /demo-css -->
+ *
+ * The marker comment is the source's own and is not copied; the docs side gets
+ * a comment naming where to edit instead. Either half without the other is an
+ * error.
+ */
+const CSS_MARK = '/* demo-css';
+
+function demoCss(src, name) {
+  const blocks = [...src.matchAll(/<style is:global>([\s\S]*?)<\/style>/g)]
+    .map((m) => m[1])
+    .filter((t) => t.trimStart().startsWith(CSS_MARK));
+  if (blocks.length > 1) throw new Error(`${name}.astro has ${blocks.length} demo-css blocks — keep one`);
+  if (!blocks.length) return null;
+  const body = blocks[0].trimStart();
+  const close = body.indexOf('*/');
+  const lines = body.slice(close + 2).split('\n');
+  while (lines.length && !lines[0].trim()) lines.shift();
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  if (!lines.length) return [];
+  const indent = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
+  return lines.map((l) => l.slice(indent).trimEnd());
+}
+
+const CSS_SENTINEL = /([ \t]*)<!-- demo-css -->\n[\s\S]*?<!-- \/demo-css -->/;
+
+function spliceCss(docs, name, lines) {
+  const m = docs.match(CSS_SENTINEL);
+  if (!m) return null;
+  const i = m[1];
+  const body = [
+    `${i}<!-- demo-css -->`,
+    `${i}<style>`,
+    `${i}  /* The CSS this page's demos need. Generated from playground/src/pages/demos/${name}.astro`,
+    `${i}     by \`npm run build:demos\` — edit it there, where the sweeps measure it too. */`,
+    ...lines.map((l) => (l ? `${i}  ${l}` : '')),
+    `${i}</style>`,
+    `${i}<!-- /demo-css -->`,
+  ].join('\n');
+  return docs.replace(CSS_SENTINEL, () => body);
+}
+
 /* ── 5. drive it ─────────────────────────────────────────────────────────── */
 
 if (!existsSync(DEMO_PAGES)) {
@@ -325,6 +390,14 @@ for (const name of pages) {
     docs = next;
     regionsDone++;
   }
+
+  let css;
+  try { css = demoCss(readFileSync(join(DEMO_PAGES, `${name}.astro`), 'utf8'), name); }
+  catch (err) { errors.push(err.message); css = null; }
+  const hasSentinel = CSS_SENTINEL.test(docs);
+  if (css && !hasSentinel) errors.push(`${name}: the demo page has a demo-css block but docs/${docsFile(name)} has no <!-- demo-css --> sentinel`);
+  else if (!css && hasSentinel) errors.push(`${name}: docs/${docsFile(name)} has a <!-- demo-css --> sentinel but the demo page has no demo-css block`);
+  else if (css) docs = spliceCss(docs, name, css);
 
   for (const dup of duplicateIds(docs)) {
     errors.push(`${name}: docs/${docsFile(name)} would carry id="${dup.id}" ${dup.count} times — an aria-/for reference to it resolves to the first only`);

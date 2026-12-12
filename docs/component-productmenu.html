@@ -83,20 +83,26 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .dd .card .top { padding:10px 16px; font-size:0.72rem; font-weight:800; display:flex; align-items:center; gap:7px; }
 .dd ul { margin:14px 16px 18px; padding-left:18px; font-size:0.74rem; color:#62748E; line-height:1.7; }
 @media (max-width:640px){ .page-title {padding:24px 20px 18px;} .page-title h1 {font-size:1.5rem;} }
-/* The dropdown demos: an open sheet is `position: absolute` and adds no height,
-   and `.frame-scroll` would cut it to the bar. 72 of bar + the sheet + 32 of shadow. */
-.pmd-stage--pricing { min-height: 420px; }
-.pmd-stage--features { min-height: 456px; }
-.pmd-stage--resources { min-height: 380px; }
-.pmd-stage--docs { min-height: 520px; }
-.pmd-stage--cta { min-height: 320px; }
-/* The phone layers. In the viewport preview at <=768 the drawer is fixed to
-   the iframe, so the stage gives it a phone's height to open into. */
-@media (max-width:768px){ .pmp-stage { min-height: 640px; } }
-.pmp-phones { display:flex; flex-wrap:wrap; gap:32px; justify-content:center; padding:32px; }
-.pmp-phone { flex:none; width:min(375px, 100%); height:640px; overflow:hidden; border-radius:16px; box-shadow:0 0 0 1px var(--slate-200), var(--shadow-card-hover); }
-@media (max-width:438px){ .pmp-phones { padding:32px 0; } .pmp-phone { border-radius:0; } }
   </style>
+  <!-- demo-css -->
+  <style>
+    /* The CSS this page's demos need. Generated from playground/src/pages/demos/productmenu.astro
+       by `npm run build:demos` — edit it there, where the sweeps measure it too. */
+    /* The dropdown demos: an open sheet is `position: absolute` and adds no height,
+       and `.frame-scroll` would cut it to the bar. 72 of bar + the sheet + 32 of shadow. */
+    .pmd-stage--pricing { min-height: 420px; }
+    .pmd-stage--features { min-height: 456px; }
+    .pmd-stage--resources { min-height: 380px; }
+    .pmd-stage--docs { min-height: 520px; }
+    .pmd-stage--cta { min-height: 320px; }
+    /* The phone layers. In the viewport preview at <=768 the drawer is fixed to
+       the iframe, so the stage gives it a phone's height to open into. */
+    @media (max-width:768px){ .pmp-stage { min-height: 640px; } }
+    .pmp-phones { display:flex; flex-wrap:wrap; gap:32px; justify-content:center; padding:32px; }
+    .pmp-phone { flex:none; width:min(375px, 100%); height:640px; overflow:hidden; border-radius:16px; box-shadow:0 0 0 1px var(--slate-200), var(--shadow-card-hover); }
+    @media (max-width:438px){ .pmp-phones { padding:32px 0; } .pmp-phone { border-radius:0; } }
+  </style>
+  <!-- /demo-css -->
 </head>
 <body>
 <header class="mast">
@@ -2245,7 +2251,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                 </header>
                 <div class="pss-bar">
                   <div class="pss-field">
-                    <div class="flex flex-col gap-xs w-full relative">
+                    <div class="fld flex flex-col gap-xs w-full relative">
                       <label class="text-label font-label text-text-heading leading-label sr-only" for="pssq-demo-1">
                         Search IronPDF
                       </label>
@@ -3343,7 +3349,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
               </header>
               <div class="pss-bar">
                 <div class="pss-field">
-                  <div class="flex flex-col gap-xs w-full relative">
+                  <div class="fld flex flex-col gap-xs w-full relative">
                     <label class="text-label font-label text-text-heading leading-label sr-only" for="pssq-demo-2">
                       Search IronPDF
                     </label>

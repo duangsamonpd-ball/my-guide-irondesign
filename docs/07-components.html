@@ -58,40 +58,6 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: var(--
 .page-title h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
 .page-title .lead { font-size: 0.95rem; color: var(--color-text-support); line-height: 1.6; max-width: 640px; }
 .chip { font-size: 0.66rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; background: #F1F5F9; color: #62748E; }
-.gal-count { margin: 0 0 18px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-support); }
-.gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; align-items: start; }
-/* NOT `overflow: hidden`. Select's menu and Tooltip's bubble are absolutely
-   positioned and have to leave the card; clipping them showed half a listbox
-   and a decapitated tooltip. The stage rounds its own top corners instead,
-   which is the only thing the clip was doing for the design. */
-.gcard { position: relative; grid-column: span 1; display: flex; flex-direction: column; min-width: 0; background: var(--color-bg-card); border: var(--border-width-1) solid var(--color-border-subtle); border-radius: var(--rounded-xl); transition: border-color var(--duration-base), box-shadow var(--duration-base), transform var(--duration-base); }
-/* A popup that escapes card N is painted under card N+1 without this — later
-   siblings paint on top. `focus-within` is what covers Select: opening the
-   listbox is a click, so focus is inside the card while the menu is open. */
-.gcard:hover, .gcard:focus-within { z-index: 20; }
-.gcard:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-md); transform: translateY(-2px); }
-.gcard-wide, .gcard-band { grid-column: 1 / -1; }
-/* A band is pinned to 1440 by docs.css's own `.frame-scroll`, so its stage
-   must not add padding or a grid backdrop around a full-bleed element. */
-.gcard-band { overflow: hidden; }
-.gcard-band .gcard-stage { border-radius: 0; display: block; padding: 0; min-height: 0; background-image: none; }
-.gcard-wide .gcard-stage { padding: 32px 24px; }
-.gcard-stage { border-radius: var(--rounded-xl) var(--rounded-xl) 0 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; min-height: 132px; padding: 28px 24px; background: var(--color-bg-base); background-image: radial-gradient(var(--color-border-subtle) 1px, transparent 1px); background-size: 16px 16px; }
-.gcard-meta { padding: 16px 20px 18px; border-top: var(--border-width-1) solid var(--color-border-subtle); }
-.gcard-name { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 800; color: var(--color-text-heading); text-decoration: none; }
-.gcard-name:hover { color: var(--color-text-link); }
-.gcard-name::after { content: '→'; margin-left: auto; font-size: 0.85rem; color: var(--color-text-link); opacity: 0; transform: translateX(-4px); transition: opacity var(--duration-base), transform var(--duration-base); }
-.gcard:hover .gcard-name::after { opacity: 1; transform: translateX(0); }
-.gcard-icon { font-style: normal; font-size: 0.95rem; line-height: 1; }
-.gcard-desc { margin: 6px 0 0; font-size: 0.76rem; line-height: 1.6; color: var(--color-text-support); }
-.gcard-hint { margin: 8px 0 0; font-size: 0.68rem; line-height: 1.6; color: var(--color-text-muted); }
-.gstack { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; width: 100%; max-width: 320px; }
-.gstack-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
-.gvt-wrap { width: 100%; max-width: 280px; border-radius: 12px; background: var(--iron-violet-950); padding: 16px; }
-.gvt-box { aspect-ratio: 3/2; }
-.gvt-art { position: absolute; inset: 0; display: block; background: linear-gradient(-60.945deg, var(--iron-violet-800) 0%, var(--iron-violet-950) 43.5%, var(--iron-violet-600) 99.6%); }
-.gprose { margin: 0; font-size: 0.85rem; line-height: 1.7; color: var(--color-text-body); }
-.gflyout { padding: 20px 24px; font-size: 0.8rem; color: var(--color-text-support); }
 .gcard-stage .field-wrap, .gcard-stage .sel-wrap { width: 100%; max-width: 320px; }
 .gal-note { margin: 28px 0 0; padding: 16px 20px; border-left: 3px solid var(--color-border-selected); background: var(--color-bg-card); border-radius: 0 var(--rounded-lg) var(--rounded-lg) 0; font-size: 0.78rem; line-height: 1.7; color: var(--color-text-support); }
 .gal-note b { color: var(--color-text-heading); }
@@ -124,10 +90,53 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: var(--
 @media (max-width: 640px) {
       .page-title { padding: 24px 20px 18px; }
       .page-title h1 { font-size: 1.5rem; }
-      .gal { grid-template-columns: 1fr; gap: 16px; }
       .gal-note { margin-top: 24px; }
     }
   </style>
+  <!-- demo-css -->
+  <style>
+    /* The CSS this page's demos need. Generated from playground/src/pages/demos/gallery.astro
+       by `npm run build:demos` — edit it there, where the sweeps measure it too. */
+    .gal-count { margin: 0 0 18px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-support); }
+    .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; align-items: start; }
+    /* NOT `overflow: hidden`. Select's menu and Tooltip's bubble are absolutely
+       positioned and have to leave the card; clipping them showed half a listbox
+       and a decapitated tooltip. The stage rounds its own top corners instead,
+       which is the only thing the clip was doing for the design. */
+    .gcard { position: relative; grid-column: span 1; display: flex; flex-direction: column; min-width: 0; background: var(--color-bg-card); border: var(--border-width-1) solid var(--color-border-subtle); border-radius: var(--rounded-xl); transition: border-color var(--duration-base), box-shadow var(--duration-base), transform var(--duration-base); }
+    /* A popup that escapes card N is painted under card N+1 without this — later
+       siblings paint on top. `focus-within` is what covers Select: opening the
+       listbox is a click, so focus is inside the card while the menu is open. */
+    .gcard:hover, .gcard:focus-within { z-index: 20; }
+    .gcard:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .gcard-wide, .gcard-band { grid-column: 1 / -1; }
+    /* A band is pinned to 1440 by docs.css's own `.frame-scroll`, so its stage
+       must not add padding or a grid backdrop around a full-bleed element. */
+    .gcard-band { overflow: hidden; }
+    .gcard-band .gcard-stage { border-radius: 0; display: block; padding: 0; min-height: 0; background-image: none; }
+    .gcard-wide .gcard-stage { padding: 32px 24px; }
+    .gcard-stage { border-radius: var(--rounded-xl) var(--rounded-xl) 0 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; min-height: 132px; padding: 28px 24px; background: var(--color-bg-base); background-image: radial-gradient(var(--color-border-subtle) 1px, transparent 1px); background-size: 16px 16px; }
+    .gcard-meta { padding: 16px 20px 18px; border-top: var(--border-width-1) solid var(--color-border-subtle); }
+    .gcard-name { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 800; color: var(--color-text-heading); text-decoration: none; }
+    .gcard-name:hover { color: var(--color-text-link); }
+    .gcard-name::after { content: '→'; margin-left: auto; font-size: 0.85rem; color: var(--color-text-link); opacity: 0; transform: translateX(-4px); transition: opacity var(--duration-base), transform var(--duration-base); }
+    .gcard:hover .gcard-name::after { opacity: 1; transform: translateX(0); }
+    .gcard-icon { font-style: normal; font-size: 0.95rem; line-height: 1; }
+    .gcard-desc { margin: 6px 0 0; font-size: 0.76rem; line-height: 1.6; color: var(--color-text-support); }
+    .gcard-hint { margin: 8px 0 0; font-size: 0.68rem; line-height: 1.6; color: var(--color-text-muted); }
+    .gstack { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; width: 100%; max-width: 320px; }
+    .gstack-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+    .gvt-wrap { width: 100%; max-width: 280px; border-radius: 12px; background: var(--iron-violet-950); padding: 16px; }
+    .gvt-box { aspect-ratio: 3/2; }
+    .gvt-art { position: absolute; inset: 0; display: block; background: linear-gradient(-60.945deg, var(--iron-violet-800) 0%, var(--iron-violet-950) 43.5%, var(--iron-violet-600) 99.6%); }
+    .gprose { margin: 0; font-size: 0.85rem; line-height: 1.7; color: var(--color-text-body); }
+    .gflyout { padding: 20px 24px; font-size: 0.8rem; color: var(--color-text-support); }
+
+    @media (max-width: 640px) {
+      .gal { grid-template-columns: 1fr; gap: 16px; }
+    }
+  </style>
+  <!-- /demo-css -->
 </head>
 <body>
 
@@ -272,7 +281,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: var(--
         </div>
       </article><article class="gcard">
         <div class="gcard-stage">
-          <div class="flex flex-col gap-xs w-full demo-field">
+          <div class="fld flex flex-col gap-xs w-full demo-field">
             <label class="text-label font-label text-text-heading leading-label" for="gal-email">
               Work email<span class="text-danger"> *</span>
             </label>
@@ -287,7 +296,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: var(--
         </div>
       </article><article class="gcard">
         <div class="gcard-stage">
-          <div class="flex flex-col gap-xs w-full demo-field">
+          <div class="fld flex flex-col gap-xs w-full demo-field">
             <label class="text-label font-label text-text-heading leading-label" for="gal-msg">
               Message
             </label>
@@ -1761,7 +1770,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: var(--
             </div>
           </div>
           <div class="flex flex-col gap-[16px]">
-            <div class="flex flex-col gap-xs w-full">
+            <div class="fld flex flex-col gap-xs w-full">
               <label class="text-label font-label text-text-heading leading-label" for="gal-fc-email">
                 Work email<span class="text-danger"> *</span>
               </label>

@@ -43,12 +43,70 @@ const modes = [
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-textlink.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .mode-cell { border:1px solid #E2E8F0; border-radius:10px; padding:20px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; background:#FAFBFC; }
+      .mode-cell.dark { background:#0A0A0A; border-color:#171717; }
+      .mode-lbl { font-size:0.66rem; font-weight:700; color:#62748E; }
+        /* Hover cannot be rendered statically. These two were inline styles on the
+         Anatomy examples; TextLink puts `class` on the anchor, so they travel as
+         classes now and the markup can be generated. */
+      /* `.tlink.plain` is (0,2,0); a single class lost to it and the hover example
+         rendered in the RESTING blue instead of the hover pink. The inline styles
+         these replace never had to win that fight. Match the weight. */
+      .tlink.demo-link-hover { color: var(--color-text-link-hover); }
+      .tlink.demo-link-hover .arrow-icon { transform: translateX(0.25em); }
+      .tlink.demo-link-hover .ext-icon { transform: translate(0.15em, -0.15em); }
+      /* A white panel, not the canvas's dot grid: the audit reads the painted pixels
+         under each run, and a dot under the hover pink took 4.71:1 down to 4.15. */
+      .arrow-grid { display:grid; grid-template-columns:auto auto; gap:14px 56px; align-items:center; font-size:1rem; background:#fff; padding:20px 28px; border-radius:12px; border:1px solid #E2E8F0; }
+      .arrow-lbl { font-size:0.66rem; font-weight:700; color:#62748E; }
+      .tlink.demo-link-hover-underline { text-decoration-thickness: var(--border-width-2); }
+      .ds-prose :where(a) {
+        color: var(--color-text-heading);
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-color: var(--color-border-selected);
+        text-decoration-thickness: var(--border-width-1);
+        text-underline-offset: 21.5%;
+        transition: text-decoration-thickness var(--duration-fast);
+      }
+      .ds-prose :where(a:hover) {
+        text-decoration-thickness: var(--border-width-2);
+      }
+      .ds-prose :where(a:focus-visible) {
+        outline: var(--border-width-2) solid var(--color-border-selected);
+        outline-offset: 3px;
+        border-radius: 2px;
+      }
+      .ds-prose.dark :where(a) {
+        color: var(--color-text-dark-heading);
+        text-decoration-color: var(--color-border-dark-alt);
+      }
+      .ds-prose.dark :where(a:focus-visible) { outline-color: var(--color-border-dark-alt); }
+      @media (prefers-reduced-motion: reduce) {
+        .ds-prose :where(a) { transition-duration: 1ms; }
+      }
+
+      /* Below 640 two columns cannot hold two one-line links side by side. Stack:
+         the Default label and its links, then the Hover label and its links. The
+         markup is row-major (label, label, then default/hover pairs), so the order
+         comes from position, not from a class per cell. */
+      @media (max-width:640px){
+        .arrow-grid { grid-template-columns:auto; gap:12px; padding:20px; }
+        .arrow-grid > :nth-child(2n+3) { order:1; }
+        .arrow-grid > :nth-child(2) { order:2; margin-top:10px; }
+        .arrow-grid > :nth-child(2n+4) { order:3; }
+      }
+    </style>
+    <div data-demo="preview" class="canvas col" style="max-width:480px;margin:0 auto;">
       <p style={P}>Save 80% on all 10 products with the new <TextLink href="#">Iron Suite</TextLink></p>
       <p style={P}>Save 80% on all 10 products with the new <TextLink href="#" variant="underline">Iron Suite</TextLink></p>
     </div>
 
-    <div data-demo="external">
+    <div data-demo="external" class="canvas col" style="max-width:520px;margin:0 auto;">
       <p style={P}>Read the <TextLink href="https://example.com" external>Native vs Remote Engine</TextLink> comparison.</p>
       <p style={P}>Read the <TextLink href="https://example.com" variant="underline" external>Native vs Remote Engine</TextLink> comparison.</p>
       <p style={P_SM}>Also in a caption-sized run: <TextLink href="https://example.com" external>Learn more</TextLink></p>
@@ -58,7 +116,7 @@ const modes = [
         nudges right, and the ↗ nudging along its diagonal. The second column
         is the hover state held still with the docs-only `demo-link-hover`
         class — hover cannot be rendered statically. */}
-    <div data-demo="arrow">
+    <div data-demo="arrow" class="canvas">
       <div class="arrow-grid">
         <span class="arrow-lbl">Default</span>
         <span class="arrow-lbl">Hover · focus</span>
@@ -72,7 +130,7 @@ const modes = [
     {/* `size` — for a standalone link only. The grid sets 1rem on purpose and the
         sm row still renders at 14/20: the prop wins over what it sits in, which
         is the whole point of it. */}
-    <div data-demo="sizes">
+    <div data-demo="sizes" class="canvas">
       <div class="arrow-grid">
         <span class="arrow-lbl">size="md" · 16/28</span>
         <span class="arrow-lbl">size="sm" · 14/20</span>
@@ -85,7 +143,7 @@ const modes = [
         use two of the package's own icons; an <svg> without a `fill` takes the
         link's colour, so it turns pink with the text on hover. The last line is
         a caption-sized run: the box is 1em, so it shrinks with the text. */}
-    <div data-demo="lead-icon">
+    <div data-demo="lead-icon" class="canvas col mid">
       <div class="arrow-grid">
         <span class="arrow-lbl">Default</span>
         <span class="arrow-lbl">Hover · focus</span>
@@ -101,7 +159,7 @@ const modes = [
         (Ball): it is how links look inside content you do not write, so it is
         documented beside the link it imitates. The anchors are PLAIN <a> on
         purpose: that is what a Markdown renderer hands you. */}
-    <div data-demo="prose">
+    <div data-demo="prose" class="canvas">
       <Prose>
         <p style="margin:0;max-width:640px;font-size:1rem;line-height:1.75;color:var(--color-text-body);">
           Style elements on hover, focus and more using <a href="#">pseudo-classes</a>, like
@@ -111,7 +169,7 @@ const modes = [
       </Prose>
     </div>
 
-    <div data-demo="prose-dark">
+    <div data-demo="prose-dark" class="canvas dark">
       <Prose dark>
         <p style="margin:0;max-width:640px;font-size:1rem;line-height:1.75;color:var(--color-text-dark-body);">
           On a dark band the links and <code>code</code> move to the dark tokens &mdash; see the <a href="#">release notes</a> for what changed.
@@ -120,7 +178,7 @@ const modes = [
     </div>
 
     {modes.map((m) => (
-      <div data-demo={`modes-${m.variant}`}>
+      <div data-demo={`modes-${m.variant}`} class="mode-pair">
         <div class="mode-cell">
           <TextLink href="#" variant={m.variant}>Create Blank PDF</TextLink>
           <div class="mode-lbl">Light</div>
@@ -138,15 +196,15 @@ const modes = [
       </div>
     ))}
 
-    <div data-demo="anatomy-plain">
+    <div data-demo="anatomy-plain" class="variant-example">
       <TextLink href="#" class="demo-link-hover">Create Blank PDF</TextLink>
     </div>
 
-    <div data-demo="anatomy-underline">
+    <div data-demo="anatomy-underline" class="variant-example">
       <TextLink href="#" variant="underline" class="demo-link-hover-underline">Create Blank PDF</TextLink>
     </div>
 
-    <div data-demo="do">
+    <div data-demo="do" class="body" style="display:flex;gap:24px;">
       <TextLink href="#">Iron Suite</TextLink>
       <TextLink href="#" variant="underline">Iron Suite</TextLink>
     </div>

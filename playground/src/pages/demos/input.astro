@@ -47,7 +47,19 @@ const pwStates = [
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-input.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:20px; display:flex; flex-direction:column; gap:12px; }
+      /* Focus is the one state that cannot be rendered statically. `class` on Input
+         lands on the field shell, so the fake is aimed through it — no wrapper
+         element and no change to the cell's DOM shape. `.demo-disabled` used to sit
+         here and was decoration: the control already carried the `disabled`
+         attribute, and the component styles that itself. */
+      .demo-focus input { border-color: var(--color-border-focus); box-shadow: inset 0 0 0 1px var(--color-border-focus), var(--shadow-focus-blue); }
+    </style>
+    <div data-demo="preview" class="canvas col" style="max-width:420px;margin:0 auto;">
       <Input class="demo-field"
         label="Email address"
         name="email-address"
@@ -58,7 +70,7 @@ const pwStates = [
       />
     </div>
 
-    <div data-demo="states">
+    <div data-demo="states" class="spec-grid">
       {states.map((s) => (
         <div class="cell">
           <Input {...s.props} class={['demo-field', s.props.class].filter(Boolean).join(' ')} />
@@ -67,13 +79,13 @@ const pwStates = [
       ))}
     </div>
 
-    <div data-demo="search">
+    <div data-demo="search" class="canvas col" style="max-width:420px;margin:0 auto;">
       <Input class="demo-field" type="search" name="search-empty" label="Search IronPDF" hideLabel icon="magnifyingGlass" clearable clearLabel="Clear search" placeholder="Search IronPDF" autocomplete="off" />
       <Input class="demo-field" type="search" name="search-filled" label="Search IronPDF" hideLabel icon="magnifyingGlass" clearable clearLabel="Clear search" value="license keys" autocomplete="off" />
       <Input class="demo-field" type="email" name="email-icon" label="Email address" icon="envelope" autocomplete="email" placeholder="you@example.com" />
     </div>
 
-    <div data-demo="compositions">
+    <div data-demo="compositions" class="canvas col" style="max-width:420px;margin:0 auto;">
       <Input class="demo-field" label="Full name" name="full-name" autocomplete="name" required placeholder="Jane Cooper" />
       <Input class="demo-field"
         label="Password"
@@ -86,14 +98,14 @@ const pwStates = [
       />
     </div>
 
-    <div data-demo="password">
+    <div data-demo="password" class="canvas col" style="max-width:420px;margin:0 auto;">
       <div class="demo-field flex flex-col gap-xs">
         <Input label="Password" id="pw-live" name="password" type="password" autocomplete="new-password" required placeholder="Create a password" describedby="pw-live-rules" />
         <PasswordChecklist for="pw-live" />
       </div>
     </div>
 
-    <div data-demo="password-states">
+    <div data-demo="password-states" class="spec-grid">
       {pwStates.map((s) => (
         <div class="cell">
           <div class="demo-field flex flex-col gap-xs">
@@ -105,15 +117,15 @@ const pwStates = [
       ))}
     </div>
 
-    <div data-demo="anatomy">
+    <div data-demo="anatomy" class="anatomy" style="align-items:stretch;max-width:420px;margin:0 auto;">
       <Input class="demo-field" label="Email address" name="anatomy-email" placeholder="you@example.com" hint="Helper text." />
     </div>
 
-    <div data-demo="do">
+    <div data-demo="do" class="body">
       <Input class="demo-field" label="Email" name="do-email" placeholder="you@example.com" />
     </div>
 
-    <div data-demo="dont">
+    <div data-demo="dont" class="body">
       <Input class="demo-field" name="dont-email" placeholder="Email" />
     </div>
   </body>

@@ -18,6 +18,13 @@
  *   at     1440
  *   height 150
  *   why    20 + 8 + the designed 98 + 8 + 16; the 98 cannot come from rows
+ *
+ * WIDTH is the caller's — fields have shipped no max-width since 2026-11-02
+ * (page-experiments #10; see `fieldShell` in field.ts), the same call as Select.
+ * Declared for `npm run wide`:
+ *
+ * @width page
+ *   select .fld
  */
 import { fieldShell, fieldLabel, fieldRequiredMark, fieldControl, fieldBorder, fieldHint, fieldError, fieldErrorIcon, fieldId } from '../field';
 import { icons } from '../icons';

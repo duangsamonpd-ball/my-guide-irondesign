@@ -162,12 +162,22 @@ the vendoring is a testing one, and the bytes are identical either way.
 | `docs/utilities.css` | `npm run build:utilities` | the classes components actually use |
 | `docs/components.css` | `npm run build:components-css` | every component's `<style>` block |
 | `<!-- demo:* -->` regions | `npm run build:demos` | `playground/src/pages/demos/*.astro` |
+| `<!-- demo-css -->` blocks | `npm run build:demos` | the `/* demo-css */` `<style is:global>` in that demo page |
 | `<!-- code:astro -->` samples | `npm run build:code` | the ```astro block in `astro-components/README.md` |
 | `<!-- props:* -->` tables | `npm run build:props` | each component's `interface Props` (Notes = first sentence of its `/** */`) |
 | every docs table's `class` (`data-ds-table`) | `npm run build:tables` | `astro-components/table.ts` — the Table component's own strings |
 | `<!-- seo:* -->` blocks | `npm run build:seo` | the page's own `<h1>` and lead |
 | the props manifest | `npm run build:manifest` | each component's `Props` interface |
 | `vendor/fonts/` | `npm run vendor:fonts` | Google Fonts, fetched once (third-party, OFL) |
+
+**A frame, a stage or a card around a demo is styled in the DEMO PAGE, never in
+the docs page's own `<style>`.** Every sweep measures the playground render, so a
+rule that exists only in the docs page styles something no sweep sees: on
+2026-12-12, 94 such rules on 20 pages, and 32 regions whose docs container
+carried an inline `max-width` the playground did not — a field a reader sees at
+420 was measured at 2560. The rule goes in the demo page's `/* demo-css */`
+block, and the `[data-demo]` wrapper carries the same `class` and `style` as the
+docs element around the sentinels. `npm run demo-styles` checks both, in CI.
 
 A token starts in `tokens/tokens.w3c.json`, is written by hand into
 `tailwind/tokens.css`, and reaches everything else through `build:theme`.

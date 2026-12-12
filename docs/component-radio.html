@@ -83,7 +83,6 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .canvas { border:1px solid #E2E8F0; border-radius:14px; background:#fff; padding:40px; display:flex; gap:28px; align-items:center; justify-content:center; flex-wrap:wrap; background-image:radial-gradient(#EEF1F5 1px,transparent 1px); background-size:16px 16px; }
 .canvas.col { flex-direction:column; align-items:flex-start; gap:16px; }
 .spec-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; }
-.cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:22px 18px 16px; display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
 .tok td { vertical-align:top; overflow-wrap:normal; }
 .tok td.prop { color:#62748E; width:170px; }
 .c-tag {color:#89D3DF;}
@@ -95,6 +94,13 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .atag b { color:#2693EC; }
 @media (max-width:640px){ .page-title {padding:24px 20px 18px;} .page-title h1 {font-size:1.5rem;} .canvas {padding:24px;} }
   </style>
+  <!-- demo-css -->
+  <style>
+    /* The CSS this page's demos need. Generated from playground/src/pages/demos/radio.astro
+       by `npm run build:demos` — edit it there, where the sweeps measure it too. */
+    .cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:22px 18px 16px; display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
+  </style>
+  <!-- /demo-css -->
 </head>
 <body>
 <header class="mast">

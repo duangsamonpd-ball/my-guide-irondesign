@@ -17,11 +17,19 @@ import LoginFlyout from '@iron-software/astro-components/internal/LoginFlyout.as
 
 <html lang="en">
   <body>
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-flyoutmenu.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .fmd-stage { min-height: 480px; }
+      /* 40 of bar + 12 down to the panel + its 202, and room for the shadow under it. */
+      .fmd-stage.fmd-stage-login { min-height: 272px; }
+    </style>
     {/* The bar at its 1440 design width with the Products panel open under it
         (`Top nav flyout` Menu=Products, 1852:1167). Rendered open because a
         docs page is static; `flyoutOpen` forwards to FlyoutMenu's `open`, which
         exists for exactly this and says so. */}
-    <div data-demo="preview">
+    <div data-demo="preview" class="frame-scroll">
       {/* The open panel is `position: absolute`, so it adds no height — and
           `.frame-scroll` is `overflow-x: auto`, which per spec forces
           `overflow-y: auto` too. The frame therefore sized itself to the 40px
@@ -43,16 +51,16 @@ import LoginFlyout from '@iron-software/astro-components/internal/LoginFlyout.as
 
     {/* `Top nav flyout` Menu=Login, Figma 1856:903 — the panel behind TopNav's account
         trigger, alone at its own 297 so the page shows the node's box. */}
-    <div data-demo="login">
+    <div data-demo="login" class="fmd-pair">
       <LoginFlyout />
     </div>
 
-    <div data-demo="login-hover">
+    <div data-demo="login-hover" class="fmd-pair">
       <LoginFlyout forceHover />
     </div>
 
     {/* The bar at 1440 with the login panel open under the account trigger. */}
-    <div data-demo="login-preview">
+    <div data-demo="login-preview" class="frame-scroll">
       <div class="fmd-stage fmd-stage-login">
         <TopNav basePath="assets" loginOpen />
       </div>

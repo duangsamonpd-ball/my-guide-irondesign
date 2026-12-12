@@ -38,6 +38,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, basename } from 'node:path';
+import { widthHookClasses } from './lib/width-decls.mjs';
 import { emittedClasses } from './lib/utility-classes.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -206,9 +207,14 @@ function checkConverted(file, name, docsPath) {
       .map(([, src]) => { try { return readFileSync(join(DOCS, src), 'utf8'); } catch { return ''; } }),
   ].join('\n');
 
+  /* A class an `@width page` declaration names is a hook a TOOL looks for —
+     check-wide finds a field's root by `fld` — and, like a script's hook, is
+     allowed to resolve to no CSS. Read from the declarations, not listed here. */
+  const hooks = widthHookClasses();
+
   const used = classesInMarkup(page);
   const unstyled = [...used].filter(
-    (c) => !declared.has(c) && !MARKER.test(c) && !scripts.includes(`'${c}'`) && !scripts.includes(`"${c}"`) && !scripts.includes(`.${c}`),
+    (c) => !declared.has(c) && !MARKER.test(c) && !hooks.has(c) && !scripts.includes(`'${c}'`) && !scripts.includes(`"${c}"`) && !scripts.includes(`.${c}`),
   );
   if (unstyled.length) {
     problems.push(

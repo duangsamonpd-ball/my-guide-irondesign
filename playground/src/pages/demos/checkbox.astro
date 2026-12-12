@@ -28,12 +28,18 @@ const states = [
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-checkbox.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:22px 18px 16px; display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
+    </style>
+    <div data-demo="preview" class="canvas col">
       <Checkbox name="terms" label="Accept terms and conditions" description={TERMS} checked />
       <Checkbox name="updates" label="Send me product updates" />
     </div>
 
-    <div data-demo="states">
+    <div data-demo="states" class="spec-grid">
       {states.map((s) => (
         <div class="cell">
           <Checkbox name={s.name} label="Accept terms" {...s.props} />
@@ -42,7 +48,7 @@ const states = [
       ))}
     </div>
 
-    <div data-demo="layouts">
+    <div data-demo="layouts" class="canvas col">
       <div style={CAP}>Basic</div>
       <Checkbox name="lay-plain" label="Accept terms and conditions" checked />
 
@@ -61,15 +67,15 @@ const states = [
     </div>
 
     {/* The `.anatomy-tags` beside this stay hand-written — they name tokens. */}
-    <div data-demo="anatomy">
+    <div data-demo="anatomy" class="anatomy">
       <Checkbox name="an" value="terms" label="Accept terms and conditions" description={TERMS} checked />
     </div>
 
-    <div data-demo="do">
+    <div data-demo="do" class="body">
       <Checkbox name="g1" value="receipts" label="Email me receipts" checked />
     </div>
 
-    <div data-demo="dont">
+    <div data-demo="dont" class="body">
       <Checkbox name="g2" value="on" label="On" />
     </div>
 

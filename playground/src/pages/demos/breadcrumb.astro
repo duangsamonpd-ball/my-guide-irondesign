@@ -22,22 +22,28 @@ const deep = [
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-breadcrumb.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .demo-bc-stack { display:flex; flex-direction:column; gap:20px; }
+    </style>
+    <div data-demo="preview" class="bc-canvas">
       <Breadcrumb items={suite} />
     </div>
 
-    <div data-demo="dark">
+    <div data-demo="dark" class="bc-dark-canvas">
       <div class="demo-bc-stack">
         <Breadcrumb dark items={suite} label="Breadcrumb, dark band" />
         <Breadcrumb dark items={deep} label="Breadcrumb, dark band, four crumbs" />
       </div>
     </div>
 
-    <div data-demo="footer">
+    <div data-demo="footer" class="bc-strip-canvas">
       <Breadcrumb variant="footer" items={suite} />
     </div>
 
-    <div data-demo="trails">
+    <div data-demo="trails" class="bc-canvas">
       <div class="demo-bc-stack">
         <Breadcrumb items={[{ label: 'Iron Software' }]} label="Breadcrumb, root page" />
         <Breadcrumb items={deep} label="Breadcrumb, four crumbs" />

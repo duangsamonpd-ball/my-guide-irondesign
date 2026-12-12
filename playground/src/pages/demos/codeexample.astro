@@ -39,15 +39,15 @@ for result in results do
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <div data-demo="preview" class="cex-canvas">
       <CodeExample id="cex-preview" />
     </div>
 
-    <div data-demo="figma">
+    <div data-demo="figma" class="cex-at-800">
       <CodeExample id="cex-figma" />
     </div>
 
-    <div data-demo="custom">
+    <div data-demo="custom" class="cex-canvas">
       <CodeExample
         id="cex-custom"
         title="Read barcodes"
@@ -61,7 +61,7 @@ for result in results do
       />
     </div>
 
-    <div data-demo="bare">
+    <div data-demo="bare" class="cex-canvas">
       <CodeExample id="cex-bare" showHeader={false} showFooter={false} examples={[{ label: 'C#', lang: 'csharp', code: `var pdf = new ChromePdfRenderer().RenderHtmlAsPdf("<h1>Hello</h1>");\npdf.SaveAs("hello.pdf");` }]} />
     </div>
   </body>

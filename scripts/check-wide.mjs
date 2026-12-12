@@ -46,12 +46,12 @@
 
 import { serveStatic } from './lib/serve.mjs';
 import { readFile } from 'node:fs/promises';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, normalize, basename } from 'node:path';
 
 import { LOCAL_FONT_LINK, installOfflineGuard } from './lib/local-fonts.mjs';
-import { componentSources } from './lib/sources.mjs';
+import { parseWidthDecls, readWidthDecls } from './lib/width-decls.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = join(ROOT, 'docs');
@@ -73,10 +73,35 @@ const bold = (s) => `\x1b[1m${s}\x1b[0m`;
  */
 const ACCEPTED = new Map([
   [
-    'button|div.lbl',
-    'Playground demo scaffolding, not the component: the caption under each demo cell, written ' +
-      'in playground/src/pages/demos/button.astro. It is a block in a full-width demo grid and ' +
-      'has no cap because the docs canvas it normally renders in supplies one.',
+    'select|div.lbl',
+    'Playground demo scaffolding, not the component: the caption in each `.cell` of the states ' +
+      'grid. The grid is docs-shell layout (docs.css `.spec-grid`), which the playground does not ' +
+      'load, so above 1440 a cell and its caption span the viewport. Same call as `button|div.lbl`.',
+  ],
+  [
+    'input|div.lbl',
+    'Demo scaffolding, the caption in each `.cell` of the states grids — same call as `select|div.lbl`.',
+  ],
+  [
+    'textarea|div.lbl',
+    'Demo scaffolding, the caption in each `.cell` of the states grid — same call as `select|div.lbl`.',
+  ],
+  [
+    'input|div.demo-field',
+    'Demo scaffolding: the hand-built composition in each password-states cell (an Input above a ' +
+      'PasswordChecklist), written in the demo page as a consuming page would. Not a component root — ' +
+      'every Input root opens with `fld`, so this key cannot excuse one.',
+  ],
+  [
+    'siteheader|div.shd-page',
+    'Playground demo scaffolding: the stand-in page under the header in each SiteHeader stage, ' +
+      'there so the scrim and the sticky strip have something to sit over. Not part of the component.',
+  ],
+  [
+    'gallery|div.gcard-meta',
+    'The Components overview card\'s caption (name, description), written in the gallery demo page. ' +
+      'Wide cards span the grid; above 1440 the grid spans the viewport because the docs column ' +
+      'that caps it is docs-shell layout the playground does not load.',
   ],
   [
     'footerbar|div.fb-tools-clip',
@@ -84,12 +109,6 @@ const ACCEPTED = new Map([
       'to be full-bleed; this element exists only to be `overflow: hidden` for the 0fr→1fr ' +
       'disclosure, and the content inside it — `.fb-tools-inner` — carries the cap as of 8ac7610. ' +
       'Capping the clipper instead would stop the gradient at 1440.',
-  ],
-  [
-    'select|div.sel-opt',
-    'Select ships no width of its own — Ball dropped the hard-coded `max-width: 280px` on ' +
-      "2026-07-31 so the consumer decides. The open menu is `left-0 right-0` on the field, so at " +
-      '1920 an unconstrained demo field makes a 1910px option row. Sizing it is the page\'s job.',
   ],
   [
     'table|table.w-full',
@@ -147,52 +166,6 @@ const ACCEPTED = new Map([
  * nothing on a full run is STALE and fails the run, and a block that cannot be
  * read is an error, never a skip.
  */
-const WIDTH_KEYS = ['select'];
-
-export function parseWidthDecls(src, file) {
-  const lines = src.split('\n');
-  const decls = [];
-  const errors = [];
-  for (let i = 0; i < lines.length; i++) {
-    const m = lines[i].match(/@width\b(.*)$/);
-    if (!m) continue;
-    const where = `${file}:${i + 1}`;
-    const value = m[1].replace(/\*\/.*$/, '').trim();
-    if (value !== 'page') {
-      errors.push(`${where}  @width takes one value, \`page\` — got \`${value || '(nothing)'}\``);
-      continue;
-    }
-    const fields = {};
-    let closed = false;
-    for (let j = i + 1; j < lines.length; j++) {
-      const body = lines[j].replace(/^\s*\*(?!\/)\s?/, '').trimEnd();
-      if (/\*\//.test(lines[j]) || !body.trim()) { closed = true; break; }
-      const f = body.match(/^\s*([a-z]+)\s+(.+?)\s*$/);
-      if (!f) { errors.push(`${where}  cannot read \`${body.trim()}\` — every line is \`key value\``); closed = true; break; }
-      const [, key, val] = f;
-      if (!WIDTH_KEYS.includes(key)) errors.push(`${where}  \`${key}\` is not a field — try ${WIDTH_KEYS.join(', ')}`);
-      else if (key in fields) errors.push(`${where}  \`${key}\` is given twice`);
-      else fields[key] = val;
-      i = j;
-    }
-    if (!closed) errors.push(`${where}  the block never ends`);
-    else if (!fields.select) errors.push(`${where}  @width page needs \`select <root selector>\``);
-    else decls.push({ file, select: fields.select });
-  }
-  return { decls, errors };
-}
-
-function readWidthDecls() {
-  const decls = [];
-  const errors = [];
-  for (const c of componentSources()) {
-    const r = parseWidthDecls(readFileSync(c.file, 'utf8'), c.rel ?? c.name);
-    decls.push(...r.decls.map((d) => ({ ...d, component: c.name })));
-    errors.push(...r.errors);
-  }
-  return { decls, errors };
-}
-
 /* ── 1. arguments ─────────────────────────────────────────────────────────── */
 
 const DEFAULT_WIDTHS = [1920, 2560];
@@ -270,6 +243,7 @@ const SELF_TEST_HTML = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-
   .spacer   { width: 100%; }
   .uncapped { width: 100%; }
 </style></head><body>
+<div data-demo="boxed" style="max-width:420px"><div class="band">a demo in a docs box</div></div>
 <div data-demo="self-test">
   <div class="band"><div class="capped" id="capped">capped, must stay quiet</div></div>
   <div class="band"><div class="uncapped" id="uncapped">uncapped, must be reported</div></div>
@@ -277,6 +251,7 @@ const SELF_TEST_HTML = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-
   <div class="band"><div class="uncapped" id="outer"><div class="uncapped" id="inner">nested, only the outer is the cause</div></div></div>
   <div class="band"><div class="spacer" id="empty"></div></div>
   <div class="band"><div class="capped" id="narrow" style="max-width:200px">narrow</div></div>
+  <div class="stack" style="position:relative"><div style="position:absolute;inset:0">an overlay, not a band</div><div style="position:relative"></div><div class="band"><div class="capped">a capped bar</div></div><div class="band"><div class="stacked-uncapped" style="width:100%">an uncapped bar's content</div></div></div>
 </div>
 </body></html>`;
 
@@ -361,6 +336,23 @@ function paints(el) {
   return !transparent || s.backgroundImage !== 'none';
 }
 
+/* A wrapper that paints nothing but whose every visible child paints is a
+   STACK OF BANDS — SiteHeader's TopNav over ProductMenu, a footer's bars —
+   not content that forgot its cap. It is not reported, and it does not hide its
+   children from the walk: each band's own contents are still asked. Found
+   2026-12-12, when demo stages first painted and SiteHeader's <header> — two
+   capped bars and nothing else — read as a finding. */
+function isBandStack(el) {
+  /* Children that take up room in the flow only: an absolutely placed overlay
+     sits over the bands, and a zero-height one — SiteHeader's scrim at rest,
+     transparent and 0 tall until a panel opens — is not a band either. */
+  const kids = [...el.children].filter((k) => {
+    const r = k.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && !['absolute', 'fixed'].includes(getComputedStyle(k).position);
+  });
+  return kids.length > 0 && kids.every((k) => paints(k) || isBandStack(k));
+}
+
 function demoOf(el) {
   const root = el.closest('[data-demo]');
   return root ? root.getAttribute('data-demo') : '?';
@@ -404,12 +396,13 @@ function wide(cap, roots = []) {
       continue;
     }
     if (paints(el)) continue;
+    if (isBandStack(el)) continue;
     /* An empty spacer that happens to be full width is not content. */
     if (el.children.length === 0 && !el.textContent.trim()) continue;
     /* Outermost per branch. A wrapper with no cap makes every 100%-wide
        descendant wide as well; the one to fix is the ancestor. */
     const p = el.parentElement;
-    if (p && p.closest('[data-demo]') && p.getBoundingClientRect().width > cap + 0.5 && !paints(p)) continue;
+    if (p && p.closest('[data-demo]') && p.getBoundingClientRect().width > cap + 0.5 && !paints(p) && !isBandStack(p)) continue;
     out.push({ key: keyOf(el), name: elName(el), elWidth: Math.round(w * 10) / 10,
                parent: p ? elName(p) : '—', demo: demoOf(el), fills: null, why: '' });
   }
@@ -422,9 +415,15 @@ function wide(cap, roots = []) {
    cannot see a fault it was just handed is not evidence about the page. */
 function armCheck(cap, roots = []) {
   const live = () => wide(cap, roots).filter((f) => !f.fills);
-  const root = document.querySelector('[data-demo]');
-  if (!root) return { ok: false, why: 'no [data-demo] root' };
+  if (!document.querySelector('[data-demo]')) return { ok: false, why: 'no [data-demo] root' };
   const before = live().length;
+  /* The plant goes in a demo root OF ITS OWN at the end of the body. It used
+     to go in the first [data-demo], which since 2026-12-12 carries its docs
+     box — a 420px canvas, say — so the planted band could never be wide and 8
+     pages refused to arm. */
+  const root = document.createElement('div');
+  root.setAttribute('data-demo', '__arm');
+  document.body.appendChild(root);
 
   const band = document.createElement('div');
   band.style.cssText = 'background:#123456;display:flex;justify-content:center';
@@ -438,7 +437,7 @@ function armCheck(cap, roots = []) {
   const during = live();
   const saw = during.some((f) => f.key.includes('__arm'));
 
-  band.remove();
+  root.remove();
   const after = live().length;
 
   return { ok: saw && after === before, saw, before, during: during.length, after,
@@ -490,6 +489,8 @@ if (opts['self-test'] || opts.selfTest) {
     ['REFUSAL: an empty full-width spacer is not content',
       !wide1920.some((f) => f.key === 'div.spacer') && wide1920.every((f) => f.elWidth > 0), ''],
     ['REFUSAL: nothing at all below the cap', wide1280.length === 0, `${wide1280.length} at 1280`],
+    ['REFUSAL: a stack of painted bands is not reported', !wide1920.some((f) => f.key === 'div.stack'), ''],
+    ['…and does not hide an uncapped bar\'s content', wide1920.some((f) => f.key === 'div.stacked-uncapped'), ''],
     ['the arming plants a fault and sees it', armed.ok, armed.why || `${armed.before}/${armed.during}/${armed.after}`],
   ];
 

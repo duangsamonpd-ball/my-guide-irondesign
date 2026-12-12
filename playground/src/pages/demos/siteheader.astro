@@ -35,7 +35,20 @@ const language = { label: 'EN', flyout: 'language', flyoutBare: true };
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-siteheader.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      /* The stage stands in for the top of a page. It clips because the scrim is a
+         viewport tall: unclipped, the open demos would dim every section below them.
+         `.frame-scroll` holds each region at 1440, the width the Products panel is drawn for. */
+      .shd-stage { position: relative; overflow: clip; background: var(--color-bg-section); }
+      /* 40 of strip + the Products panel's Figma 408 + 32 for its shadow, as on the Top Nav page. */
+      .shd-stage--open { min-height: 480px; }
+      .shd-page { padding: 48px 40px 96px; }
+      .shd-page p { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--color-text-heading); }
+    </style>
+    <div data-demo="preview" class="frame-scroll">
       <div class="shd-stage">
         <SiteHeader>
           <TopNav basePath="assets" />
@@ -45,7 +58,7 @@ const language = { label: 'EN', flyout: 'language', flyoutBare: true };
       </div>
     </div>
 
-    <div data-demo="open">
+    <div data-demo="open" class="frame-scroll">
       <div class="shd-stage shd-stage--open">
         <SiteHeader>
           <TopNav items={openItems} language={language} basePath="assets" />
@@ -55,7 +68,7 @@ const language = { label: 'EN', flyout: 'language', flyoutBare: true };
       </div>
     </div>
 
-    <div data-demo="no-scrim">
+    <div data-demo="no-scrim" class="frame-scroll">
       <div class="shd-stage shd-stage--open">
         <SiteHeader scrim={false}>
           <TopNav items={openItems} language={language} basePath="assets" />

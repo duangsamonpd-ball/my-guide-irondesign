@@ -82,15 +82,21 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .dd .body { padding:22px; background:#FCFCFD; }
 .dd ul { margin:12px 16px 16px; padding-left:18px; font-size:0.74rem; color:#62748E; line-height:1.7; }
 @media (max-width:640px){ .page-title {padding:24px 20px 18px;} .page-title h1 {font-size:1.5rem;} }
-/* The stage stands in for the top of a page. It clips because the scrim is a
-   viewport tall: unclipped, the open demos would dim every section below them.
-   `.frame-scroll` holds each region at 1440, the width the Products panel is drawn for. */
-.shd-stage { position: relative; overflow: clip; background: var(--color-bg-section); }
-/* 40 of strip + the Products panel's Figma 408 + 32 for its shadow, as on the Top Nav page. */
-.shd-stage--open { min-height: 480px; }
-.shd-page { padding: 48px 40px 96px; }
-.shd-page p { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--color-text-heading); }
   </style>
+  <!-- demo-css -->
+  <style>
+    /* The CSS this page's demos need. Generated from playground/src/pages/demos/siteheader.astro
+       by `npm run build:demos` — edit it there, where the sweeps measure it too. */
+    /* The stage stands in for the top of a page. It clips because the scrim is a
+       viewport tall: unclipped, the open demos would dim every section below them.
+       `.frame-scroll` holds each region at 1440, the width the Products panel is drawn for. */
+    .shd-stage { position: relative; overflow: clip; background: var(--color-bg-section); }
+    /* 40 of strip + the Products panel's Figma 408 + 32 for its shadow, as on the Top Nav page. */
+    .shd-stage--open { min-height: 480px; }
+    .shd-page { padding: 48px 40px 96px; }
+    .shd-page p { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--color-text-heading); }
+  </style>
+  <!-- /demo-css -->
 </head>
 <body>
 <header class="mast">

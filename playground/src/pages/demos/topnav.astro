@@ -43,20 +43,35 @@ const flyoutLanguage = (open: Panel) => ({ label: 'EN', flyout: 'language', flyo
 
 <html lang="en">
   <body>
-    <div data-demo="default">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-topnav.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      /* The flyout demos: the open panel is `position: absolute` and adds no height,
+         and `.frame-scroll` would cut it to the 40px bar. Each stage reserves 40 of
+         bar + the panel's Figma height + 32 for its shadow (the language panel hangs
+         12 lower, from its trigger). */
+      .tnd-stage--products { min-height: 480px; }
+      .tnd-stage--enterprise { min-height: 448px; }
+      .tnd-stage--licensing { min-height: 523px; }
+      .tnd-stage--about { min-height: 444px; }
+      .tnd-stage--contact { min-height: 344px; }
+      .tnd-stage--language { min-height: 428px; }
+    </style>
+    <div data-demo="default" class="frame-scroll">
       <TopNav basePath="assets" />
     </div>
 
-    <div data-demo="transparent">
+    <div data-demo="transparent" class="frame-scroll on-hero">
       <TopNav variant="transparent" basePath="assets" />
     </div>
 
-    <div data-demo="trimmed">
+    <div data-demo="trimmed" class="frame-scroll">
       <TopNav items={items} contact={contact} showAddress={false} showLanguage={false} />
     </div>
 
     {panels.map((open) => (
-      <div data-demo={`flyout-${open}`}>
+      <div data-demo={`flyout-${open}`} class="frame-scroll">
         <div class={`tnd-stage tnd-stage--${open}`}>
           <TopNav items={flyoutItems(open)} language={flyoutLanguage(open)} basePath="assets" />
         </div>

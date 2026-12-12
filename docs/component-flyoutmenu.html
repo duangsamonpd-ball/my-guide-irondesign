@@ -92,9 +92,6 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .dd ul { margin:0 16px 16px; padding-left:18px; font-size:0.74rem; color:#62748E; line-height:1.7; }
 .anatomy { border:1px solid #E2E8F0; border-radius:14px; background:#fff; padding:70px 34px 44px; display:flex; flex-direction:column; align-items:center; gap:26px; }
 .atag b { color:#2E9468; }
-.fmd-stage { min-height: 480px; }
-/* 40 of bar + 12 down to the panel + its 202, and room for the shadow under it. */
-.fmd-stage.fmd-stage-login { min-height: 272px; }
 .fmd-pair { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
 @media (max-width:640px){ .page-title {padding:24px 20px 18px;} .page-title h1 {font-size:1.5rem;} .canvas {padding:44px 20px;gap:32px;} }
 
@@ -119,6 +116,15 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .fmd-desc { font-size: 0.72rem; color: #62748E; }
 .fmd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 22px 24px 300px; }
   </style>
+     <!-- demo-css -->
+     <style>
+       /* The CSS this page's demos need. Generated from playground/src/pages/demos/flyoutmenu.astro
+          by `npm run build:demos` — edit it there, where the sweeps measure it too. */
+       .fmd-stage { min-height: 480px; }
+       /* 40 of bar + 12 down to the panel + its 202, and room for the shadow under it. */
+       .fmd-stage.fmd-stage-login { min-height: 272px; }
+     </style>
+     <!-- /demo-css -->
 </head>
 <body>
 <header class="mast">

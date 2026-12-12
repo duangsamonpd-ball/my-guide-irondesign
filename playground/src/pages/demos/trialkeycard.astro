@@ -12,7 +12,15 @@ import { TrialKeyCard } from '@iron-software/astro-components';
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-trialkeycard.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+        /* The anatomy diagram draws the card at full width; the component cannot emit
+         an inline max-width. */
+      .anatomy .demo-wide { max-width: none; }
+    </style>
+    <div data-demo="preview" class="canvas col" style="max-width:460px;margin:0 auto;">
       <TrialKeyCard
         icon="key"
         headingBold="30-day Trial Key"
@@ -23,7 +31,7 @@ import { TrialKeyCard } from '@iron-software/astro-components';
         footerNotes={['Free for development', 'Trial key in 60 seconds', 'No credit card']}
       />
     </div>
-    <div data-demo="anatomy">
+    <div data-demo="anatomy" class="anatomy" style="align-items:stretch;max-width:460px;margin:0 auto;">
       <TrialKeyCard
         icon="key"
         headingBold="Bold heading"

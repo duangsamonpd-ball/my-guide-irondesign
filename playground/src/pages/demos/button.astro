@@ -73,13 +73,28 @@ const iconStyle = 'width:1em;height:1em;flex-shrink:0';
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-button.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:22px 16px 14px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .spin { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .6s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .demo-focus-magenta { box-shadow: var(--shadow-focus-magenta); }
+      .demo-focus-ghost { border-color: var(--color-border-focused); }
+      /* `.demo-disabled-btn` used to sit here. It was decoration: Button ships
+         `disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none`
+         and the cell now uses the real prop. The hover fill was an inline style. */
+      .demo-hover-primary { background: var(--color-primary-hover); }
+    </style>
+    <div data-demo="preview" class="canvas">
       <Button size="lg">Download Free Trial</Button>
       <Button size="lg" variant="outline">Learn more</Button>
       <Button size="lg" variant="ghost" arrow>Docs</Button>
     </div>
 
-    <div data-demo="variants">
+    <div data-demo="variants" class="spec-grid">
       {variants.map(([v, name, note]) => (
         <div class="cell">
           <Button variant={v}>{name}</Button>
@@ -96,7 +111,7 @@ const iconStyle = 'width:1em;height:1em;flex-shrink:0';
       </div>
     </div>
 
-    <div data-demo="sizes">
+    <div data-demo="sizes" class="canvas left">
       {/* Figma's own label, so each is measured against its node — the
           `figma-size` bands in Button.astro read these three. */}
       <Button size="lg">Explore Iron Suite</Button>
@@ -104,7 +119,7 @@ const iconStyle = 'width:1em;height:1em;flex-shrink:0';
       <Button size="sm">Explore Iron Suite</Button>
     </div>
 
-    <div data-demo="states">
+    <div data-demo="states" class="spec-grid">
       <div class="cell"><Button>Default</Button><div class="lbl">Default</div></div>
       <div class="cell"><Button class="demo-hover-primary">Hover</Button><div class="lbl">Hover<small>primary-hover</small></div></div>
       <div class="cell"><Button class="demo-focus-magenta">Focus</Button><div class="lbl">Focus<small>pink halo</small></div></div>
@@ -113,28 +128,28 @@ const iconStyle = 'width:1em;height:1em;flex-shrink:0';
       <div class="cell"><Button><span class="spin"></span>Loading</Button><div class="lbl">Loading<small>spinner (extra)</small></div></div>
     </div>
 
-    <div data-demo="nuget">
+    <div data-demo="nuget" class="canvas">
       <NugetButton subtext="Total download 19,002,577" />
     </div>
 
-    <div data-demo="nuget-sizes">
+    <div data-demo="nuget-sizes" class="canvas">
       <NugetButton size="lg" subtext="Total download 19,002,577" />
       <NugetButton size="md" subtext="Total download 19,002,577" />
     </div>
 
-    <div data-demo="nuget-variants">
+    <div data-demo="nuget-variants" class="canvas">
       <NugetButton size="md" subtext="Total download 19,002,577" />
       <NugetButton size="md" variant="secondary" subtext="Total download 19,002,577" />
     </div>
 
-    <div data-demo="nuget-states">
+    <div data-demo="nuget-states" class="spec-grid" style="margin-top:14px;grid-template-columns:1fr 1fr;">
       <div class="cell"><NugetButton subtext="19,002,577" /><div class="lbl">Default<small>button/primary</small></div></div>
       <div class="cell"><NugetButton subtext="19,002,577" class="demo-hover-primary" /><div class="lbl">Hover<small>primary-hover</small></div></div>
       <div class="cell"><NugetButton subtext="19,002,577" class="demo-focus-magenta" /><div class="lbl">Focus<small>pink halo</small></div></div>
       <div class="cell"><NugetButton subtext="19,002,577" disabled /><div class="lbl">Disabled<small>opacity .5</small></div></div>
     </div>
 
-    <div data-demo="try">
+    <div data-demo="try" class="try-stage">
       {tryCombos.map((c) => (
         <span class="try-one" data-try={`${c.variant} ${c.size} ${c.disabled} ${c.lead} ${c.trail}`} hidden={!(c.variant === 'primary' && c.size === 'md' && !c.disabled && !c.lead && !c.trail)}>
           <Button variant={c.variant} size={c.size} disabled={c.disabled} arrow={c.trail}>
@@ -145,15 +160,15 @@ const iconStyle = 'width:1em;height:1em;flex-shrink:0';
       ))}
     </div>
 
-    <div data-demo="anatomy">
+    <div data-demo="anatomy" class="anatomy">
       <Button size="lg"><svg style="width:1em;height:1em;flex-shrink:0" viewBox={icons.arrowDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.arrowDown.path} /></svg> Download Free Trial</Button>
     </div>
 
-    <div data-demo="do">
+    <div data-demo="do" class="body">
       <Button>Get started</Button>
     </div>
 
-    <div data-demo="dont">
+    <div data-demo="dont" class="body" style="gap:10px;">
       <Button>Save</Button>
       <Button>Cancel</Button>
     </div>

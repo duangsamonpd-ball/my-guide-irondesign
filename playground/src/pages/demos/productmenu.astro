@@ -42,21 +42,28 @@ const dropItems = (open: Drop | null) => [
 <html lang="en">
   <body>
     <style is:global>
-      /* Kept identical to docs/component-productmenu.html's own `.pmp-phone*`
-         rules. Without them the phone-layers region below was never framed
-         here, so every sweep that reads this page measured the three phone
-         layers at the full viewport — found by `npm run wide`, 2026-12-12. */
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-productmenu.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      /* The dropdown demos: an open sheet is `position: absolute` and adds no height,
+         and `.frame-scroll` would cut it to the bar. 72 of bar + the sheet + 32 of shadow. */
+      .pmd-stage--pricing { min-height: 420px; }
+      .pmd-stage--features { min-height: 456px; }
+      .pmd-stage--resources { min-height: 380px; }
+      .pmd-stage--docs { min-height: 520px; }
+      .pmd-stage--cta { min-height: 320px; }
+      /* The phone layers. In the viewport preview at <=768 the drawer is fixed to
+         the iframe, so the stage gives it a phone's height to open into. */
+      @media (max-width:768px){ .pmp-stage { min-height: 640px; } }
       .pmp-phones { display:flex; flex-wrap:wrap; gap:32px; justify-content:center; padding:32px; }
       .pmp-phone { flex:none; width:min(375px, 100%); height:640px; overflow:hidden; border-radius:16px; box-shadow:0 0 0 1px var(--slate-200), var(--shadow-card-hover); }
-      /* Below 375 + 2 × 32 the padding would squeeze the frame narrower than any
-         phone and cut layers that fit a real one; the viewport IS the phone there. */
       @media (max-width:438px){ .pmp-phones { padding:32px 0; } .pmp-phone { border-radius:0; } }
     </style>
-    <div data-demo="default">
+    <div data-demo="default" class="frame-scroll">
       <ProductMenu items={items} />
     </div>
 
-    <div data-demo="cta-button">
+    <div data-demo="cta-button" class="frame-scroll">
       <ProductMenu items={items} cta="button" />
     </div>
 
@@ -67,11 +74,11 @@ const dropItems = (open: Drop | null) => [
         all three drops of the day applied. It is here so `npm run overflow`
         sweeps it, and on the docs page ("Longer names") because build-demos
         refuses a region without a sentinel there. */}
-    <div data-demo="consumer">
+    <div data-demo="consumer" class="frame-scroll">
       <ProductMenu items={items} product="suite" productName="SUITE" runtime="for .NET" hasTrailingIcon={false} ctaLabel="Buy License Today" />
     </div>
 
-    <div data-demo="submenu">
+    <div data-demo="submenu" class="frame-scroll">
       <ProductMenu
         variant="submenu"
         items={items}
@@ -83,7 +90,7 @@ const dropItems = (open: Drop | null) => [
     </div>
 
     {drops.map((open) => (
-      <div data-demo={`dropdown-${open}`}>
+      <div data-demo={`dropdown-${open}`} class="frame-scroll">
         <div class={`pmd-stage pmd-stage--${open}`}>
           <ProductMenu items={dropItems(open)} ctaFlyout="cta" ctaFlyoutOpen={open === 'cta'}>
             {open === 'pricing' && <MenuPanel slot="pricing" label="Pricing" menu={menus.pricing} />}
@@ -100,7 +107,7 @@ const dropItems = (open: Drop | null) => [
         unchanged; below 769 it is the 56px phone bar, and the burger, the #
         tab and the glass open the three slots. The docs page shows it at 375
         in its viewport preview, the only box with a viewport of its own. */}
-    <div data-demo="phone">
+    <div data-demo="phone" class="frame-scroll">
       <div class="pmp-stage">
         <ProductMenu items={dropItems(null)} ctaFlyout="cta" drawer="drawer" site="site" search="search">
           <MenuPanel slot="pricing" label="Pricing" menu={menus.pricing} />
@@ -118,7 +125,7 @@ const dropItems = (open: Drop | null) => [
     {/* The three layers' CONTENT on its own, each in a 375 x 640 phone, because
         the layers themselves only open below 769 and the frames above are
         pinned to 1440. This is also what the overflow and layout sweeps see. */}
-    <div data-demo="phone-layers">
+    <div data-demo="phone-layers" class="frame-scroll">
       <div class="pmp-phones">
         <div class="pmp-phone"><ProductDrawer /></div>
         <div class="pmp-phone"><ProductSiteMenu /></div>

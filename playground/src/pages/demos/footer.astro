@@ -35,13 +35,20 @@ const products = [
 
 <html lang="en">
   <body>
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-footer.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .demo-row-hover img { opacity: 1; }
+      .demo-row-hover .text-text-dark-support { color: var(--color-text-on-dark-heading); }
+    </style>
     {/* Every asset path is passed, and RELATIVE on purpose. The component
         defaults them to site-root paths, which is right for an app served from
         its own origin and wrong here: these docs publish under
         `/my-guide-irondesign/`, where `/assets/…` leaves the repository subpath
         and 404s. The docs are the caller that knows that, so the docs say it —
         the same reason `FooterProduct` below is handed its `logoSrc`. */}
-    <div data-demo="suite">
+    <div data-demo="suite" class="frame-scroll">
       <Footer
         variant="suite"
         products={products}
@@ -52,7 +59,7 @@ const products = [
       />
     </div>
 
-    <div data-demo="default">
+    <div data-demo="default" class="frame-scroll">
       <Footer
         variant="default"
         productName="IronPDF"
@@ -67,13 +74,13 @@ const products = [
     {/* The two cards on the docs page are one row in its rest and hover states.
         Hover cannot be rendered statically, so it travels as a class the page
         styles — the same trick as `.demo-focus` on the form pages. */}
-    <div data-demo="hover-default">
+    <div data-demo="hover-default" class="hover-card">
       <ul class="list-none flex flex-col gap-xs m-0 p-0">
       <FooterProduct product={{ prefix: 'IRON', suffix: 'PDF', desc: 'Create, read, and edit PDFs.', accent: 'var(--primary)' }} logoSrc="assets/logo.svg" />
       </ul>
     </div>
 
-    <div data-demo="hover-active">
+    <div data-demo="hover-active" class="hover-card">
       <ul class="list-none flex flex-col gap-xs m-0 p-0">
       <FooterProduct product={{ prefix: 'IRON', suffix: 'PDF', desc: 'Create, read, and edit PDFs.', accent: 'var(--primary)' }} logoSrc="assets/logo.svg" class="demo-row-hover" />
       </ul>

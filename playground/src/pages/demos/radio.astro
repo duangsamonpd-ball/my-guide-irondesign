@@ -41,13 +41,19 @@ const states = [
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-radio.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:22px 18px 16px; display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
+    </style>
+    <div data-demo="preview" class="canvas col" style="max-width:420px;margin:0 auto;">
       {plans.map((p) => (
         <Radio name="plan" value={p.value} label={p.label} description={p.desc} checked={p.checked} />
       ))}
     </div>
 
-    <div data-demo="states">
+    <div data-demo="states" class="spec-grid">
       {states.map((s) => (
         <div class="cell">
           <Radio name={s.name} value={s.value} label="Option" {...s.props} />
@@ -60,7 +66,7 @@ const states = [
         draws it as `Radio group` `1228:44` — legend, then options 16 apart,
         then the message, 8 between each. A <legend> is not a flex item, so its
         gap is a margin. */}
-    <div data-demo="group">
+    <div data-demo="group" class="canvas col" style="max-width:420px;margin:0 auto;">
       <fieldset class="border-0 p-0 m-0 min-w-0 flex flex-col gap-xs">
         <legend class={`${fieldLabel} mb-xs`}>Plan</legend>
         <div class="flex flex-col gap-md">
@@ -72,14 +78,14 @@ const states = [
       </fieldset>
     </div>
 
-    <div data-demo="card-group">
+    <div data-demo="card-group" class="canvas col" style="gap:12px;max-width:420px;margin:0 auto;">
       <Radio name="bill" value="monthly" label="Monthly" description="$29 / month, cancel anytime." card checked />
       <Radio name="bill" value="yearly" label="Yearly" description="$290 / year — two months free." card />
     </div>
 
     {/* The `.anatomy-tags` callouts beside this stay hand-written on the page —
         they name tokens, which is prose, and check:catalogue gates them. */}
-    <div data-demo="anatomy">
+    <div data-demo="anatomy" class="anatomy">
       <Radio
         name="an"
         value="selected"
@@ -89,11 +95,11 @@ const states = [
       />
     </div>
 
-    <div data-demo="do">
+    <div data-demo="do" class="body">
       <Radio name="g1" value="one" label="One per group" checked />
     </div>
 
-    <div data-demo="dont">
+    <div data-demo="dont" class="body">
       <Radio name="g2" value="toggle" label="Toggle me" />
     </div>
   </body>

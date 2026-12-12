@@ -79,7 +79,6 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .chip { font-size:0.66rem; font-weight:700; padding:4px 10px; border-radius:20px; background:#F1F5F9; color:#62748E; }
 .canvas { border:1px solid #E2E8F0; border-radius:14px; background:#fff; padding:44px 40px; display:flex; gap:28px; align-items:flex-start; justify-content:center; flex-wrap:wrap; background-image:radial-gradient(#EEF1F5 1px,transparent 1px); background-size:16px 16px; min-height:230px; }
 .spec-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:18px; align-items:start; }
-.cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:20px; display:flex; flex-direction:column; gap:12px; }
 .tok td { vertical-align:top; overflow-wrap:normal; }
 .tok td.prop { color:#62748E; width:170px; }
 .c-tag {color:#89D3DF;}
@@ -89,28 +88,35 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .dd ul { margin:12px 16px 16px; padding-left:18px; font-size:0.74rem; color:#62748E; line-height:1.7; }
 .anatomy { border:1px solid #E2E8F0; border-radius:14px; background:#fff; padding:34px; display:flex; flex-direction:column; align-items:center; gap:22px; }
 .atag b { color:#2693EC; }
-/* Demo layout only — the component no longer sizes itself, so the canvas gives
-   it the width a form would. Not a component rule; do not copy into Select.astro. */
-.canvas .sel { max-width:280px; }
-/* Docs-only layout for the generated regions, lifted out of inline styles the
-   component cannot emit. `position:static` lets the floating menu lay out
-   inside the canvas instead of over it; `.demo-trigger` hides the menu in the
-   States grid, where the cell is about the trigger's open styling and a real
-   menu would break the grid it sits in. Not component rules. */
-/* `.canvas .sel` above is (0,2,0) and beat a single class — the mock only won
-   because an inline style beats everything. Match its weight instead. */
-.canvas .sel.demo-sel-menu { position: static; max-width: 260px; }
-/* The menu floats. Making it static too lets it lay out INSIDE the 260px
-   shell rather than resolving `left-0 right-0` against the viewport, which is
-   what stretched it to 1440. The hand-written mock also forced `display:block`
-   here, which silently dropped the component's own `gap-micro` between rows —
-   the menu in these docs was 142px where a real one is 150. Not reproduced. */
-.demo-sel-menu .sel-menu { position: static; }
-.demo-sel-anatomy { max-width: 260px; }
-.demo-sel-card { max-width: 220px; }
-.demo-trigger .sel-menu { display: none; }
 @media (max-width:640px){ .page-title {padding:24px 20px 18px;} .page-title h1 {font-size:1.5rem;} .canvas {padding:24px;} }
   </style>
+  <!-- demo-css -->
+  <style>
+    /* The CSS this page's demos need. Generated from playground/src/pages/demos/select.astro
+       by `npm run build:demos` — edit it there, where the sweeps measure it too. */
+    .cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:20px; display:flex; flex-direction:column; gap:12px; }
+    /* Demo layout only — the component no longer sizes itself, so the canvas gives
+       it the width a form would. Not a component rule; do not copy into Select.astro. */
+    .canvas .sel { max-width:280px; }
+    /* Docs-only layout for the generated regions, lifted out of inline styles the
+       component cannot emit. `position:static` lets the floating menu lay out
+       inside the canvas instead of over it; `.demo-trigger` hides the menu in the
+       States grid, where the cell is about the trigger's open styling and a real
+       menu would break the grid it sits in. Not component rules. */
+    /* `.canvas .sel` above is (0,2,0) and beat a single class — the mock only won
+       because an inline style beats everything. Match its weight instead. */
+    .canvas .sel.demo-sel-menu { max-width: 260px; }
+    /* The menu floats. Making it static too lets it lay out INSIDE the 260px
+       shell rather than resolving `left-0 right-0` against the viewport, which is
+       what stretched it to 1440. The hand-written mock also forced `display:block`
+       here, which silently dropped the component's own `gap-micro` between rows —
+       the menu in these docs was 142px where a real one is 150. Not reproduced. */
+    .demo-sel-menu .sel-menu { position: static; }
+    .demo-sel-anatomy { max-width: 260px; }
+    .demo-sel-card { max-width: 220px; }
+    .demo-trigger .sel-menu { display: none; }
+  </style>
+  <!-- /demo-css -->
 </head>
 <body>
 <header class="mast">

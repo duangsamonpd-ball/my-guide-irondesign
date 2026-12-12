@@ -454,6 +454,20 @@ jobs:
       - name: Nothing keeps growing past the canvas
         run: node scripts/check-wide.mjs
 
+      # The sweeps above measure the PLAYGROUND render; a reader sees the docs
+      # page. Their markup is generated alike, and this makes the rest alike: a
+      # docs-page rule that reaches a demo must come from the demo page's
+      # demo-css (build:demos writes it), a generated rule must reach the same
+      # elements on both sides, and each [data-demo] wrapper must carry the
+      # class and inline style of the docs box around its region. Found
+      # 2026-12-12: 94 docs-only rules on 20 pages and 32 inline-capped boxes,
+      # so most demos were measured in a box no reader sees.
+      - name: Check the demo-style probe can fail
+        run: node scripts/check-demo-styles.mjs --self-test
+
+      - name: Every demo is styled and boxed alike where it is read and where it is measured
+        run: node scripts/check-demo-styles.mjs
+
       # The menus measured OPEN. Every sweep above reads a demo at rest, and a
       # TopNav at rest is a 40px bar — so on 2026-12-08 Ball found its panels
       # broken between 768 and ~935 on the live site with every gate green:

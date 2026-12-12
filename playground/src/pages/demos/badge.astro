@@ -53,13 +53,22 @@ const rowLabelStyle = 'font-size:0.66rem;font-weight:700;color:var(--color-text-
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-badge.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .cell { border:1px solid #E2E8F0; border-radius:12px; background:#fff; padding:22px 16px 14px; display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; }
+        /* The anatomy diagram is drawn larger so its callouts have room — a docs-only
+         zoom that used to be an inline style on the badge. */
+      .anatomy .demo-zoom { font-size: 15px; padding: 7px 14px; }
+    </style>
+    <div data-demo="preview" class="canvas">
       {intents.map((intent) => (
         <Badge intent={intent} dot={intent === 'success'}>{previewLabels[intent]}</Badge>
       ))}
     </div>
 
-    <div data-demo="colours">
+    <div data-demo="colours" class="spec-grid">
       {intents.map((intent) => (
         <div class="cell">
           <Badge intent={intent}>{colourNotes[intent][0]}</Badge>
@@ -68,7 +77,7 @@ const rowLabelStyle = 'font-size:0.66rem;font-weight:700;color:var(--color-text-
       ))}
     </div>
 
-    <div data-demo="subtle-solid">
+    <div data-demo="subtle-solid" class="canvas left" style="gap:24px;">
       <div style={rowStyle}>
         <span style={rowLabelStyle}>Subtle</span>
         {intents.map((intent) => <Badge intent={intent}>{previewLabels[intent]}</Badge>)}
@@ -79,7 +88,7 @@ const rowLabelStyle = 'font-size:0.66rem;font-weight:700;color:var(--color-text-
       </div>
     </div>
 
-    <div data-demo="dark">
+    <div data-demo="dark" class="canvas left dark" style="gap:10px; background:#171717; background-image:none;">
       {intents.map((intent) => (
         <Badge intent={intent} dot={intent === 'success'}>{previewLabels[intent]}</Badge>
       ))}
@@ -87,7 +96,7 @@ const rowLabelStyle = 'font-size:0.66rem;font-weight:700;color:var(--color-text-
 
     {/* The same three rows, labels and order as Figma's "Sizes, dot & shape"
         section on the Badge doc frame (`1265:153`), so the two docs read alike. */}
-    <div data-demo="variants">
+    <div data-demo="variants" class="canvas left" style="gap:16px;flex-direction:column;align-items:flex-start;">
       <div style={rowStyle}>
         <span style={rowLabelStyle}>Size</span>
         <Badge intent="success">md · 24</Badge>
@@ -105,7 +114,7 @@ const rowLabelStyle = 'font-size:0.66rem;font-weight:700;color:var(--color-text-
       </div>
     </div>
 
-    <div data-demo="try">
+    <div data-demo="try" class="try-stage">
       {tryCombos.map((c) => (
         <span class="try-one" data-try={`${c.intent} ${c.variant} ${c.size} ${c.pill} ${c.dot}`} hidden={!(c.intent === 'neutral' && c.variant === 'subtle' && c.size === 'md' && !c.pill && !c.dot)}>
           <Badge intent={c.intent} variant={c.variant} size={c.size} pill={c.pill} dot={c.dot}>Badge</Badge>
@@ -113,20 +122,20 @@ const rowLabelStyle = 'font-size:0.66rem;font-weight:700;color:var(--color-text-
       ))}
     </div>
 
-    <div data-demo="do">
+    <div data-demo="do" class="body">
       <Badge intent="success">Paid</Badge>
       <Badge intent="warning">Overdue</Badge>
       <Badge intent="neutral">Archived</Badge>
     </div>
 
-    <div data-demo="dont">
+    <div data-demo="dont" class="body">
       <Badge intent="danger" variant="solid">Click here to retry now</Badge>
     </div>
 
     {/* The anatomy diagram is drawn larger so its callouts have room. That used
         to be an inline style on the badge; it is `.anatomy .demo-zoom` on the
         page now, since Badge puts `class` on the badge itself. */}
-    <div data-demo="anatomy">
+    <div data-demo="anatomy" class="anatomy">
       <Badge intent="success" dot class="demo-zoom">Active</Badge>
     </div>
 

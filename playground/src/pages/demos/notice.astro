@@ -27,12 +27,12 @@ const figma = [
 
 <html lang="en">
   <body>
-    <div data-demo="preview">
+    <div data-demo="preview" class="canvas col" style="max-width:640px;margin:0 auto;">
       <Notice variant="filled" intent="info" title="Please note" text={LONG} />
       <Notice variant="bordered" intent="info" title="Please note" text={SHORT} />
     </div>
 
-    <div data-demo="dark">
+    <div data-demo="dark" class="canvas col dark" style="background:var(--color-bg-card);background-image:none;">
       {figma.map((f) => (
         <>
           <Notice variant="filled" intent={f.intent} title={f.title} text={LOREM} live={false} />
@@ -41,7 +41,7 @@ const figma = [
       ))}
     </div>
 
-    <div data-demo="figma">
+    <div data-demo="figma" class="canvas col">
         {figma.map((f) => (
           <>
             <div data-figma={`${f.intent}-filled`}><Notice variant="filled" intent={f.intent} title={f.title} text={f.filled} live={false} /></div>
