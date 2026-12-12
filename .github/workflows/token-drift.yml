@@ -436,6 +436,24 @@ jobs:
       - name: Every declared band measures what its Figma node draws
         run: node scripts/check-figma-size.mjs
 
+      # Above the canvas. Every other sweep in this job stops at 1440, so a band
+      # that forgot its cap is invisible to all of them: nothing overflows, it
+      # just keeps growing on a wide monitor. Not a gate from its first day on
+      # purpose (Ball, 2026-08-15) — it earned one on evidence, by its SECOND
+      # real fault: FooterBar's uncapped middle band (2026-08-15), then the
+      # ProductMenu phone layers measured unframed at full width because their
+      # frame was styled in the docs page only (ba3c0db, 2026-12-12). It went
+      # unrun and red twice in between, once for a component's whole life.
+      #
+      # A component whose width is the page's by ruling declares `@width page`
+      # in its own header instead of an exemption here; a declaration that
+      # excuses nothing, like an ACCEPTED entry that never fires, fails the run.
+      - name: Check the wide detector can fail
+        run: node scripts/check-wide.mjs --self-test
+
+      - name: Nothing keeps growing past the canvas
+        run: node scripts/check-wide.mjs
+
       # The menus measured OPEN. Every sweep above reads a demo at rest, and a
       # TopNav at rest is a 40px bar — so on 2026-12-08 Ball found its panels
       # broken between 768 and ~935 on the live site with every gate green:

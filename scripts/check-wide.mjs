@@ -30,14 +30,14 @@
  *   node scripts/check-wide.mjs --json
  *   node scripts/check-wide.mjs --self-test           prove the detector
  *
- * NOT A GATE, and that is a decision rather than an omission — Ball's call,
- * 2026-08-15, after the alternative was costed. Promoting it today would ship
- * three exemptions on day one (below), and exemptions written before a real
- * fault exists have hidden live bugs in this repo before: `transform`,
- * X-axis-only and "absolute overlaps by design" each swallowed one on the same
- * afternoon. It earns a gate when it has caught a second real fault, on
- * evidence rather than on the guess that it will. Until then it belongs where
- * `state-diff` sits: run it when you touch how something is laid out.
+ * A GATE SINCE 2026-12-12, in CI's render job. It was not one from its first
+ * day, deliberately — Ball's call, 2026-08-15: exemptions written before a real
+ * fault exists have hidden live bugs here before (`transform`, X-axis-only and
+ * "absolute overlaps by design" each swallowed one on the same afternoon), so it
+ * was to earn a gate by catching a SECOND real fault, on evidence. It did: the
+ * ProductMenu phone layers, measured unframed at full width because their
+ * frame was styled in the docs page only (ba3c0db). Unrun in between, it sat
+ * red for VideoThumbnail's whole life and again for CodeExample's.
  *
  * Exit code is non-zero when anything is found that is not in ACCEPTED, when an
  * ACCEPTED entry or an @width declaration goes stale, when an @width block cannot

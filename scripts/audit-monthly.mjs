@@ -15,7 +15,7 @@
  *
  * What it runs, in order:
  *   gates      npm run check
- *   harnesses  every non-gated instrument, its --self-test FIRST: overflow,
+ *   harnesses  every browser instrument, its --self-test FIRST: overflow,
  *              audit (preview), wide, layout, figma-size; state-diff's
  *              self-test only — `--ref` compares against a ref and is
  *              vacuous on a direct-to-main repo (see CLAUDE.md)

@@ -31,7 +31,7 @@ something; nothing else asks what has decayed while every commit was green. The
 first pass, by hand, found `wide` red for a component's whole life, a critical
 advisory in the lockfile, `node_modules` on a different astro than the lock, a
 harness sending 122 requests off the machine, and a PR six weeks unreviewed. The
-script runs every non-gated harness (self-test first), the deps, the skills room's
+script runs every browser harness (self-test first), the deps, the skills room's
 radar — a year ahead as well — the skill wiring, both repos' issues, PRs and
 CI, and the org mirror (below) — whether it still matches, is still push-only, and
 whether anything reached it that the primary never sees; it compares itself with the previous pass in `.audit/`. Its rows are decided by
@@ -75,9 +75,9 @@ entry for it. A declaration that excuses nothing is stale and fails the run.
 
 **CI does have a browser** — this file said otherwise until 2026-08-12 and it was
 never true. `ubuntu-latest` ships Google Chrome, and every browser harness
-launches `channel: 'chrome'`, which is that install. `overflow`, `layout`,
-`figma-size` and `npm run audit` (`preview.mjs --all`) run there now, in the
-`render` job, because that job already pays for `npm ci` and the playground build
+launches `channel: 'chrome'`, which is that install. The browser harnesses run
+there now, in the `render` job (`wide` joined on 2026-12-12, by its second
+real fault), because that job already pays for `npm ci` and the playground build
 the sweeps read. **Before offering a commit, run what that job runs — and read the
 steps off the workflow, not off this sentence**: it named two harnesses while the
 job ran more, and `layout` was the one walked past on 2026-11-11. `state-diff`

@@ -383,7 +383,7 @@ Four more gates run in CI rather than here, because each needs a build: `check:t
 
 Several carry a `--self-test` that must pass before their output is worth anything. A checker that parses hand-written HTML fails by matching **nothing**, which reads as a clean page; each such parser therefore carries a floor and has to react to a planted error before its silence means anything.
 
-Every gate above reads source text. For what a browser sees instead, see [Looking at the rendered result](#looking-at-the-rendered-result) below — and note that `npm run overflow`, `npm run wide`, `npm run layout` and `npm run figma-size` are **tools, not gates**, run on purpose rather than on every commit.
+Every gate above reads source text. For what a browser sees instead, see [Looking at the rendered result](#looking-at-the-rendered-result) below — and note that `npm run overflow`, `npm run wide`, `npm run layout` and `npm run figma-size` are **not in `npm run check`**, because each needs a browser. They are gates all the same: CI's `render` job runs every one of them, self-test first, on every push.
 
 Token coverage spans colors, spacing, radius, shadows, blur, opacity, sizing, the semantic type scale and breakpoints.
 
