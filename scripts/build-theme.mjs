@@ -264,6 +264,36 @@ const onemode = [...handNames].map((n) => {
   if (!light) throw new Error(`${n} is in .dark but has no :root value`);
   return `  ${n}: ${light.value};`;
 });
+/* ── Midnight — `.dark.midnight` re-points a SUBSET of the `.dark` list ────
+ *
+ * Copied from tokens.css as written, the way the hand-written half of `.dark`
+ * is. Two things are refused rather than trusted, because each fails silently
+ * in a browser: a name `.dark` does not swap (`.ds-onemode` pins exactly the
+ * `.dark` list, so a Midnight-only name would leak through the pin and paint a
+ * one-mode panel slate), and a value that is not a `-midnight` token tokens.css
+ * defines (an unresolved var() reads back as the browser default, not an error). */
+const handMidnight = readFileSync(SRC, 'utf8').match(/^\.dark\.midnight\s*\{([\s\S]*?)^\}/m);
+if (!handMidnight) throw new Error('tokens.css has no .dark.midnight block');
+const midnight = [];
+for (const m of handMidnight[1].matchAll(/^\s*(--[\w-]+)\s*:\s*([^;]+);/gm)) {
+  const [, name, value] = m;
+  const ref = value.trim().match(/^var\(--([\w-]+)\)$/);
+  /* The one exception: a fixed-dark band reads a `-dark` token directly
+     (NugetDownload's hero, --color-bg-dark), and in Midnight it follows. Only
+     a `-dark` token re-pointed at its OWN `-midnight` twin — the same name with
+     `dark` swapped — so this cannot become a way round the rule above. */
+  const twin = name.slice(2).replace(/(^|-)dark(?=-|$)/, '$1midnight');
+  const darkTwin = byName.has(name.slice(2)) && /(^|-)dark(-|$)/.test(name) && ref?.[1] === twin;
+  if (!handNames.has(name) && !darkTwin) {
+    throw new Error(`.dark.midnight swaps ${name}, which .dark does not — .ds-onemode could not pin it (a -dark token may only point at its own -midnight twin, ${twin})`);
+  }
+  if (!ref || !ref[1].includes('midnight') || !byName.has(ref[1])) {
+    throw new Error(`.dark.midnight sets ${name} to ${value.trim()} — expected var() of a -midnight token defined in :root`);
+  }
+  midnight.push(`  ${name}: ${value.trim()};`);
+}
+if (!midnight.length) throw new Error('tokens.css .dark.midnight block is empty');
+
 const onemodeBlock = `.ds-onemode {
   color: var(--color-text-body);
   color-scheme: light;
@@ -346,6 +376,13 @@ ${section(5, 'DARK THEME — a swap at the semantic layer, nothing else changes'
    are untouched: they read the same --color-* names in both themes. */
 .dark {
 ${darks.join('\n')}
+}
+
+
+/* Midnight — the second dark theme, on top of .dark: <html class="dark midnight">.
+   Copied from tokens.css; only the surfaces, borders and greys move. */
+.dark.midnight {
+${midnight.join('\n')}
 }
 
 

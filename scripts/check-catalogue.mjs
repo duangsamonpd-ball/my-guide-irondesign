@@ -53,7 +53,14 @@ if (darkAt < 0) throw new Error('tokens.css has no `.dark {` block — the dark 
  * from a real finding.
  */
 const themeCss = readFileSync(join(ROOT, 'tailwind/theme.css'), 'utf8');
-const SCOPE = { light: tokensCss.slice(0, darkAt), dark: tokensCss.slice(darkAt) };
+/* The dark scope is the `.dark { … }` block and nothing after it. It used to
+   run to the end of the file, which held only RESPONSIVE until `.dark.midnight`
+   arrived (2026-12-14) and re-declared `--color-bg-dark` — a name `.dark` never
+   sets — so the first match for it in "dark" was Midnight's slate, and the
+   guide's Dark Purple column read as wrong by a block that is not Dark Purple. */
+const darkEnd = tokensCss.indexOf('\n}', darkAt);
+if (darkEnd < 0) throw new Error('tokens.css `.dark {` block never closes');
+const SCOPE = { light: tokensCss.slice(0, darkAt), dark: tokensCss.slice(darkAt, darkEnd + 2) };
 
 const declared = (scope, name) => {
   const re = new RegExp(`^\\s*${name.replace(/[-]/g, '\\-')}:\\s*([^;]+?)\\s*;`, 'm');

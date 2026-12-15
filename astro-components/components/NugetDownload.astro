@@ -12,8 +12,11 @@
  * Every frame is pinned to Dark Purple, and the card's fill, its glow and the
  * plot's wash are dark colours with no light twin. So the band is one mode, as
  * CodeExample is: it paints from the dark column (--color-bg-dark, on-dark
- * text, iron-violet/300 where Figma binds text/default/support) whatever the
- * page's mode.
+ * text, --color-text-dark-support where Figma binds text/default/support)
+ * whatever the page's mode. Under `.dark.midnight` that column is Midnight's:
+ * slate band, iron-blue support ink, marks and guides --color-mark-dark, glow
+ * --color-glow-dark (Ball, 2026-12-15). Every colour here is a `-dark` token
+ * for that reason — a primitive cannot follow the theme.
  *
  * ── Three layouts ─────────────────────────────────────────────────────────
  *
@@ -48,12 +51,13 @@
  * 1px INSIDE gradient, primary fading to nothing by 38% of its line, so only
  * the top-left corner is pink: a masked ring, since a border cannot fade out
  * over a fill that also fades out. Off-palette, by Ball's ruling (2026-12-10):
- * the guides' #AA7AAA and the glows' #460A48 are iron-violet/400 and /800. The
+ * the guides' #AA7AAA and the glows' #460A48 are --color-mark-dark and
+ * --color-glow-dark (iron-violet/400 and /800 in Dark Purple). The
  * curve tip's #2A95D5 ends in --color-secondary.
  *
  * ── The marks ─────────────────────────────────────────────────────────────
  *
- * Masks painted iron-violet/400 at 50%, as the frame paints them, from the
+ * Masks painted --color-mark-dark at 50%, as the frame paints them, from the
  * `nuget-*.svg` files in basePath. Four of the six Figma exports carry their
  * own `opacity="0.5"`, which a mask multiplies by the 50% again: the room's
  * copy showed them at 25%. The files here are stripped of it.
@@ -259,7 +263,7 @@ const short = (v: string) => {
 
 <style is:global>
   .ngd {
-    --ngd-ink: var(--iron-violet-300);
+    --ngd-ink: var(--color-text-dark-support);
     background: var(--color-bg-dark);
     padding: var(--layout-section-padding) var(--layout-margin);
     font-family: var(--font-sans);
@@ -313,7 +317,7 @@ const short = (v: string) => {
   .ngd-logo {
     display: block;
     opacity: 0.5;
-    background-color: var(--iron-violet-400);
+    background-color: var(--color-mark-dark);
     -webkit-mask: var(--ngd-logo) 0 0 / 100% 100% no-repeat;
     mask: var(--ngd-logo) 0 0 / 100% 100% no-repeat;
   }
@@ -329,7 +333,7 @@ const short = (v: string) => {
     position: absolute;
     inset: -0.5px 0 0.5px;
     border-radius: var(--radius-lg);
-    background: linear-gradient(145.34deg, var(--color-primary) -9.32%, var(--iron-violet-800) 75.34%);
+    background: linear-gradient(145.34deg, var(--color-primary) -9.32%, var(--color-glow-dark) 75.34%);
     filter: blur(16px);
     opacity: 0.9;
   }
@@ -420,8 +424,8 @@ const short = (v: string) => {
     background: linear-gradient(
       to left,
       transparent 0%,
-      color-mix(in srgb, var(--iron-violet-800) 90%, transparent) 6.73%,
-      color-mix(in srgb, var(--iron-violet-800) 70%, transparent) 14.9%,
+      color-mix(in srgb, var(--color-glow-dark) 90%, transparent) 6.73%,
+      color-mix(in srgb, var(--color-glow-dark) 70%, transparent) 14.9%,
       transparent 100%
     );
   }
@@ -550,7 +554,7 @@ const short = (v: string) => {
     background: var(--color-bg-dark);
     box-shadow: 0 0 0 1.5px var(--ngd-ink);
   }
-  /* 1969:7305: 3 in from the dot's left, 178 above it, 170 long; iron-violet/400
+  /* 1969:7305: 3 in from the dot's left, 178 above it, 170 long; --color-mark-dark
      fading in to 32% and out again, at 50%. */
   .ngd-guide {
     position: absolute;
@@ -558,7 +562,7 @@ const short = (v: string) => {
     top: -178px;
     width: 1px;
     height: 170px;
-    background: repeating-linear-gradient(to bottom, var(--iron-violet-400) 0 2.82px, transparent 2.82px 5.64px);
+    background: repeating-linear-gradient(to bottom, var(--color-mark-dark) 0 2.82px, transparent 2.82px 5.64px);
     -webkit-mask: linear-gradient(to bottom, transparent, var(--color-text-on-dark-heading) 32.2%, transparent);
     mask: linear-gradient(to bottom, transparent, var(--color-text-on-dark-heading) 32.2%, transparent);
     opacity: 0.5;
@@ -642,7 +646,7 @@ const short = (v: string) => {
     }
     .ngd-total-glow {
       inset: 0;
-      background: linear-gradient(165.46deg, var(--color-primary) 0.27%, var(--iron-violet-800) 100.27%);
+      background: linear-gradient(165.46deg, var(--color-primary) 0.27%, var(--color-glow-dark) 100.27%);
     }
     .ngd-total-card {
       background: linear-gradient(103.14deg, color-mix(in srgb, var(--color-bg-dark) 85%, black) 0%, transparent 100%);

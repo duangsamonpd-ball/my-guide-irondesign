@@ -132,6 +132,7 @@
   --slate-600: #45556C;
   --slate-700: #314158;
   --slate-800: #1D293D;
+  --slate-850: #162034;
   --slate-900: #0F172B;
   --slate-950: #020618;
   --neutral-50: #FAFAFA;
@@ -253,6 +254,7 @@
   --color-slate-600: var(--slate-600);
   --color-slate-700: var(--slate-700);
   --color-slate-800: var(--slate-800);
+  --color-slate-850: var(--slate-850);
   --color-slate-900: var(--slate-900);
   --color-slate-950: var(--slate-950);
   --color-neutral-50: var(--neutral-50);
@@ -404,7 +406,7 @@
   --color-bg-dark-input-disabled: var(--iron-violet-900); /* #391C39 — iron-violet/900 — disabled field (dark) */
   --color-bg-dark-code-inline: var(--iron-pink-900); /* #471022 — iron-pink/900 — inline code background (dark). /900, not /950 (Ball, 2026-11-16): /950 stood off the dark page #260F27 at 1.01:1, invisible, and /800 vanished on the dark card #522950 at 1.00:1; /900 shows on both (1.16 page, 1.31 card) and keeps the text at 6.67:1 */
   --color-bg-dark-section: var(--iron-violet-900); /* #391C39 — iron-violet/900 — neutral section band (dark), one rung above the page */
-  --color-bg-dark-section-alt: var(--iron-purple-900); /* #211933 — iron-purple/900 — brand-tinted section band (dark) */
+  --color-bg-dark-section-alt: var(--iron-purple-800); /* #2E224D — iron-purple/800 — brand-tinted section band (dark) · body 11.48:1, muted 5.60:1, link-hover 6.27:1 */
   --color-border: var(--slate-200);           /* #E2E8F0 — slate/200 — dividers, input borders, card edges */
   --color-border-strong: var(--slate-300);    /* #CAD5E2 — slate/300 — hover borders, strong dividers */
   --color-border-alt: var(--iron-blue-500);   /* #2693EC — brand/secondary — focused inputs, active outlines */
@@ -423,6 +425,34 @@
   --color-border-dark-input: var(--iron-violet-400); /* #BA84B1 — iron-violet/400 · 3.92:1 on --color-bg-dark-card, the lowest of page/hover/card/disabled/section-alt; /500 fails on three of the five */
   --color-border-dark-input-disabled: var(--iron-violet-800); /* #522950 — iron-violet/800 · exempt */
   --color-border-dark-input-danger: var(--iron-red-300); /* #FF9DA1 — iron-red/300 · 5.91:1 on --color-bg-dark-card */
+  --color-mark-dark: var(--iron-violet-400);  /* #BA84B1 — iron-violet/400 — logo marks, guides; drawn at 50% · decorative */
+  --color-glow-dark: var(--iron-violet-800);  /* #522950 — iron-violet/800 — far end of a primary-to-glow gradient, blurred · decorative */
+  --color-text-midnight-heading: var(--slate-50); /* #F8FAFC — slate/50 — H1–H4 (Midnight) · 13.97:1 on --color-bg-midnight-card */
+  --color-text-midnight-body: var(--slate-200); /* #E2E8F0 — slate/200 — running text (Midnight) · 11.86:1 on --color-bg-midnight-card, 16.35:1 on the page */
+  --color-text-midnight-muted: var(--slate-400); /* #90A1B9 — slate/400 — captions, hints and field descriptions (Midnight) · 5.56:1 on --color-bg-midnight-card */
+  --color-text-midnight-placeholder: #E2E8F0B3; /* slate/200 at 70%, alpha in the variable as in dark · 8.14:1 on --color-bg-midnight-input, 7.12:1 on -input-hover */
+  --color-text-midnight-disabled: var(--slate-500); /* #62748E — slate/500 — disabled controls (Midnight) · exempt; 3.86:1 away from Midnight body text */
+  --color-text-midnight-support: var(--iron-blue-300); /* #93C9F6 — iron-blue/300 — support headlines, caption titles, field hints, NugetDownload's YEAR tag and axis (Midnight) · 11.45:1 on the page, 8.30:1 on the card. Ball 2026-12-15: blue, as Midnight's links are, where Dark Purple's is iron-violet/300 */
+  --color-bg-midnight: var(--slate-950);      /* #020618 — slate/950 — main page background (Midnight) */
+  --color-bg-midnight-shade: var(--slate-850); /* #162034 — slate/850 — band fills, alternating sections (Midnight) · 1.10:1 off section, 1.11:1 under the card, as violet/850 sits in Dark Purple */
+  --color-bg-midnight-card: var(--slate-800); /* #1D293D — slate/800 — card, modal, panel backgrounds (Midnight) */
+  --color-bg-midnight-card-alt: var(--slate-900); /* #0F172B — slate/900 — alternative / feature highlight card (Midnight) */
+  --color-bg-midnight-disabled: var(--slate-900); /* #0F172B — slate/900 — disabled input / control fill (Midnight) */
+  --color-bg-midnight-section: var(--slate-900); /* #0F172B — slate/900 — neutral section band (Midnight), one rung above the page */
+  --color-bg-midnight-section-alt: var(--iron-purple-900); /* #211933 — iron-purple/900 — brand-tinted section band (Midnight). Ball 2026-12-14 over iron-blue/950, which read teal on slate: hue 297° against slate's 265°, so it parts from section by tint (1.06:1 in lightness). Not /800, Dark Purple's: that is 1.01:1 off the Midnight card · body 13.61:1, muted 6.38:1 */
+  --color-bg-midnight-input: var(--slate-950); /* #020618 — slate/950 — field fill (Midnight) */
+  --color-bg-midnight-input-hover: var(--slate-850); /* #162034 — slate/850 — hovered field (Midnight), shade's rung as in Dark Purple · placeholder 7.12:1 on it */
+  --color-bg-midnight-input-disabled: var(--slate-900); /* #0F172B — slate/900 — disabled field (Midnight) */
+  --color-border-midnight: var(--slate-700);  /* #314158 — slate/700 — dividers, card edges (Midnight) · 1.41:1 on the card */
+  --color-border-midnight-strong: var(--slate-600); /* #45556C — slate/600 — hover borders, strong dividers (Midnight) · 1.93:1 on the card */
+  --color-border-midnight-strong-alt: var(--slate-500); /* #62748E — slate/500 — decorative (Midnight) */
+  --color-border-midnight-input: var(--slate-400); /* #90A1B9 — slate/400 — field edge (Midnight) · 5.56:1 on --color-bg-midnight-card, the lowest of page/hover/card/disabled */
+  --color-border-midnight-input-disabled: var(--slate-800); /* #1D293D — slate/800 — disabled field edge (Midnight) · exempt */
+  --color-button-midnight-outline: var(--slate-950); /* #020618 — slate/950 — outline button fill (Midnight) */
+  --color-button-midnight-outline-hover: var(--slate-900); /* #0F172B — slate/900 — outline button hover (Midnight) */
+  --color-mark-midnight: var(--iron-blue-400); /* #67B3F2 — iron-blue/400 — logo marks, guides on a fixed-dark band (Midnight); drawn at 50% · decorative */
+  --color-glow-midnight: var(--iron-purple-800); /* #2E224D — iron-purple/800 — far end of a primary-to-glow gradient (Midnight), section-alt's purple · decorative */
+  --color-neutral-subtle-midnight: var(--slate-700); /* #314158 — slate/700 — badge/neutral fill (Midnight) — slate/800 is the Midnight card itself; slate/300 text on it 6.97:1 */
   --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-body: 'Montserrat', sans-serif;      /* alias — use either */
   --font-mono: 'Roboto Mono', "SF Mono", "Cascadia Code", Consolas, monospace; /* Figma: Roboto Mono */
@@ -1057,7 +1087,7 @@
   --color-bg-input-disabled: var(--color-bg-dark-input-disabled); /* #391C39 — iron-violet/900 — disabled field (dark) */
   --color-bg-code-inline: var(--color-bg-dark-code-inline); /* #471022 — iron-pink/900 — inline code background (dark). /900, not /950 (Ball, 2026-11-16): /950 stood off the dark page #260F27 at 1.01:1, invisible, and /800 vanished on the dark card #522950 at 1.00:1; /900 shows on both (1.16 page, 1.31 card) and keeps the text at 6.67:1 */
   --color-bg-section: var(--color-bg-dark-section); /* #391C39 — iron-violet/900 — neutral section band (dark), one rung above the page */
-  --color-bg-section-alt: var(--color-bg-dark-section-alt); /* #211933 — iron-purple/900 — brand-tinted section band (dark) */
+  --color-bg-section-alt: var(--color-bg-dark-section-alt); /* #2E224D — iron-purple/800 — brand-tinted section band (dark) · body 11.48:1, muted 5.60:1, link-hover 6.27:1 */
   --color-border: var(--color-border-dark);   /* #6B3567 — iron-violet/700 — dividers, card edges. Was /800 until 2026-09-24, which is --color-bg-dark-card itself: 1.00:1 on a card, so every table divider and card edge vanished in dark mode. /700 reads 1.30:1 on the card (light mode's slate/200 on white is 1.23), 1.67 on section, 1.97 on the page. Ball's call, 2026-09-24. */
   --color-border-strong: var(--color-border-dark-strong); /* #84427C — iron-violet/600 — hover borders, strong dividers. Moved off /700 on 2026-09-24 when the default border took /700, so strong stays one step heavier: 1.70:1 on the card, 2.59 on the page. Same value as --color-border-dark-strong-alt now, which is decorative. */
   --color-border-alt: var(--color-border-dark-alt); /* #2693EC — brand/secondary — same as light mode */
@@ -1075,6 +1105,41 @@
   --color-notice-warning-accent: var(--color-warning-strong-dark);
   --color-notice-danger-fill: var(--color-danger-subtle-dark);
   --color-notice-danger-accent: var(--color-danger-strong-dark);
+}
+
+
+/* Midnight — the second dark theme, on top of .dark: <html class="dark midnight">.
+   Copied from tokens.css; only the surfaces, borders and greys move. */
+.dark.midnight {
+  --color-text-heading: var(--color-text-midnight-heading);
+  --color-text-body: var(--color-text-midnight-body);
+  --color-text-muted: var(--color-text-midnight-muted);
+  --color-text-placeholder: var(--color-text-midnight-placeholder);
+  --color-text-disabled: var(--color-text-midnight-disabled);
+  --color-text-support: var(--color-text-midnight-support);
+  --color-bg-base: var(--color-bg-midnight);
+  --color-bg-shade: var(--color-bg-midnight-shade);
+  --color-bg-card: var(--color-bg-midnight-card);
+  --color-bg-card-alt: var(--color-bg-midnight-card-alt);
+  --color-bg-disabled: var(--color-bg-midnight-disabled);
+  --color-bg-section: var(--color-bg-midnight-section);
+  --color-bg-section-alt: var(--color-bg-midnight-section-alt);
+  --color-bg-input: var(--color-bg-midnight-input);
+  --color-bg-input-hover: var(--color-bg-midnight-input-hover);
+  --color-bg-input-disabled: var(--color-bg-midnight-input-disabled);
+  --color-border: var(--color-border-midnight);
+  --color-border-strong: var(--color-border-midnight-strong);
+  --color-border-strong-alt: var(--color-border-midnight-strong-alt);
+  --color-border-input: var(--color-border-midnight-input);
+  --color-border-input-disabled: var(--color-border-midnight-input-disabled);
+  --color-button-outline: var(--color-button-midnight-outline);
+  --color-button-outline-hover: var(--color-button-midnight-outline-hover);
+  --color-neutral-subtle: var(--color-neutral-subtle-midnight);
+  --color-bg-dark: var(--color-bg-midnight);
+  --color-text-dark-heading: var(--color-text-midnight-heading);
+  --color-text-dark-support: var(--color-text-midnight-support);
+  --color-mark-dark: var(--color-mark-midnight);
+  --color-glow-dark: var(--color-glow-midnight);
 }
 
 

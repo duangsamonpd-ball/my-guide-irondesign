@@ -693,9 +693,9 @@
         "$description": "Iron Violet/900 — neutral section band (dark), one rung above the page. Same value as surface-dark/card-alt; different role."
       },
       "section-alt": {
-        "$value": "#211933",
+        "$value": "#2E224D",
         "$type": "color",
-        "$description": "Iron Purple/900 — brand-tinted section band (dark). Crosses to the purple ramp because no violet rung is a tint, so the pair keeps its meaning by hue, as it does in light mode. The darker of the pair: 1.118:1 below surface-dark/section and 1.061:1 off the page. Was #372647 (brand/secondary 8% over Iron Violet/900) until 2026-10-06, briefly Iron Purple/800."
+        "$description": "Iron Purple/800 — brand-tinted section band (dark). Crosses to the purple ramp because no violet rung is a tint, so the pair keeps its meaning by hue, as it does in light mode. Lifts off the page as far as surface-dark/section (1.23:1 vs 1.19:1) and sits 1.04:1 from it. Ball 2026-12-14, reversing Iron Purple/900 (2026-10-06), which won only while link-hover was Iron Pink/400; was #372647 before that."
       },
       "input": {
         "$value": "#260F27",
@@ -797,6 +797,19 @@
         "$value": "#FF9DA1",
         "$type": "color",
         "$description": "Iron Red/300 — the boundary of a field in error (dark). 5.91:1 on surface-dark/card."
+      }
+    },
+    "decor-dark": {
+      "_group": "Decoration on a fixed-dark band (NugetDownload) — Dark Purple column; not text, no contrast duty",
+      "mark": {
+        "$value": "#BA84B1",
+        "$type": "color",
+        "$description": "Iron Violet/400 — logo marks and guides, drawn at 50%"
+      },
+      "glow": {
+        "$value": "#522950",
+        "$type": "color",
+        "$description": "Iron Violet/800 — far end of a primary-to-glow gradient, blurred"
       }
     },
     "transparent": {
@@ -926,6 +939,154 @@
         "$value": "#391C39",
         "$type": "color",
         "$description": "iron-violet/900"
+      }
+    },
+    "text-midnight": {
+      "_group": "text/default — Midnight column. Only the values that differ from text-dark; the rest are Dark Purple's",
+      "heading": {
+        "$value": "#F8FAFC",
+        "$type": "color",
+        "$description": "Slate/50 — H1–H4 (Midnight) · 13.97:1 on --color-bg-midnight-card"
+      },
+      "body": {
+        "$value": "#E2E8F0",
+        "$type": "color",
+        "$description": "Slate/200 — running text (Midnight) · 11.86:1 on --color-bg-midnight-card, 16.35:1 on the page"
+      },
+      "muted": {
+        "$value": "#90A1B9",
+        "$type": "color",
+        "$description": "Slate/400 — captions, hints and field descriptions (Midnight) · 5.56:1 on --color-bg-midnight-card"
+      },
+      "placeholder": {
+        "$value": "#E2E8F0B3",
+        "$type": "color",
+        "$description": "Slate/200 at 70%, alpha in the variable as in dark · 8.14:1 on --color-bg-midnight-input, 7.12:1 on -input-hover"
+      },
+      "disabled": {
+        "$value": "#62748E",
+        "$type": "color",
+        "$description": "Slate/500 — disabled controls (Midnight) · exempt; 3.86:1 away from Midnight body text"
+      },
+      "support": {
+        "$value": "#93C9F6",
+        "$type": "color",
+        "$description": "Iron Blue/300 — support headlines, caption titles, field hints, NugetDownload's YEAR tag and axis (Midnight) · 11.45:1 on the page, 8.30:1 on the card. Blue as Midnight's links are; Dark Purple's is Iron Violet/300 (Ball 2026-12-15)"
+      }
+    },
+    "surface-midnight": {
+      "_group": "surface — Midnight column (slate). Swapped in under .dark.midnight",
+      "background": {
+        "$value": "#020618",
+        "$type": "color",
+        "$description": "Slate/950 — main page background (Midnight)"
+      },
+      "background-shade": {
+        "$value": "#162034",
+        "$type": "color",
+        "$description": "Slate/850 — band fills, alternating sections (Midnight) · 1.10:1 off section, 1.11:1 under the card, as Iron Violet/850 sits in Dark Purple"
+      },
+      "card": {
+        "$value": "#1D293D",
+        "$type": "color",
+        "$description": "Slate/800 — card, modal, panel backgrounds (Midnight)"
+      },
+      "card-alt": {
+        "$value": "#0F172B",
+        "$type": "color",
+        "$description": "Slate/900 — alternative / feature highlight card (Midnight)"
+      },
+      "disabled": {
+        "$value": "#0F172B",
+        "$type": "color",
+        "$description": "Slate/900 — disabled input / control fill (Midnight)"
+      },
+      "section": {
+        "$value": "#0F172B",
+        "$type": "color",
+        "$description": "Slate/900 — neutral section band (Midnight), one rung above the page"
+      },
+      "section-alt": {
+        "$value": "#211933",
+        "$type": "color",
+        "$description": "Iron Purple/900 — brand-tinted section band (Midnight). Ball 2026-12-14 over Iron Blue/950, which read teal on slate; parts from section by tint. Not /800 (Dark Purple's): 1.01:1 off the Midnight card"
+      },
+      "input": {
+        "$value": "#020618",
+        "$type": "color",
+        "$description": "Slate/950 — field fill (Midnight)"
+      },
+      "input-hover": {
+        "$value": "#162034",
+        "$type": "color",
+        "$description": "Slate/850 — hovered field (Midnight), shade's rung as in Dark Purple · placeholder 7.12:1 on it"
+      },
+      "input-disabled": {
+        "$value": "#0F172B",
+        "$type": "color",
+        "$description": "Slate/900 — disabled field (Midnight)"
+      }
+    },
+    "border-midnight": {
+      "_group": "border — Midnight column (slate). Only the values that differ from border-dark",
+      "default": {
+        "$value": "#314158",
+        "$type": "color",
+        "$description": "Slate/700 — dividers, card edges (Midnight) · 1.41:1 on the card"
+      },
+      "strong": {
+        "$value": "#45556C",
+        "$type": "color",
+        "$description": "Slate/600 — hover borders, strong dividers (Midnight) · 1.93:1 on the card"
+      },
+      "strong-alt": {
+        "$value": "#62748E",
+        "$type": "color",
+        "$description": "Slate/500 — decorative (Midnight)"
+      },
+      "input": {
+        "$value": "#90A1B9",
+        "$type": "color",
+        "$description": "Slate/400 — field edge (Midnight) · 5.56:1 on --color-bg-midnight-card, the lowest of page/hover/card/disabled"
+      },
+      "input-disabled": {
+        "$value": "#1D293D",
+        "$type": "color",
+        "$description": "Slate/800 — disabled field edge (Midnight) · exempt"
+      }
+    },
+    "button-midnight": {
+      "_group": "button — Midnight column — only outline differs",
+      "outline": {
+        "$value": "#020618",
+        "$type": "color",
+        "$description": "Slate/950 — outline button fill (Midnight)"
+      },
+      "outline-hover": {
+        "$value": "#0F172B",
+        "$type": "color",
+        "$description": "Slate/900 — outline button hover (Midnight)"
+      }
+    },
+    "semantic-midnight": {
+      "_group": "semantic — Midnight column. Only neutral-subtle differs: the dark value is the Midnight card itself",
+      "neutral-subtle": {
+        "$value": "#314158",
+        "$type": "color",
+        "$description": "Slate/700 — badge/neutral fill (Midnight) — slate/800 is the Midnight card itself; slate/300 text on it 6.97:1"
+      }
+    },
+    "decor-midnight": {
+      "_group": "decor-dark — Midnight column",
+      "mark": {
+        "$value": "#67B3F2",
+        "$type": "color",
+        "$description": "Iron Blue/400 — logo marks and guides, drawn at 50% (Midnight)"
+      },
+      "glow": {
+        "$value": "#2E224D",
+        "$type": "color",
+        "$description": "Iron Purple/800 — far end of a primary-to-glow gradient (Midnight), section-alt's purple"
       }
     }
   },

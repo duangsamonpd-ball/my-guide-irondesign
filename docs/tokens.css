@@ -160,6 +160,10 @@
   --slate-600: #45556C;
   --slate-700: #314158;
   --slate-800: #1D293D;
+  /* 850 exists for Midnight's band ladder, as iron-violet/850 does for Dark
+     Purple's: shade needs a rung above section (900) that is not the card
+     (800). The midpoint of 800 and 900, as violet's was. Ball, 2026-12-14. */
+  --slate-850: #162034;
   --slate-900: #0F172B;
   --slate-950: #020618;
 
@@ -429,15 +433,19 @@
      value off every ramp, and it had to be recomputed by hand whenever
      `section` moved (it inverted once, on 2026-08-11, for exactly that reason).
 
-     900, not 800 — Ball's ruling, 2026-10-06, after 800 had shipped for an
-     afternoon. What it trades, measured:
-       · it is the DARKER of the pair now (L 0.0126 vs section's 0.0200), 1.118:1
-         apart, and only 1.061:1 off the page — the band reads by hue, not by
-         lifting off the page the way `section` does. (Light has alt darker
-         than section too, 1.016:1; there darker means "further from the page".)
-       · every dark text token gains on it, and link-hover is the one that
-         changes verdict: 5.17:1 here, where #372647 gave 4.23 and 800 gave 4.46. */
-  --color-bg-dark-section-alt: var(--iron-purple-900); /* #211933 — iron-purple/900 — brand-tinted section band (dark) */
+     800 — Ball's ruling, 2026-12-14, reversing his 900 of 2026-10-06. Measured:
+       · it lifts off the page as far as `section` does (1.23:1 against 1.19)
+         and sits 1.04:1 from it, so the pair differs by tint and not by
+         lightness — the light pair (slate/50, blue/50) is 1.016:1 apart. /900
+         was the DARKER of the two, 1.06:1 off the page, and read as a band
+         dropping away rather than a tinted one. The card still lifts off it
+         at 1.23:1.
+       · 900 had won because link-hover was iron-pink/400 that week and failed
+         on 800 (4.46:1; the 5.17 / 4.23 / 4.46 this note used to quote were all
+         /400). Link-hover went back to /300 on 2026-10-13: 6.27:1 here, and
+         every dark text token passes on it. Midnight cannot follow — purple/800
+         is 1.01:1 off its slate card. */
+  --color-bg-dark-section-alt: var(--iron-purple-800); /* #2E224D — iron-purple/800 — brand-tinted section band (dark) · body 11.48:1, muted 5.60:1, link-hover 6.27:1 */
 
   /* ── Borders — Light Theme (Figma: border, light column) ── */
   --color-border:           var(--slate-200);    /* #E2E8F0 — slate/200 — dividers, input borders, card edges */
@@ -468,6 +476,48 @@
   --color-border-dark-input:          var(--iron-violet-400); /* #BA84B1 — iron-violet/400 · 3.92:1 on --color-bg-dark-card, the lowest of page/hover/card/disabled/section-alt; /500 fails on three of the five */
   --color-border-dark-input-disabled: var(--iron-violet-800); /* #522950 — iron-violet/800 · exempt */
   --color-border-dark-input-danger:   var(--iron-red-300);    /* #FF9DA1 — iron-red/300 · 5.91:1 on --color-bg-dark-card */
+
+  /* Decoration on a fixed-dark band — NugetDownload's logo marks, guides and
+     card glow, which until 2026-12-15 read violet primitives directly and so
+     stayed purple inside a Midnight hero. Each has a `-midnight` twin. */
+  --color-mark-dark:  var(--iron-violet-400);  /* #BA84B1 — iron-violet/400 — logo marks, guides; drawn at 50% · decorative */
+  --color-glow-dark:  var(--iron-violet-800);  /* #522950 — iron-violet/800 — far end of a primary-to-glow gradient, blurred · decorative */
+
+  /* ── Midnight — a second dark theme (Ball, 2026-12-14) ─────────────────────
+     Not a third column of every token: only the surfaces, borders and greys
+     move, onto the slate ramp the light theme already uses. Everything else —
+     brand pink, orange, blue, links, danger, badges but one — is Dark Purple's,
+     because `.dark.midnight` sits on top of `.dark` and only re-points these.
+     Fixed-dark brand bands follow it too (Ball, 2026-12-14): `.dark.midnight`
+     also re-points --color-bg-dark and --color-text-dark-heading, the two
+     `-dark` tokens components read directly that have a Midnight value.
+     Ratios: every text pair passes AA. */
+  --color-text-midnight-heading: var(--slate-50);          /* #F8FAFC — slate/50 — H1–H4 (Midnight) · 13.97:1 on --color-bg-midnight-card */
+  --color-text-midnight-body: var(--slate-200);            /* #E2E8F0 — slate/200 — running text (Midnight) · 11.86:1 on --color-bg-midnight-card, 16.35:1 on the page */
+  --color-text-midnight-muted: var(--slate-400);           /* #90A1B9 — slate/400 — captions, hints and field descriptions (Midnight) · 5.56:1 on --color-bg-midnight-card */
+  --color-text-midnight-placeholder: #E2E8F0B3;            /* slate/200 at 70%, alpha in the variable as in dark · 8.14:1 on --color-bg-midnight-input, 7.12:1 on -input-hover */
+  --color-text-midnight-disabled: var(--slate-500);        /* #62748E — slate/500 — disabled controls (Midnight) · exempt; 3.86:1 away from Midnight body text */
+  --color-text-midnight-support: var(--iron-blue-300);     /* #93C9F6 — iron-blue/300 — support headlines, caption titles, field hints, NugetDownload's YEAR tag and axis (Midnight) · 11.45:1 on the page, 8.30:1 on the card. Ball 2026-12-15: blue, as Midnight's links are, where Dark Purple's is iron-violet/300 */
+  --color-bg-midnight: var(--slate-950);                   /* #020618 — slate/950 — main page background (Midnight) */
+  --color-bg-midnight-shade: var(--slate-850);             /* #162034 — slate/850 — band fills, alternating sections (Midnight) · 1.10:1 off section, 1.11:1 under the card, as violet/850 sits in Dark Purple */
+  --color-bg-midnight-card: var(--slate-800);              /* #1D293D — slate/800 — card, modal, panel backgrounds (Midnight) */
+  --color-bg-midnight-card-alt: var(--slate-900);          /* #0F172B — slate/900 — alternative / feature highlight card (Midnight) */
+  --color-bg-midnight-disabled: var(--slate-900);          /* #0F172B — slate/900 — disabled input / control fill (Midnight) */
+  --color-bg-midnight-section: var(--slate-900);           /* #0F172B — slate/900 — neutral section band (Midnight), one rung above the page */
+  --color-bg-midnight-section-alt: var(--iron-purple-900); /* #211933 — iron-purple/900 — brand-tinted section band (Midnight). Ball 2026-12-14 over iron-blue/950, which read teal on slate: hue 297° against slate's 265°, so it parts from section by tint (1.06:1 in lightness). Not /800, Dark Purple's: that is 1.01:1 off the Midnight card · body 13.61:1, muted 6.38:1 */
+  --color-bg-midnight-input: var(--slate-950);             /* #020618 — slate/950 — field fill (Midnight) */
+  --color-bg-midnight-input-hover: var(--slate-850);       /* #162034 — slate/850 — hovered field (Midnight), shade's rung as in Dark Purple · placeholder 7.12:1 on it */
+  --color-bg-midnight-input-disabled: var(--slate-900);    /* #0F172B — slate/900 — disabled field (Midnight) */
+  --color-border-midnight: var(--slate-700);               /* #314158 — slate/700 — dividers, card edges (Midnight) · 1.41:1 on the card */
+  --color-border-midnight-strong: var(--slate-600);        /* #45556C — slate/600 — hover borders, strong dividers (Midnight) · 1.93:1 on the card */
+  --color-border-midnight-strong-alt: var(--slate-500);    /* #62748E — slate/500 — decorative (Midnight) */
+  --color-border-midnight-input: var(--slate-400);         /* #90A1B9 — slate/400 — field edge (Midnight) · 5.56:1 on --color-bg-midnight-card, the lowest of page/hover/card/disabled */
+  --color-border-midnight-input-disabled: var(--slate-800); /* #1D293D — slate/800 — disabled field edge (Midnight) · exempt */
+  --color-button-midnight-outline: var(--slate-950);       /* #020618 — slate/950 — outline button fill (Midnight) */
+  --color-button-midnight-outline-hover: var(--slate-900); /* #0F172B — slate/900 — outline button hover (Midnight) */
+  --color-mark-midnight: var(--iron-blue-400);             /* #67B3F2 — iron-blue/400 — logo marks, guides on a fixed-dark band (Midnight); drawn at 50% · decorative */
+  --color-glow-midnight: var(--iron-purple-800);           /* #2E224D — iron-purple/800 — far end of a primary-to-glow gradient (Midnight), section-alt's purple · decorative */
+  --color-neutral-subtle-midnight: var(--slate-700);       /* #314158 — slate/700 — badge/neutral fill (Midnight) — slate/800 is the Midnight card itself; slate/300 text on it 6.97:1 */
 
 
   /* ═══════════════════════════════════════════════════════════════════════════
@@ -1090,6 +1140,54 @@
   --color-notice-danger-accent:    var(--color-danger-strong-dark);
   --color-neutral-subtle:   var(--color-neutral-subtle-dark);
   --color-neutral-strong:   var(--color-neutral-strong-dark);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   MIDNIGHT — the second dark theme
+   Rides on `.dark`: it re-points only the light names whose Midnight value
+   differs, so every other token (and Tailwind's `dark:` variant) is Dark
+   Purple's. Every name here must also be in `.dark` — build-theme refuses one
+   that is not, because `.ds-onemode` pins exactly the `.dark` list — with one
+   exception it also checks: a `-dark` token re-pointed at its own `-midnight`
+   twin, for the fixed-dark bands that read the dark column directly.
+
+   Usage:  <html class="dark midnight">
+   ═══════════════════════════════════════════════════════════════════════════════ */
+
+.dark.midnight {
+  --color-text-heading:           var(--color-text-midnight-heading);
+  --color-text-body:              var(--color-text-midnight-body);
+  --color-text-muted:             var(--color-text-midnight-muted);
+  --color-text-placeholder:       var(--color-text-midnight-placeholder);
+  --color-text-disabled:          var(--color-text-midnight-disabled);
+  --color-text-support:           var(--color-text-midnight-support);
+  --color-bg-base:                var(--color-bg-midnight);
+  --color-bg-shade:               var(--color-bg-midnight-shade);
+  --color-bg-card:                var(--color-bg-midnight-card);
+  --color-bg-card-alt:            var(--color-bg-midnight-card-alt);
+  --color-bg-disabled:            var(--color-bg-midnight-disabled);
+  --color-bg-section:             var(--color-bg-midnight-section);
+  --color-bg-section-alt:         var(--color-bg-midnight-section-alt);
+  --color-bg-input:               var(--color-bg-midnight-input);
+  --color-bg-input-hover:         var(--color-bg-midnight-input-hover);
+  --color-bg-input-disabled:      var(--color-bg-midnight-input-disabled);
+  --color-border:                 var(--color-border-midnight);
+  --color-border-strong:          var(--color-border-midnight-strong);
+  --color-border-strong-alt:      var(--color-border-midnight-strong-alt);
+  --color-border-input:           var(--color-border-midnight-input);
+  --color-border-input-disabled:  var(--color-border-midnight-input-disabled);
+  --color-button-outline:         var(--color-button-midnight-outline);
+  --color-button-outline-hover:   var(--color-button-midnight-outline-hover);
+  --color-neutral-subtle:         var(--color-neutral-subtle-midnight);
+
+  /* Fixed-dark bands (NugetDownload's hero, the dark TextLink and Prose) read
+     the dark column directly; in Midnight they follow it. */
+  --color-bg-dark:                var(--color-bg-midnight);
+  --color-text-dark-heading:      var(--color-text-midnight-heading);
+  --color-text-dark-support:      var(--color-text-midnight-support);
+  --color-mark-dark:              var(--color-mark-midnight);
+  --color-glow-dark:              var(--color-glow-midnight);
 }
 
 
