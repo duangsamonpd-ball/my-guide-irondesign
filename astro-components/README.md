@@ -1221,7 +1221,9 @@ says "IRONSOFTWARE"), `class`.
 added 2026-12-17) sits before the account icon: a 1px outline, a 12px status dot
 and LIVE CHAT in the badge-sm role. `State=Online` is green (`iron-green/500`
 outline and dot, its halo the same green at 30%, pulsing; reduced motion stops
-it) and links to `liveChat.href`; `State=Offline` is slate/600 and slate/500
+it) and links to `liveChat.href`; on hover its label turns the same green
+(`State=Online hover`), the one hover on the bar that is not pink, because the
+pill is a status in its own colour rather than a menu link; `State=Offline` is slate/600 and slate/500
 and links nowhere (`aria-disabled`). Only Online is used today; the second
 variant is there so going offline is a prop. The accessible name says the
 state the dot shows: "Live chat, online".

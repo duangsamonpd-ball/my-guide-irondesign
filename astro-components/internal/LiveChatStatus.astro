@@ -35,8 +35,14 @@
  * disabled link, per the same sentence.
  *
  * Online is a link: Figma draws no interaction, and Ball's call (2026-12-17)
- * is an `href` the page sets, like every other link on the bar. Its hover is
- * the bar's one hover, the label in `--color-text-link-menu-hover`.
+ * is an `href` the page sets, like every other link on the bar.
+ *
+ * Its HOVER is the one exception to the bar's pink hover, and deliberately:
+ * the label turns `iron-green/500`, the outline's own colour (Ball, 2026-12-17,
+ * drawn as `State=Online hover`). The pill is a status in its own colour, not a
+ * menu link; pink inside a green outline read as two things competing, and
+ * green says "online — start a chat" louder. 6.7:1 on `slate/800`, and the
+ * transparent bar takes that slate on hover, so the pair always holds.
  *
  * @figma-size pill
  *   node   2014:1707
@@ -100,7 +106,7 @@ const name = `${label}, ${online ? 'online' : 'offline'}`;
     flex-shrink: 0;
   }
   .lcs-label { transition: color var(--duration-fast) var(--ease-default); }
-  .lcs--online:hover .lcs-label { color: var(--color-text-link-menu-hover); }
+  .lcs--online:hover .lcs-label { color: var(--iron-green-500); }
   .lcs--online:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: 3px; }
 
   /* 12 square: the r3 dot at its centre, and online a r6 halo behind it. */
