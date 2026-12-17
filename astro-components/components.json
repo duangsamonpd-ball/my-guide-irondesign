@@ -2218,7 +2218,7 @@
           "type": "string",
           "required": false,
           "default": "'+1 (312) 500-3060'",
-          "description": "`1123:2433`, the number beside the address and under the same `showAddress` — it is the half that leaves first, below 1400. Both it and the address are links (Ball, 2026-09-03) though Figma draws them as flat text: a phone number you cannot tap is a defect on the device most likely to see one. The two hrefs are DERIVED from the two strings rather than being props with their own defaults, so a consumer who changes the address cannot leave the map pointing at Chicago. Pass `addressHref` / `phoneHref` to override, or `''` to render that half as plain text again."
+          "description": "`1123:2433`, the number beside the address and under the same `showAddress` — it is the half that leaves first, below 1505. Both it and the address are links (Ball, 2026-09-03) though Figma draws them as flat text: a phone number you cannot tap is a defect on the device most likely to see one. The two hrefs are DERIVED from the two strings rather than being props with their own defaults, so a consumer who changes the address cannot leave the map pointing at Chicago. Pass `addressHref` / `phoneHref` to override, or `''` to render that half as plain text again."
         },
         {
           "name": "addressHref",
@@ -2262,6 +2262,14 @@
           "default": "true",
           "description": "The account icon between Contact Us and the language picker, and the Customer HUB panel it opens. Figma `login-hubspot` `1245:1966`, added 2026-09-30, and on by default like the rest of the strip — as `Show Login` is in Figma since 2026-10-01 (login off = 48px shorter, as here).",
           "figma": "`Show Login` — on by default in both"
+        },
+        {
+          "name": "liveChat",
+          "type": "LiveChat | null",
+          "required": false,
+          "default": "{ status: 'online' }",
+          "description": "The outlined LIVE CHAT pill before the account icon, from Figma `_Live Chat Status / B Status Rounded` (`2014:1706`), on by default since 2026-12-17 (Ball). `status` picks the set's variant, `'online'` (a link to `href`) or `'offline'` (dimmed, links nowhere). Below 565 it moves into the burger panel, as Contact does below 460. `null` removes it.",
+          "figma": "`State` — `Online` / `Offline`"
         },
         {
           "name": "ticketHref",
@@ -2520,6 +2528,44 @@
           "type": "string",
           "required": false,
           "description": "Lands on the <li>. The docs page uses it to force the hover illustration — `.demo-row-hover img` and `.demo-row-hover .text-text-dark-support` — since :hover cannot be rendered statically. Footer itself passes nothing."
+        }
+      ]
+    },
+    {
+      "name": "LiveChatStatus",
+      "file": "astro-components/internal/LiveChatStatus.astro",
+      "docs": null,
+      "interactive": false,
+      "figmaNodes": [
+        "2014:1707"
+      ],
+      "props": [
+        {
+          "name": "status",
+          "type": "'online' | 'offline'",
+          "required": false,
+          "default": "'online'",
+          "description": "Which of the set's two variants to draw."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "default": "'#'",
+          "description": "Where the pill links when online. An offline pill links nowhere."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "'Live chat'",
+          "description": "The visible label, drawn upper-case."
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "required": false,
+          "description": "Extra classes on the pill."
         }
       ]
     },

@@ -1177,14 +1177,15 @@ load their artwork from.
 
 The office line renders as `<address>`, the element for the contact details of the nearest article or document. It costs two resets the component already carries — the UA italicises `<address>` and gives it block margins. Inside it are two links: the street line goes to a map and the number to a dialler, and **both hrefs are derived from the strings they label**, so changing `address` cannot leave the map pointing at Chicago. Pass `addressHref` / `phoneHref` to aim them somewhere else, or `''` to render that half as plain text.
 
-**Narrow widths need no props.** The strip sheds in four measured stages, and a
+**Narrow widths need no props.** The strip sheds in five measured stages, and a
 hamburger takes over where the menu no longer fits inline:
 
 | below | what changes |
 |---|---|
-| **1400** | the phone number goes — the Contact Us link beside it already reaches the same place |
-| **1285** | the address goes — the longest item and the least navigational |
-| **975** | the corporate menu becomes a panel under the bar, opened by the hamburger |
+| **1505** | the phone number goes — the Contact Us link beside it already reaches the same place |
+| **1390** | the address goes — the longest item and the least navigational |
+| **1080** | the corporate menu becomes a panel under the bar, opened by the hamburger |
+| **565** | the Live Chat pill moves into that panel, as a row |
 | **460** | Contact Us moves into that same panel; the login and the language picker stay on the bar, and their panels hang from it like the others |
 
 The hamburger runs all the way down to 320 — there is no phone floor (Ball,
@@ -1197,7 +1198,7 @@ to 1440.
 
 Every number is the width the content actually stops fitting at, measured on the
 rendered bar rather than read off Figma, which covers 1440 only. The menu is the
-same `<ul>` at every width — inline from 975, the panel below it — so a screen
+same `<ul>` at every width — inline from 1080, the panel below it — so a screen
 reader is never offered two copies of the same link. The trigger follows the
 WAI-ARIA disclosure pattern: it owns `aria-expanded`, points at the panel with
 `aria-controls`, closes on Escape with focus handed back, and closes on a click
@@ -1210,10 +1211,20 @@ Props: `variant` (`default` | `transparent`), `items`
 `nav-content` export with your own labels and hrefs — every href there is `#`), `showAddress` (Figma's own
 toggle, and it covers the number too — the node has no separate switch),
 `address`, `phone`, `addressHref`, `phoneHref`, `contact`, `language`,
-`showLanguage`, `showLogin`, `ticketHref`, `licenseHref`, `loginOpen`,
+`showLanguage`, `showLogin`, `liveChat` (`{ status?: 'online' | 'offline', href?, label? }`,
+on by default as online; `null` removes it), `ticketHref`, `licenseHref`, `loginOpen`,
 `brandHref`, `brandLabel` (the lockup link's accessible name, default
 `'Iron Software'` — the wordmark has no space, so without it a screen reader
 says "IRONSOFTWARE"), `class`.
+
+**The Live Chat pill** (Figma `_Live Chat Status / B Status Rounded` `2014:1706`,
+added 2026-12-17) sits before the account icon: a 1px outline, a 12px status dot
+and LIVE CHAT in the badge-sm role. `State=Online` is green (`iron-green/500`
+outline and dot, its halo the same green at 30%, pulsing; reduced motion stops
+it) and links to `liveChat.href`; `State=Offline` is slate/600 and slate/500
+and links nowhere (`aria-disabled`). Only Online is used today; the second
+variant is there so going offline is a prop. The accessible name says the
+state the dot shows: "Live chat, online".
 
 **The account trigger** (Figma `login-hubspot` `1245:1966`, added 2026-09-30)
 sits between Contact Us and the language picker: a 16px user-lock glyph and the

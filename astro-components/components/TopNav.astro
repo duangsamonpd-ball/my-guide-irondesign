@@ -68,8 +68,8 @@
  *   region default
  *   select .tn-right
  *   at     1440
- *   height 16
- *   why    address + Contact Us + the language picker, on the same 16
+ *   height 22
+ *   why    the Live Chat pill is 22 and the row hugs it; login and language ride its centre at y=3. 16 until 2026-12-17, when the pill went into both variants (`Show Live Chat`)
  *
  * @figma-size brand
  *   node   507:5285
@@ -102,6 +102,7 @@ import NavLicensingPanel from '../internal/NavLicensingPanel.astro';
 import NavAboutPanel from '../internal/NavAboutPanel.astro';
 import NavContactPanel from '../internal/NavContactPanel.astro';
 import NavLanguagePanel from '../internal/NavLanguagePanel.astro';
+import LiveChatStatus from '../internal/LiveChatStatus.astro';
 import type { ProductsContent, EnterpriseContent, LicensingContent, NavLinkGroup, ContactContent } from '../nav-content';
 
 interface NavItem {
@@ -134,6 +135,13 @@ interface NavItem {
    * live nav — see FlyoutMenu's `open`, which this forwards to.
    */
   flyoutOpen?: boolean;
+}
+
+/** TopNav's Live Chat pill: `LiveChatStatus`'s props. */
+interface LiveChat {
+  status?: 'online' | 'offline';
+  href?: string;
+  label?: string;
 }
 
 /** One key per DS panel TopNav renders itself; each is that panel's `content`. */
@@ -193,7 +201,7 @@ interface Props {
   address?: string;
   /**
    * `1123:2433`, the number beside the address and under the same
-   * `showAddress` — it is the half that leaves first, below 1400. Both it and the address are
+   * `showAddress` — it is the half that leaves first, below 1505. Both it and the address are
    * links (Ball, 2026-09-03) though Figma draws them as flat text: a phone
    * number you cannot tap is a defect on the device most likely to see one.
    *
@@ -226,6 +234,15 @@ interface Props {
    * @figma `Show Login` — on by default in both
    */
   showLogin?: boolean;
+  /**
+   * The outlined LIVE CHAT pill before the account icon, from Figma
+   * `_Live Chat Status / B Status Rounded` (`2014:1706`), on by default since
+   * 2026-12-17 (Ball). `status` picks the set's variant, `'online'` (a link to
+   * `href`) or `'offline'` (dimmed, links nowhere). Below 565 it moves into the
+   * burger panel, as Contact does below 460. `null` removes it.
+   * @figma `State` — `Online` / `Offline`
+   */
+  liveChat?: LiveChat | null;
   /** Where the login panel's "View your Ticket" tile goes. */
   ticketHref?: string;
   /** Where the login panel's "View your License" tile goes. */
@@ -258,6 +275,7 @@ const {
   language = { label: 'EN', flyout: 'language', flyoutBare: true },
   showLanguage = true,
   showLogin = true,
+  liveChat = { status: 'online' },
   ticketHref = '#',
   licenseHref = '#',
   loginOpen = false,
@@ -363,6 +381,11 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
               links to choose between. The language picker had a copy here too
               until 2026-12-09: a plain link standing in for a panel, it could
               open nothing, so the picker stays on the bar instead. */}
+          {liveChat && (
+            <li class="tn-menu-extra tn-menu-chat">
+              <LiveChatStatus {...liveChat} />
+            </li>
+          )}
           {contact && (
             <li class="tn-menu-extra">
               <a class="tn-item" href={contact.href ?? '#'}>
@@ -381,7 +404,7 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
            pin and the street line are `Address Block` 1123:2445, the number is
            1123:2433 beside it. They are separate elements and not one run of
            text because they are two destinations — a map and a dialler — and
-           because the number is the half that leaves first below 1400. */
+           because the number is the half that leaves first below 1505. */
         <address class="tn-address">
           <AddressTag class="tn-address-block" href={addressLink || undefined}>
             <svg class="tn-pin" viewBox="0 0 11 15" fill="currentColor" aria-hidden="true"><path d="M0 5.16797C0 2.29688 2.35156 0 5.25 0C8.14844 0 10.5 2.29688 10.5 5.16797C10.5 8.42188 7.21875 12.332 5.85156 13.8086C5.52344 14.1641 4.97656 14.1641 4.64844 13.8086C3.28125 12.332 0 8.42188 0 5.16797ZM5.25 7C6.20703 7 7 6.20703 7 5.25C7 4.29297 6.20703 3.5 5.25 3.5C4.29297 3.5 3.5 4.29297 3.5 5.25C3.5 6.20703 4.29297 7 5.25 7Z"/></svg>
@@ -397,6 +420,8 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
           {(contact.caret ?? true) && <svg class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
         </a>
       )}
+
+      {liveChat && <LiveChatStatus {...liveChat} />}
 
       {showLogin && (
         /* `end`, not `center` like PRODUCTS: the trigger is the second-last thing
@@ -609,6 +634,25 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
      PLUS that 2 — it no longer reproduces 1259.98 to the pixel, and the reason
      is written here rather than left as a number that stopped matching.
 
+     RE-DERIVED 2026-12-17, when the Live Chat pill arrived (`2014:1706`, 88.84
+     wide) with a 16 gap in `.tn-right`: every state needs 104.84 more. The
+     arm: the same probe with the pill hidden returned 851.00 / 1276.72 for the
+     flyout bar without Contact, and adding Contact's 119.81 gives 970.81 /
+     1396.53 — the table above less the globe's 2, to the hundredth. With the
+     pill, Contact on, flyout items:
+
+       state                              requires   rule
+       address + number + menu            1501.37    1504.98
+       address, no number                 1384.98    1389.98
+       menu inline, address gone          1075.65    1079.98
+       brand + contact + chat + login
+         + language + trigger              560.25     564.98
+
+     The first is above the canvas, so with `showAddress` a 1440 screen now
+     shows the address without the number. The last is why the pill leaves the
+     bar at 565 and not 460 with Contact: below 565 it is a row of the panel.
+     Without Contact (the default) the strip with the pill needs 440.44.
+
      The number leaves FIRST and the address second — Ball's call, 2026-09-03.
      `231:1571` gives them one `showAddress` between them, but a bar that keeps
      its street address and drops its phone number is the wrong way round only if
@@ -624,10 +668,10 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
      will let it stick out. Overlapping text reads as a rendering fault, not a
      layout one, which is why it survived every gate and every look at this
      component. */
-  @media (max-width: 1399.98px) { .tn-phone { display: none; } }
-  @media (max-width: 1284.98px) { .tn-address { display: none; } }
+  @media (max-width: 1504.98px) { .tn-phone { display: none; } }
+  @media (max-width: 1389.98px) { .tn-address { display: none; } }
 
-  @media (max-width: 974.98px) {
+  @media (max-width: 1079.98px) {
     .tn-burger { display: inline-flex; }
     /* Out of the strip and across the full bar. `.tn` is the positioning
        context, so this hangs below a 40px-tall bar whatever the page around it
@@ -674,6 +718,10 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
   @media (max-width: 459.98px) {
     .tn--has-menu .tn-menu > li.tn-menu-extra { display: flex; }
     .tn--has-menu .tn-right > .tn-item { display: none; }
+  }
+
+  @media (max-width: 564.98px) {
+    .tn--has-menu .tn-menu > li.tn-menu-chat { display: flex; }
   }
 
   @media (max-width: 344.98px) {
@@ -817,6 +865,15 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
      Staying on the bar, their panels can no longer hang from their own
      triggers: at 320 the login's 297 ran 75px off the left edge. So here they
      hang from the bar, as every other panel does, inset like them. */
+  /* The Live Chat pill is LiveChatStatus's element, so TopNav's scoped sheet
+     cannot reach it (Astro stamps its scope only on what THIS component renders);
+     it is addressed by its published `[data-part]` from here. Below 565 the bar
+     copy goes and the burger panel's row (`.tn-menu-chat`, shown by the scoped
+     sheet at the same width) appears, so exactly one is ever displayed. */
+  @media (max-width: 564.98px) {
+    .tn.tn--has-menu .tn-right > [data-part='live-chat'] { display: none; }
+  }
+
   @media (max-width: 459.98px) {
     .tn--has-menu .tn-login[data-part='flyout'], .tn--has-menu .tn-lang-fm[data-part='flyout'] { position: static; }
     .tn--has-menu .tn-login [data-part='panel'], .tn--has-menu .tn-lang-fm [data-part='panel'] {

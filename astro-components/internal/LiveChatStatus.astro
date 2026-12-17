@@ -1,0 +1,130 @@
+---
+/**
+ * LiveChatStatus — the outlined LIVE CHAT pill on TopNav's right, from Figma
+ * `_Live Chat Status / B Status Rounded` (`2014:1706`, file Yjom8rPbyL5U1wtwOLkgtU),
+ * placed in both `Top Nav` variants (`507:5349`) under `Show Live Chat`. Added 2026-12-17 at
+ * Ball's request: Online is the only state a page uses today, and both of the
+ * set's variants are built so Offline is a prop and not a redesign later.
+ *
+ * INTERNAL: TopNav renders it twice (once on the bar, once as a row of the
+ * burger panel below 565, exactly one of them displayed at any width) and a
+ * page reaches it through TopNav's `liveChat` prop, not on its own.
+ *
+ * ## Read off the nodes
+ *
+ * `State=Online` `2014:1707` and `State=Offline` `2014:1714`, both 89 x 22: a
+ * `border-width-1` outline, `rounded-md`, padding 4 down (`spacing-micro`) and
+ * 8 across (`spacing-xs`), a 12px dot and the label on a 4 gap
+ * (`spacing-micro`). The label is `Typography/UI/badge-sm`, 10/12 bold,
+ * tracking normal — the Badge small role, so it uses the badge-sm tokens.
+ *
+ *              outline          dot                     label
+ *   Online     iron-green/500   green/500 r3 + r6 halo  text/on-dark/heading
+ *   Offline    slate/600        slate/500 r3, no halo   slate/500
+ *
+ * The dot is drawn here in CSS rather than shipped as Figma's SVG export: it is
+ * two circles of a token colour, and an exported file would carry `#63C1A0`
+ * as a literal no gate reads (the room's rule ④ for the same reason). The halo
+ * is `iron-green/500` at the node's 30% opacity, a `color-mix()` of the token.
+ *
+ * The set's DESCRIPTION reads "green halo dot (CSS pulse) + 'ONLINE 24/5' …
+ * Offline Sat–Sun: grey dot, 'MON–FRI', muted, disabled". The drawn variants
+ * both say LIVE CHAT, and the drawing wins (descriptions have disagreed with
+ * their own nodes here before); the pulse is taken from the description, as
+ * the one thing it adds that the canvas cannot draw. Offline is rendered as a
+ * disabled link, per the same sentence.
+ *
+ * Online is a link: Figma draws no interaction, and Ball's call (2026-12-17)
+ * is an `href` the page sets, like every other link on the bar. Its hover is
+ * the bar's one hover, the label in `--color-text-link-menu-hover`.
+ *
+ * @figma-size pill
+ *   node   2014:1707
+ *   frame  _Live Chat Status / B Status Rounded
+ *   page   component-topnav.html
+ *   region default
+ *   select .tn-right .lcs
+ *   at     1440
+ *   height 22
+ *   why    4 + the 12px dot + 4, inside a 1px outline
+ */
+
+interface Props {
+  /** Which of the set's two variants to draw. */
+  status?: 'online' | 'offline';
+  /** Where the pill links when online. An offline pill links nowhere. */
+  href?: string;
+  /** The visible label, drawn upper-case. */
+  label?: string;
+  /** Extra classes on the pill. */
+  class?: string;
+}
+
+const { status = 'online', href = '#', label = 'Live chat', class: className } = Astro.props;
+const online = status === 'online';
+/* The visible text names the control; the status is the dot's colour, which a
+   screen reader cannot see, so the accessible name carries it after the label
+   (WCAG 2.5.3: the visible words come first). */
+const name = `${label}, ${online ? 'online' : 'offline'}`;
+---
+
+{online ? (
+  <a class:list={['lcs', 'lcs--online', className]} href={href} aria-label={name} data-part="live-chat">
+    <span class="lcs-dot" aria-hidden="true"></span>
+    <span class="lcs-label">{label}</span>
+  </a>
+) : (
+  <a class:list={['lcs', 'lcs--offline', className]} aria-label={name} aria-disabled="true" data-part="live-chat">
+    <span class="lcs-dot" aria-hidden="true"></span>
+    <span class="lcs-label">{label}</span>
+  </a>
+)}
+
+<style>
+  .lcs {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-micro);
+    padding: var(--spacing-micro) var(--spacing-xs);
+    border: var(--border-width-1) solid var(--iron-green-500);
+    border-radius: var(--rounded-md);
+    font-family: 'Montserrat', sans-serif;
+    font-size: var(--font-size-badge-sm);
+    font-weight: var(--fw-badge-sm);
+    line-height: var(--line-height-badge-sm);
+    letter-spacing: var(--letter-spacing-badge-sm);
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--color-text-on-dark-heading);
+    flex-shrink: 0;
+  }
+  .lcs-label { transition: color var(--duration-fast) var(--ease-default); }
+  .lcs--online:hover .lcs-label { color: var(--color-text-link-menu-hover); }
+  .lcs--online:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: 3px; }
+
+  /* 12 square: the r3 dot at its centre, and online a r6 halo behind it. */
+  .lcs-dot { position: relative; width: 12px; height: 12px; flex-shrink: 0; }
+  .lcs-dot::before,
+  .lcs-dot::after { content: ''; position: absolute; border-radius: var(--rounded-full); }
+  .lcs-dot::after { inset: 3px; background: var(--iron-green-500); }
+  .lcs--online .lcs-dot::before {
+    inset: 0;
+    background: color-mix(in srgb, var(--iron-green-500) 30%, transparent);
+    animation: lcs-pulse 2s var(--ease-default) infinite;
+  }
+  /* Opacity only, so the halo never leaves its 12px box: a scale would push it
+     past the pill's padding and into the outline. Rests at the node's value. */
+  @keyframes lcs-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .lcs--offline { border-color: var(--slate-600); color: var(--slate-500); cursor: default; }
+  .lcs--offline .lcs-dot::after { background: var(--slate-500); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lcs--online .lcs-dot::before { animation: none; }
+    .lcs-label { transition-duration: 1ms; }
+  }
+</style>

@@ -10,7 +10,7 @@
  * claim one selector, or if any selector starts with a bare tag — Astro
  * scoping makes both harmless in the component and neither is harmless here.
  *
- * 27 components with a <style> block.
+ * 28 components with a <style> block.
  */
 
 /* ── CodeExample ─────────────────────────────────────────────────
@@ -1521,9 +1521,9 @@
   .tn-burger:hover { color: var(--color-text-link-menu-hover); }
   .tn-burger:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: 2px; }
   .tn-burger-icon { width: 16px; height: 16px; display: block; }
-  @media (max-width: 1399.98px) { .tn-phone { display: none; } }
-  @media (max-width: 1284.98px) { .tn-address { display: none; } }
-  @media (max-width: 974.98px) {
+  @media (max-width: 1504.98px) { .tn-phone { display: none; } }
+  @media (max-width: 1389.98px) { .tn-address { display: none; } }
+  @media (max-width: 1079.98px) {
     .tn-burger { display: inline-flex; }
     .tn-menu { display: none; position: absolute; top: 40px; left: 0; right: 0; z-index: 20; flex-direction: column; align-items: stretch; gap: 0; padding: var(--spacing-xs) var(--spacing-xl) var(--spacing-sm); background: var(--slate-800); }
     .tn.tn-menu-open .tn-menu { display: flex; }
@@ -1534,6 +1534,9 @@
   @media (max-width: 459.98px) {
     .tn--has-menu .tn-menu > li.tn-menu-extra { display: flex; }
     .tn--has-menu .tn-right > .tn-item { display: none; }
+  }
+  @media (max-width: 564.98px) {
+    .tn--has-menu .tn-menu > li.tn-menu-chat { display: flex; }
   }
   @media (max-width: 344.98px) {
     .tn--has-menu .tn-inner { gap: var(--spacing-md); padding-left: var(--spacing-md); padding-right: var(--spacing-md); }
@@ -1555,6 +1558,9 @@
   .tn .tn-login [data-part='panel'] { --fm-notch-bg: var(--color-bg-nav); }
   .tn .tn-lang-fm[data-part='flyout'] { position: relative; }
   .tn .tn-lang-fm [data-part='panel'] { top: calc(100% + var(--spacing-sm)); right: -6px; width: auto; max-width: none; }
+  @media (max-width: 564.98px) {
+    .tn.tn--has-menu .tn-right > [data-part='live-chat'] { display: none; }
+  }
   @media (max-width: 459.98px) {
     .tn--has-menu .tn-login[data-part='flyout'], .tn--has-menu .tn-lang-fm[data-part='flyout'] { position: static; }
     .tn--has-menu .tn-login [data-part='panel'], .tn--has-menu .tn-lang-fm [data-part='panel'] {
@@ -1665,6 +1671,49 @@
     .fm-panel.is-bare [data-part='column'] { transition-duration: 1ms; }
     .fm.is-open .fm-panel.is-bare [data-part='rail'],
     .fm.is-open .fm-panel.is-bare [data-part='column'] { transition-delay: 0s; }
+  }
+
+/* ── LiveChatStatus ──────────────────────────────────────────────
+   astro-components/internal/LiveChatStatus.astro */
+.lcs {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-micro);
+    padding: var(--spacing-micro) var(--spacing-xs);
+    border: var(--border-width-1) solid var(--iron-green-500);
+    border-radius: var(--rounded-md);
+    font-family: 'Montserrat', sans-serif;
+    font-size: var(--font-size-badge-sm);
+    font-weight: var(--fw-badge-sm);
+    line-height: var(--line-height-badge-sm);
+    letter-spacing: var(--letter-spacing-badge-sm);
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--color-text-on-dark-heading);
+    flex-shrink: 0;
+  }
+  .lcs-label { transition: color var(--duration-fast) var(--ease-default); }
+  .lcs--online:hover .lcs-label { color: var(--color-text-link-menu-hover); }
+  .lcs--online:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: 3px; }
+  .lcs-dot { position: relative; width: 12px; height: 12px; flex-shrink: 0; }
+  .lcs-dot::before,
+  .lcs-dot::after { content: ''; position: absolute; border-radius: var(--rounded-full); }
+  .lcs-dot::after { inset: 3px; background: var(--iron-green-500); }
+  .lcs--online .lcs-dot::before {
+    inset: 0;
+    background: color-mix(in srgb, var(--iron-green-500) 30%, transparent);
+    animation: lcs-pulse 2s var(--ease-default) infinite;
+  }
+  @keyframes lcs-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .lcs--offline { border-color: var(--slate-600); color: var(--slate-500); cursor: default; }
+  .lcs--offline .lcs-dot::after { background: var(--slate-500); }
+  @media (prefers-reduced-motion: reduce) {
+    .lcs--online .lcs-dot::before { animation: none; }
+    .lcs-label { transition-duration: 1ms; }
   }
 
 /* ── LoginFlyout ─────────────────────────────────────────────────

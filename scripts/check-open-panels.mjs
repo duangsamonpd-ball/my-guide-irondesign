@@ -77,12 +77,12 @@ const DOCS = join(ROOT, 'docs');
 const C = { r: '\x1b[31m', g: '\x1b[32m', y: '\x1b[33m', b: '\x1b[1m', dim: '\x1b[90m', x: '\x1b[0m' };
 
 /* From the narrowest phone up through the burger band and the inline range to
-   the canvas. The burger shows below 975 and, since 2026-12-09, all the way
+   the canvas. The burger shows below 1080 and, since 2026-12-09, all the way
    down (Ball chose it over a phone-only bar); below 460 the strip's contact,
    login and language fold into the burger panel, so 459/460 straddle that
    rule. The burger band is sampled densely because that is where the panels
    broke. */
-const DEFAULT_WIDTHS = [320, 375, 390, 414, 459, 460, 600, 767, 768, 820, 880, 935, 974, 975, 1024, 1180, 1280, 1440];
+const DEFAULT_WIDTHS = [320, 375, 390, 414, 459, 460, 564, 565, 600, 767, 768, 820, 880, 935, 974, 975, 1024, 1079, 1080, 1180, 1280, 1440];
 const args = process.argv.slice(2);
 const SELF_TEST = args.includes('--self-test');
 const SHOW = args.includes('--all') ? Infinity : 12;
