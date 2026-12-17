@@ -2192,6 +2192,13 @@
           "description": "Where the default panels load their artwork from (product marks, faces, CJK subsets). Only read by a panel this component renders ITSELF, for a flyout whose slot the page left empty."
         },
         {
+          "name": "panels",
+          "type": "TopNavPanels",
+          "required": false,
+          "default": "{}",
+          "description": "The words and links of the panels this component renders ITSELF, one key per panel, each the same shape as its export in `nav-content` — which is where every href defaults to `#`. Spread the export and change what you need: `{ products: { ...productsContent, suite: { ...productsContent.suite, cta: { label, href: '/suite/' } } } }`. A panel left out keeps its default; a page that fills a flyout slot replaces the panel and this is not read."
+        },
+        {
           "name": "showAddress",
           "type": "boolean",
           "required": false,

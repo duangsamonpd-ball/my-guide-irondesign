@@ -1205,7 +1205,9 @@ outside without stealing focus.
 
 Props: `variant` (`default` | `transparent`), `items`
 (`{ label, href?, caret?, flyout? }[]`, caret on by default; defaults to the five
-`1871:9011` items), `basePath` (artwork for the default panels), `showAddress` (Figma's own
+`1871:9011` items), `basePath` (artwork for the default panels), `panels`
+(`{ products?, enterprise?, licensing?, about?, contact? }`, each that panel's
+`nav-content` export with your own labels and hrefs — every href there is `#`), `showAddress` (Figma's own
 toggle, and it covers the number too — the node has no separate switch),
 `address`, `phone`, `addressHref`, `phoneHref`, `contact`, `language`,
 `showLanguage`, `showLogin`, `ticketHref`, `licenseHref`, `loginOpen`,
@@ -1223,6 +1225,11 @@ panel hangs from the trigger's right edge (`align="end"`) because centred it run
 off a 1440 screen, and the notch is aimed at the icon either way. Figma names no
 URLs, so pass `ticketHref` / `licenseHref`; both default to `#`. `showLogin={false}`
 removes it, and it adds exactly 48px to every breakpoint above.
+
+**Over a picture** (`variant="transparent"`) the strip takes the default
+variant's `--slate-800` while the pointer is on it or one of its panels is open
+(Ball, 2026-12-17), fading over `--duration-base` — the same slate `SiteHeader`'s
+overlay gives a scrolled page.
 
 Like `ProductMenu` it introduced **no new tokens**: `slate/800` →
 `--slate-800`, `text/on-dark/heading` → `--color-text-on-dark-heading`, and

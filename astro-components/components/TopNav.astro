@@ -102,6 +102,7 @@ import NavLicensingPanel from '../internal/NavLicensingPanel.astro';
 import NavAboutPanel from '../internal/NavAboutPanel.astro';
 import NavContactPanel from '../internal/NavContactPanel.astro';
 import NavLanguagePanel from '../internal/NavLanguagePanel.astro';
+import type { ProductsContent, EnterpriseContent, LicensingContent, NavLinkGroup, ContactContent } from '../nav-content';
 
 interface NavItem {
   label: string;
@@ -135,6 +136,15 @@ interface NavItem {
   flyoutOpen?: boolean;
 }
 
+/** One key per DS panel TopNav renders itself; each is that panel's `content`. */
+interface TopNavPanels {
+  products?: ProductsContent;
+  enterprise?: EnterpriseContent;
+  licensing?: LicensingContent;
+  about?: NavLinkGroup[][];
+  contact?: ContactContent;
+}
+
 interface Props {
   /** Figma's `variant`, with the same two names. The second variant was renamed `Transparent` on the
    *  canvas (it read "Without bg" until Ball's 2026-09-03 pass), so the two
@@ -165,6 +175,15 @@ interface Props {
    * flyout whose slot the page left empty.
    */
   basePath?: string;
+  /**
+   * The words and links of the panels this component renders ITSELF, one key
+   * per panel, each the same shape as its export in `nav-content` — which is
+   * where every href defaults to `#`. Spread the export and change what you
+   * need: `{ products: { ...productsContent, suite: { ...productsContent.suite,
+   * cta: { label, href: '/suite/' } } } }`. A panel left out keeps its default;
+   * a page that fills a flyout slot replaces the panel and this is not read.
+   */
+  panels?: TopNavPanels;
   /** Figma's `showAddress` toggle. Covers the phone number too — `231:1571`
    *  holds both, and the node has no separate switch for the number.
    * @figma `Show Address` — off by default in both since 2026-12-07 (`1871:9011`), and covers the phone number too
@@ -229,6 +248,7 @@ const {
     { label: 'Contact Us', flyout: 'contact', flyoutBare: true },
   ],
   basePath = 'assets',
+  panels = {},
   showAddress = false,
   address = '205 N. Michigan Ave. Chicago, IL 60611, USA',
   phone = '+1 (312) 500-3060',
@@ -321,11 +341,11 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
                       nothing for this name, so a page's own panel always wins.
                       Six names have a DS panel; any other renders nothing. */}
                   <slot name={it.flyout}>
-                    {it.flyout === 'products' && <NavProductsPanel basePath={basePath} />}
-                    {it.flyout === 'enterprise' && <NavEnterprisePanel basePath={basePath} />}
-                    {it.flyout === 'licensing' && <NavLicensingPanel basePath={basePath} />}
-                    {it.flyout === 'about' && <NavAboutPanel />}
-                    {it.flyout === 'contact' && <NavContactPanel />}
+                    {it.flyout === 'products' && <NavProductsPanel basePath={basePath} content={panels.products} />}
+                    {it.flyout === 'enterprise' && <NavEnterprisePanel basePath={basePath} content={panels.enterprise} />}
+                    {it.flyout === 'licensing' && <NavLicensingPanel basePath={basePath} content={panels.licensing} />}
+                    {it.flyout === 'about' && <NavAboutPanel content={panels.about} />}
+                    {it.flyout === 'contact' && <NavContactPanel content={panels.contact} />}
                   </slot>
                 </FlyoutMenu>
               ) : (
@@ -443,6 +463,17 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
   .tn { width: 100%; font-family: 'Montserrat', sans-serif; position: relative; }
   .tn--default { background: var(--slate-800); }
   .tn--transparent { background: transparent; }
+  /* Over a picture the bar takes the default variant's own fill while the
+     pointer is on it or one of its panels is open (Ball, 2026-12-17): white
+     labels and a pink open trigger read on slate, not on whatever the image
+     happens to be under them. `:has([aria-expanded])` rather than hover alone,
+     so a panel opened from the keyboard gets it too, and the fill holds while
+     the pointer is down in the panel. The same slate `SiteHeader` overlay gives
+     a scrolled page, at the same pace. */
+  .tn--transparent { transition: background-color var(--duration-base) var(--ease-default); }
+  .tn--transparent:hover,
+  .tn--transparent:has([aria-expanded='true']) { background: var(--slate-800); }
+  @media (prefers-reduced-motion: reduce) { .tn--transparent { transition-duration: 1ms; } }
 
   .tn-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-xl); height: 40px; box-sizing: border-box; max-width: 1440px; margin: 0 auto; padding: var(--spacing-sm) var(--spacing-xl); }
 
