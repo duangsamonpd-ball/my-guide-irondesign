@@ -25,8 +25,11 @@
  *              --fail-on-drift), the same radar a year ahead (DRIFT_TODAY),
  *              and the ~/.claude/skills wiring
  *   github     open issues, open PRs (with their age) and the last CI
- *              conclusion per workflow on main,
- *              both repos
+ *              conclusion per workflow on main — both repos above and every
+ *              project in PROJECTS that has a GitHub repo
+ *   projects   every other repo that runs or deploys something (PROJECTS):
+ *              npm audit in its clone, its Dependabot alerts, node_modules
+ *              against its lockfile, and commits not pushed
  *   mirror     the org mirror named by origin's second push URL: every
  *              branch and tag matching the primary's, its push-only
  *              settings (private; issues, wiki, discussions, Pages, forking
@@ -61,6 +64,28 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKILLS_REPO = join(homedir(), 'Projects/test-build-skills');
 const LIVE_SKILLS = join(homedir(), '.claude/skills');
 const REPOS = { ds: 'duangsamonpd-ball/my-guide-irondesign', skills: 'duangsamonpd-ball/full-stack-design-skills-iron' };
+
+/**
+ * The other repos that run or deploy something. Until 2026-12-17 this pass read
+ * the DS and the skills room only, and that day's sweep found by hand what it
+ * never asked about: 2 critical advisories in the page room (which deploys on
+ * every push), 3 in dashboard-command-room (a live Worker with Slack and
+ * Supabase behind it, and no git at all), 1 in internal-pdf-document-editor.
+ *
+ * `server` is whether outsiders can reach running code — it decides how soon a
+ * critical or high has to be fixed (Ball, 2026-12-17: within days on a server,
+ * this round otherwise), not whether it is reported. `repo` is null for a
+ * project with no GitHub repo; it is then audited locally and its missing
+ * Dependabot is a note. Not here: md-article-converter (never deployed,
+ * archived 2026-12-17) and iron-websites / hq-monorepo, the company's repos,
+ * read with an account this pass does not use.
+ */
+export const PROJECTS = [
+  { key: 'page', repo: 'duangsamonpd-ball/page-experiments', dir: join(homedir(), 'Projects/test-build-page/page-experiments'), server: false },
+  { key: 'dashboard', repo: 'duangsamonpd-ball/dashboard-command-room', dir: join(homedir(), 'Projects/dashboard-command-room'), server: true },
+  { key: 'pdf-editor', repo: 'duangsamonpd-ball/internal-pdf-document-editor', dir: join(homedir(), 'Projects/internal-pdf-document-editor'), server: true },
+  { key: 'token-audit', repo: null, dir: join(homedir(), 'Projects/figma-ds-token-audit'), server: false },
+];
 const OUT_DIR = join(ROOT, '.audit');
 
 const red = (s) => `\x1b[31m${s}\x1b[0m`, green = (s) => `\x1b[32m${s}\x1b[0m`;
@@ -163,6 +188,8 @@ export function auditFindings(json) {
   if (!j || typeof j !== 'object' || !('vulnerabilities' in j)) throw new Error('not npm audit output');
   return Object.entries(j.vulnerabilities).map(([name, v]) => ({
     id: `deps:advisory:${name}`,
+    name,
+    severity: v.severity,
     label: `${name} — ${v.severity}${v.isDirect ? ' (direct)' : ''}`,
     detail: v.fixAvailable === false ? 'no fix available' : v.fixAvailable === true ? 'npm audit fix' : `fix needs ${v.fixAvailable?.name}@${v.fixAvailable?.version}`,
   }));
@@ -240,6 +267,35 @@ export function installedDrift(pkg, lock, installedVersion) {
     if (have !== locked) out.push({ id: `deps:installed:${name}`, label: `${name}: node_modules has ${have ?? 'nothing'}, the lockfile pins ${locked}` });
   }
   return out;
+}
+
+/**
+ * How an advisory in another project is reported. Critical and high are
+ * findings; moderate and low are notes. Not the DS's rule (every advisory a
+ * finding there): these repos carry upstream residue nobody can fix this
+ * month — css-what under svgo, terser under @opennextjs/aws — and a row that
+ * is red every month for a reason nobody can act on teaches the reader to skip
+ * red rows. `server` only changes the deadline the row names.
+ */
+export function advisoryStatus(severity, server) {
+  if (severity === 'critical' || severity === 'high') return { status: 'finding', due: server ? 'a server outsiders reach — fix within days' : 'fix this round' };
+  if (['moderate', 'low', 'info'].includes(severity)) return { status: 'note', due: '' };
+  return { status: 'finding', due: `unknown severity "${severity}" — read it by hand` };
+}
+
+/**
+ * `gh api …/dependabot/alerts` failing, read for the one failure that is an
+ * answer: alerts switched off. That is a finding (nothing would warn), never
+ * an instrument error; any other failure is an error.
+ */
+export function dependabotOff(out) {
+  return /Dependabot alerts are disabled/i.test(out);
+}
+
+/** `git rev-list --left-right --count @{u}...HEAD` → { behind, ahead }, or null. */
+export function aheadBehind(stdout) {
+  const m = stdout.trim().match(/^(\d+)\s+(\d+)$/);
+  return m ? { behind: Number(m[1]), ahead: Number(m[2]) } : null;
 }
 
 /** New / resolved / still open, by finding id. */
@@ -438,6 +494,16 @@ if (process.argv.includes('--self-test')) {
   const cm = [{ created_at: '2026-11-20T00:00:00Z' }, { created_at: '2026-09-01T00:00:00Z' }];
   expect('a comment from this month counts, one from September does not', recentComments(cm, new Date('2026-11-24T00:00:00Z')).length, 1);
 
+  expect('an advisory row carries its severity', auditFindings(planted)[0].severity, 'critical');
+  expect('a critical in another project is a finding', advisoryStatus('critical', false).status, 'finding');
+  expect('a high on a server names the days deadline', /within days/.test(advisoryStatus('high', true).due), true);
+  expect('REFUSAL: a moderate (upstream residue) is a note, not a red row every month', advisoryStatus('moderate', true).status, 'note');
+  expect('a severity this pass has never seen is a finding, not a note', advisoryStatus('urgent', false).status, 'finding');
+  expect('Dependabot switched off is recognised', dependabotOff('gh: Dependabot alerts are disabled for this repository. (HTTP 403)'), true);
+  expect('REFUSAL: any other gh failure is not read as "off"', dependabotOff('gh: Not Found (HTTP 404)'), false);
+  expect('ahead/behind parses', JSON.stringify(aheadBehind('2\t3\n')), '{"behind":2,"ahead":3}');
+  expect('REFUSAL: no upstream is null, not zero', aheadBehind("fatal: no upstream configured for branch 'main'"), null);
+
   const c = compare(['a', 'b'], ['b', 'c']);
   expect('compare: new / resolved / still', `${c.added}|${c.resolved}|${c.still}`, 'c|a|b');
 
@@ -608,8 +674,63 @@ if (!existsSync(join(SKILLS_REPO, 'scripts/check-drift.mjs'))) {
   row('skills', 'skills:plugin', pluginOn ? 'finding' : 'ok', pluginOn ? 'figma-astro plugin is enabled — its cached skills load beside the symlinks' : 'figma-astro plugin is off (the symlinks are the one copy)');
 }
 
+console.log('\nprojects — every other repo that runs or deploys something');
+for (const p of PROJECTS) {
+  const name = p.repo ?? `${p.dir.replace(homedir(), '~')} (no GitHub repo)`;
+  if (!existsSync(join(p.dir, 'package-lock.json'))) { row('projects', `proj:${p.key}:clone`, 'error', `${name}: no clone with a lockfile at ${p.dir.replace(homedir(), '~')}`); continue; }
+
+  const a = run('npm', ['audit', '--json'], { cwd: p.dir, timeoutMs: 120_000 });
+  try {
+    const f = auditFindings(a.out.slice(a.out.indexOf('{')));
+    const loud = f.filter((x) => advisoryStatus(x.severity, p.server).status === 'finding');
+    if (!loud.length) row('projects', `proj:${p.key}:advisory`, 'ok', `${name}: npm audit — no critical or high`, f.length ? `${f.length} lower (${[...new Set(f.map((x) => x.severity))].join(', ')})` : '');
+    for (const x of loud) row('projects', `proj:${p.key}:advisory:${x.name}`, 'finding', `${name}: ${x.label}`, `${x.detail} · ${advisoryStatus(x.severity, p.server).due}`);
+  } catch (e) { row('projects', `proj:${p.key}:advisory`, 'error', `${name}: npm audit did not answer`, `${e.message} — ${tail(a.out)}`); }
+
+  if (!p.repo) row('projects', `proj:${p.key}:dependabot`, 'note', `${name}: no GitHub repo, so no Dependabot — this pass is its only alarm`);
+  else {
+    const d = run('gh', ['api', `repos/${p.repo}/dependabot/alerts?state=open&per_page=100`], { timeoutMs: 60_000 });
+    if (d.status !== 'ok') {
+      if (dependabotOff(d.out)) row('projects', `proj:${p.key}:dependabot:off`, 'finding', `${name}: Dependabot alerts are OFF — nothing warns between passes`, `gh api -X PUT repos/${p.repo}/vulnerability-alerts`);
+      else row('projects', `proj:${p.key}:dependabot`, 'error', `${name}: Dependabot did not answer`, tail(d.out));
+    } else {
+      let list = null; try { list = JSON.parse(d.stdout); } catch {}
+      if (!Array.isArray(list)) row('projects', `proj:${p.key}:dependabot`, 'error', `${name}: Dependabot answer would not parse`, tail(d.out));
+      else {
+        const loud = list.filter((x) => advisoryStatus(x.security_advisory?.severity === 'medium' ? 'moderate' : x.security_advisory?.severity, p.server).status === 'finding');
+        if (!loud.length) row('projects', `proj:${p.key}:dependabot`, 'ok', `${name}: Dependabot — on, no open critical or high`, list.length ? `${list.length} lower open` : '');
+        for (const x of loud) row('projects', `proj:${p.key}:dependabot#${x.number}`, 'finding', `${name}: Dependabot #${x.number} ${x.security_advisory?.severity} — ${x.dependency?.package?.name}`, x.security_advisory?.summary ?? '');
+      }
+    }
+  }
+
+  try {
+    const pkg = JSON.parse(readFileSync(join(p.dir, 'package.json'), 'utf8'));
+    const lock = JSON.parse(readFileSync(join(p.dir, 'package-lock.json'), 'utf8'));
+    const installed = (n) => { try { return JSON.parse(readFileSync(join(p.dir, 'node_modules', n, 'package.json'), 'utf8')).version; } catch { return null; } };
+    const drift = installedDrift(pkg, lock, installed);
+    if (!drift.length) row('projects', `proj:${p.key}:installed`, 'ok', `${name}: node_modules matches the lockfile`);
+    for (const x of drift) row('projects', `proj:${p.key}:${x.id}`, 'finding', `${name}: ${x.label}`, 'npm ci');
+  } catch (e) { row('projects', `proj:${p.key}:installed`, 'error', `${name}: package.json or lockfile would not parse`, e.message); }
+
+  // `git init` with nothing committed is as unrecorded as no git at all —
+  // figma-ds-token-audit sat that way, and the first version of this row,
+  // asking only for `.git`, passed it in silence.
+  const head = existsSync(join(p.dir, '.git')) ? run('git', ['rev-parse', '--verify', '-q', 'HEAD'], { cwd: p.dir, timeoutMs: 30_000 }) : null;
+  if (!head || head.status !== 'ok') row('projects', `proj:${p.key}:git`, 'finding', `${name}: ${head ? 'a git repository with no commit' : 'not a git repository'} — nothing records it and nothing backs it up`);
+  else if (!p.repo) row('projects', `proj:${p.key}:git`, 'note', `${name}: committed, but with no remote nothing backs it up`);
+  else {
+    // fetch only moves remote-tracking refs; nothing in the working tree changes.
+    const f = run('git', ['fetch', '--quiet'], { cwd: p.dir, timeoutMs: 60_000 });
+    const ab = aheadBehind(run('git', ['rev-list', '--left-right', '--count', '@{u}...HEAD'], { cwd: p.dir, timeoutMs: 30_000 }).stdout);
+    if (f.status !== 'ok' || !ab) row('projects', `proj:${p.key}:git`, 'error', `${name}: could not compare with its remote`, tail(f.out));
+    else if (ab.ahead) row('projects', `proj:${p.key}:git:unpushed`, 'finding', `${name}: ${ab.ahead} commit(s) on ${p.dir.replace(homedir(), '~')} not pushed`, 'in a deploying repo, not pushed is not live');
+    else row('projects', `proj:${p.key}:git`, 'ok', `${name}: nothing unpushed`, ab.behind ? `${ab.behind} behind its remote` : '');
+  }
+}
+
 console.log('\ngithub');
-for (const [key, repo] of Object.entries(REPOS)) {
+for (const [key, repo] of [...Object.entries(REPOS), ...PROJECTS.filter((p) => p.repo).map((p) => [p.key, p.repo])]) {
   const i = run('gh', ['issue', 'list', '-R', repo, '--state', 'open', '--json', 'number,title'], { timeoutMs: 60_000 });
   if (i.status !== 'ok') row('github', `gh:${key}:issues`, 'error', `${repo}: issues did not answer`, tail(i.out));
   else {
@@ -629,6 +750,10 @@ for (const [key, repo] of Object.entries(REPOS)) {
       row('github', `gh:${key}:pr#${x.number}`, 'finding', `${repo} PR #${x.number} open ${days} days (${x.author?.login}) — ${x.title}`);
     }
   }
+  // A repo with no workflow has no CI to read — dashboard-command-room deploys
+  // from a laptop. Asked live, so a workflow added later starts being read.
+  const wf = run('gh', ['api', `repos/${repo}/actions/workflows`, '-q', '.total_count'], { timeoutMs: 60_000 });
+  if (wf.status === 'ok' && wf.stdout.trim() === '0') { row('github', `gh:${key}:ci`, 'note', `${repo}: no CI workflows — every check is local`); continue; }
   const r = run('gh', ['run', 'list', '-R', repo, '--branch', 'main', '--limit', '30', '--json', 'workflowName,conclusion,status,headSha'], { timeoutMs: 60_000 });
   if (r.status !== 'ok') { row('github', `gh:${key}:ci`, 'error', `${repo}: CI did not answer`, tail(r.out)); continue; }
   const latest = new Map();

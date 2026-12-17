@@ -33,7 +33,8 @@ advisory in the lockfile, `node_modules` on a different astro than the lock, a
 harness sending 122 requests off the machine, and a PR six weeks unreviewed. The
 script runs every browser harness (self-test first), the deps, the skills room's
 radar — a year ahead as well — the skill wiring, both repos' issues, PRs and
-CI, and the org mirror (below) — whether it still matches, is still push-only, and
+CI, every other repo that runs or deploys something (its `PROJECTS`: advisories,
+Dependabot, node_modules, uncommitted or unpushed work), and the org mirror (below) — whether it still matches, is still push-only, and
 whether anything reached it that the primary never sees; it compares itself with the previous pass in `.audit/`. Its rows are decided by
 exit code, and an instrument that did not answer is reported as such, never as ok.
 **Run it alone.** It refuses to start beside another harness — a plain
