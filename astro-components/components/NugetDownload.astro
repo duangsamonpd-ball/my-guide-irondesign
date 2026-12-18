@@ -7,16 +7,26 @@
  * from page-experiments' ironpdf page (Ball, 2026-12-11), where it was
  * measured against 2991:11258.
  *
- * ── Fixed dark ────────────────────────────────────────────────────────────
+ * ── Themes ────────────────────────────────────────────────────────────────
  *
- * Every frame is pinned to Dark Purple, and the card's fill, its glow and the
- * plot's wash are dark colours with no light twin. So the band is one mode, as
- * CodeExample is: it paints from the dark column (--color-bg-dark, on-dark
- * text, --color-text-dark-support where Figma binds text/default/support)
- * whatever the page's mode. Under `.dark.midnight` that column is Midnight's:
- * slate band, iron-blue support ink, marks and guides --color-mark-dark, glow
- * --color-glow-dark (Ball, 2026-12-15). Every colour here is a `-dark` token
- * for that reason — a primitive cannot follow the theme.
+ * Follows the page's theme (Ball, 2026-12-18); until then it was fixed dark.
+ * Dark Purple and Midnight are the frames above, pixel for pixel: the band is
+ * --color-bg-base, which `.dark` makes the dark page and `.dark.midnight` the
+ * Midnight one, and marks, guides and glow are the role pair --color-mark /
+ * --color-glow (Figma `decor/mark`, `decor/glow`). Light has no frame in the
+ * set; its colours are the Learning file's Graph (3075:2889) on this layout:
+ * a white band, marks slate/400 at 100% rather than 50%, a FLAT iron-blue/50
+ * card with no blurred glow and no pink ring, a secondary-at-20% wash, and the
+ * figure and unit text/default/heading-alt, the years text/default/body. One
+ * departure from that frame: the per-year values are text/default/support,
+ * because heading-alt is 4.47:1 on white at 14px and fails AA (Graph sets them
+ * in it). And one thing Graph has no answer for: the wash is a box, and its
+ * top edge, invisible on a dark band, is a hard line on white, so on a light
+ * band it fades in from the top as well.
+ *
+ * What differs in SHAPE (the glow, the ring, the card fill) cannot be a colour
+ * token, so the root's pair table mixes each dark value with its light one by
+ * --theme-dark, which is 0 or 1 and never between.
  *
  * ── Three layouts ─────────────────────────────────────────────────────────
  *
@@ -51,13 +61,14 @@
  * 1px INSIDE gradient, primary fading to nothing by 38% of its line, so only
  * the top-left corner is pink: a masked ring, since a border cannot fade out
  * over a fill that also fades out. Off-palette, by Ball's ruling (2026-12-10):
- * the guides' #AA7AAA and the glows' #460A48 are --color-mark-dark and
- * --color-glow-dark (iron-violet/400 and /800 in Dark Purple). The
+ * the guides' #AA7AAA and the glows' #460A48 are --color-mark and
+ * --color-glow (iron-violet/400 and /800 in Dark Purple). The
  * curve tip's #2A95D5 ends in --color-secondary.
  *
  * ── The marks ─────────────────────────────────────────────────────────────
  *
- * Masks painted --color-mark-dark at 50%, as the frame paints them, from the
+ * Masks painted --color-mark, at 50% on a dark band as the frame paints them
+ * and 100% on a light one, from the
  * `nuget-*.svg` files in basePath. Four of the six Figma exports carry their
  * own `opacity="0.5"`, which a mask multiplies by the 50% again: the room's
  * copy showed them at 25%. The files here are stripped of it.
@@ -262,9 +273,25 @@ const short = (v: string) => {
 </section>
 
 <style is:global>
+  /* Each colour that differs between a light and a dark band is one line
+     here, DARK first then LIGHT, mixed by --theme-dark (0 or 1, never between),
+     so each side is exactly its own token. The dark side is what the band has
+     painted since 2026-12-11; the light side is the Learning file's Graph
+     (3075:2889). See "Themes" in the header. */
   .ngd {
-    --ngd-ink: var(--color-text-dark-support);
-    background: var(--color-bg-dark);
+    --ngd-d: calc(var(--theme-dark, 0) * 100%);
+    --ngd-ink: var(--color-text-support);
+    --ngd-heading: color-mix(in srgb, var(--color-text-on-dark-heading) var(--ngd-d), var(--color-text-heading));
+    --ngd-figure: color-mix(in srgb, var(--color-secondary) var(--ngd-d), var(--color-text-heading-alt));
+    --ngd-unit: color-mix(in srgb, var(--color-text-on-dark-heading) var(--ngd-d), var(--color-text-heading-alt));
+    --ngd-value: color-mix(in srgb, var(--color-secondary) var(--ngd-d), var(--color-text-support));
+    --ngd-year: color-mix(in srgb, var(--ngd-ink) var(--ngd-d), var(--color-text-body));
+    --ngd-tag-ink: color-mix(in srgb, var(--color-text-on-light-heading) var(--ngd-d), var(--color-text-on-dark-heading));
+    --ngd-card-from: color-mix(in srgb, color-mix(in srgb, var(--color-bg-base) 85%, black) var(--ngd-d), var(--color-glow));
+    --ngd-card-to: color-mix(in srgb, transparent var(--ngd-d), var(--color-glow));
+    --ngd-wash: color-mix(in srgb, var(--color-glow) var(--ngd-d), color-mix(in srgb, var(--color-secondary) 20%, transparent));
+    --ngd-mark-opacity: calc(1 - 0.5 * var(--theme-dark, 0));
+    background: var(--color-bg-base);
     padding: var(--layout-section-padding) var(--layout-margin);
     font-family: var(--font-sans);
   }
@@ -299,7 +326,7 @@ const short = (v: string) => {
     font-weight: var(--fw-h2);
     line-height: var(--line-height-h2);
     letter-spacing: var(--letter-spacing-h2);
-    color: var(--color-text-on-dark-heading);
+    color: var(--ngd-heading);
   }
   .ngd-logos {
     display: flex;
@@ -316,8 +343,8 @@ const short = (v: string) => {
   }
   .ngd-logo {
     display: block;
-    opacity: 0.5;
-    background-color: var(--color-mark-dark);
+    opacity: var(--ngd-mark-opacity);
+    background-color: var(--color-mark);
     -webkit-mask: var(--ngd-logo) 0 0 / 100% 100% no-repeat;
     mask: var(--ngd-logo) 0 0 / 100% 100% no-repeat;
   }
@@ -333,9 +360,9 @@ const short = (v: string) => {
     position: absolute;
     inset: -0.5px 0 0.5px;
     border-radius: var(--radius-lg);
-    background: linear-gradient(145.34deg, var(--color-primary) -9.32%, var(--color-glow-dark) 75.34%);
+    background: linear-gradient(145.34deg, var(--color-primary) -9.32%, var(--color-glow) 75.34%);
     filter: blur(16px);
-    opacity: 0.9;
+    opacity: calc(0.9 * var(--theme-dark, 0));
   }
   .ngd-total-card {
     position: relative;
@@ -348,7 +375,7 @@ const short = (v: string) => {
        so dropping the sides moves nothing. */
     padding: var(--spacing-lg) 0;
     border-radius: var(--radius-lg);
-    background: linear-gradient(98.69deg, color-mix(in srgb, var(--color-bg-dark) 85%, black) 0%, transparent 100%);
+    background: linear-gradient(98.69deg, var(--ngd-card-from) 0%, var(--ngd-card-to) 100%);
   }
   .ngd-total-card::before {
     --ngd-ring: 132.5deg;
@@ -365,6 +392,7 @@ const short = (v: string) => {
     mask:
       linear-gradient(var(--color-text-on-dark-heading) 0 0) content-box exclude,
       linear-gradient(var(--color-text-on-dark-heading) 0 0);
+    opacity: var(--theme-dark, 0);
     pointer-events: none;
   }
   .ngd-total-row {
@@ -380,14 +408,14 @@ const short = (v: string) => {
     font-size: var(--leading-12);
     font-weight: var(--font-weight-extrabold);
     line-height: var(--leading-12);
-    color: var(--color-secondary);
+    color: var(--ngd-figure);
     text-box: trim-both cap alphabetic;
     white-space: nowrap;
   }
   .ngd-unit {
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.5px;
-    color: var(--color-text-on-dark-heading);
+    color: var(--ngd-unit);
   }
   .ngd-caption {
     font-size: var(--font-size-xl);
@@ -424,10 +452,21 @@ const short = (v: string) => {
     background: linear-gradient(
       to left,
       transparent 0%,
-      color-mix(in srgb, var(--color-glow-dark) 90%, transparent) 6.73%,
-      color-mix(in srgb, var(--color-glow-dark) 70%, transparent) 14.9%,
+      color-mix(in srgb, var(--ngd-wash) 90%, transparent) 6.73%,
+      color-mix(in srgb, var(--ngd-wash) 70%, transparent) 14.9%,
       transparent 100%
     );
+  }
+  /* On a light band the box fades in over its top 60%: the band's own colour
+     laid over it, fading out. At opacity 0 on a dark band it is not painted at
+     all, so the dark band is the frame's to the pixel (a mask, even an opaque
+     one, re-rounded 143,895 of them by 1). */
+  .ngd-plot-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, var(--color-bg-base), transparent 60%);
+    opacity: calc(1 - var(--theme-dark, 0));
   }
   .ngd-label {
     position: absolute;
@@ -438,7 +477,7 @@ const short = (v: string) => {
     flex-direction: column;
     gap: var(--spacing-xs);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-on-dark-heading);
+    color: var(--ngd-heading);
   }
   .ngd-mark {
     display: block;
@@ -521,7 +560,7 @@ const short = (v: string) => {
     line-height: 16px;
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
-    color: var(--color-text-on-light-heading);
+    color: var(--ngd-tag-ink);
     background: var(--ngd-ink);
     clip-path: polygon(0 0, 48.7466px 0, 100% 11px, 100% 13px, 48.7466px 100%, 0 100%);
   }
@@ -551,21 +590,21 @@ const short = (v: string) => {
     width: 6.58px;
     height: 6.58px;
     border-radius: var(--radius-full);
-    background: var(--color-bg-dark);
+    background: var(--color-bg-base);
     box-shadow: 0 0 0 1.5px var(--ngd-ink);
   }
-  /* 1969:7305: 3 in from the dot's left, 178 above it, 170 long; --color-mark-dark
-     fading in to 32% and out again, at 50%. */
+  /* 1969:7305: 3 in from the dot's left, 178 above it, 170 long; --color-mark
+     fading in to 32% and out again, at the marks' opacity. */
   .ngd-guide {
     position: absolute;
     left: 3px;
     top: -178px;
     width: 1px;
     height: 170px;
-    background: repeating-linear-gradient(to bottom, var(--color-mark-dark) 0 2.82px, transparent 2.82px 5.64px);
+    background: repeating-linear-gradient(to bottom, var(--color-mark) 0 2.82px, transparent 2.82px 5.64px);
     -webkit-mask: linear-gradient(to bottom, transparent, var(--color-text-on-dark-heading) 32.2%, transparent);
     mask: linear-gradient(to bottom, transparent, var(--color-text-on-dark-heading) 32.2%, transparent);
-    opacity: 0.5;
+    opacity: var(--ngd-mark-opacity);
   }
   .ngd-value,
   .ngd-year {
@@ -579,7 +618,7 @@ const short = (v: string) => {
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
     line-height: 20px;
-    color: var(--color-secondary);
+    color: var(--ngd-value);
   }
   .ngd-value-short {
     display: none;
@@ -590,7 +629,7 @@ const short = (v: string) => {
     font-weight: var(--font-weight-bold);
     line-height: 16px;
     letter-spacing: var(--tracking-wide);
-    color: var(--ngd-ink);
+    color: var(--ngd-year);
   }
   .ngd-sr {
     position: absolute;
@@ -646,10 +685,10 @@ const short = (v: string) => {
     }
     .ngd-total-glow {
       inset: 0;
-      background: linear-gradient(165.46deg, var(--color-primary) 0.27%, var(--color-glow-dark) 100.27%);
+      background: linear-gradient(165.46deg, var(--color-primary) 0.27%, var(--color-glow) 100.27%);
     }
     .ngd-total-card {
-      background: linear-gradient(103.14deg, color-mix(in srgb, var(--color-bg-dark) 85%, black) 0%, transparent 100%);
+      background: linear-gradient(103.14deg, var(--ngd-card-from) 0%, var(--ngd-card-to) 100%);
     }
     .ngd-total-card::before {
       --ngd-ring: 144.45deg;

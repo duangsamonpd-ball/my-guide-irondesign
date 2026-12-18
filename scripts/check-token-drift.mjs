@@ -689,6 +689,8 @@ const COLORS = {
   'button-midnight.outline': 'color-button-midnight-outline',
   'button-midnight.outline-hover': 'color-button-midnight-outline-hover',
   'semantic-midnight.neutral-subtle': 'color-neutral-subtle-midnight',
+  'decor.mark': 'color-mark',
+  'decor.glow': 'color-glow',
   'decor-dark.mark': 'color-mark-dark',
   'decor-dark.glow': 'color-glow-dark',
   'decor-midnight.mark': 'color-mark-midnight',

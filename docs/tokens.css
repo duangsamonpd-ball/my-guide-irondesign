@@ -477,11 +477,29 @@
   --color-border-dark-input-disabled: var(--iron-violet-800); /* #522950 — iron-violet/800 · exempt */
   --color-border-dark-input-danger:   var(--iron-red-300);    /* #FF9DA1 — iron-red/300 · 5.91:1 on --color-bg-dark-card */
 
-  /* Decoration on a fixed-dark band — NugetDownload's logo marks, guides and
-     card glow, which until 2026-12-15 read violet primitives directly and so
-     stayed purple inside a Midnight hero. Each has a `-midnight` twin. */
+  /* Decoration — NugetDownload's logo marks, guides and card glow: the Dark
+     Purple column of --color-mark / --color-glow below. Until 2026-12-15 the
+     band read violet primitives directly and so stayed purple inside a
+     Midnight hero. Each has a `-midnight` twin. */
   --color-mark-dark:  var(--iron-violet-400);  /* #BA84B1 — iron-violet/400 — logo marks, guides; drawn at 50% · decorative */
   --color-glow-dark:  var(--iron-violet-800);  /* #522950 — iron-violet/800 — far end of a primary-to-glow gradient, blurred · decorative */
+
+  /* The role pair (Ball, 2026-12-18): Figma `decor/mark` and `decor/glow`,
+     renamed from `decor/on dark/*` once their Default column became a LIGHT
+     band (Learning file 3075:2889). `.dark` re-points both to the `-dark`
+     column above, `.dark.midnight` to the `-midnight` one. */
+  --color-mark: var(--slate-400);     /* #90A1B9 — slate/400 — logo marks, guides on a light band; drawn at 100% · decorative */
+  --color-glow: var(--iron-blue-50);  /* #F2F9FE — iron-blue/50 — the total card's flat fill on a light band, no gradient · decorative */
+
+  /* The theme as a NUMBER, 0 here and 1 under `.dark` (Midnight rides on it),
+     for decoration that changes SHAPE between themes rather than colour:
+     NugetDownload's card has a blurred glow and a pink ring on a dark band and
+     neither on a light one. A component mixes its two values with it —
+     `color-mix(in srgb, <dark> calc(var(--theme-dark) * 100%), <light>)`,
+     `opacity: calc(0.9 * var(--theme-dark))` — so each side is exactly its own
+     value, not an interpolation. Reach for a colour token first; this is for
+     what a colour cannot say. `.ds-onemode` pins it to 0 like any `.dark` name. */
+  --theme-dark: 0;
 
   /* ── Midnight — a second dark theme (Ball, 2026-12-14) ─────────────────────
      Not a third column of every token: only the surfaces, borders and greys
@@ -1140,6 +1158,9 @@
   --color-notice-danger-accent:    var(--color-danger-strong-dark);
   --color-neutral-subtle:   var(--color-neutral-subtle-dark);
   --color-neutral-strong:   var(--color-neutral-strong-dark);
+  --color-mark:             var(--color-mark-dark);
+  --color-glow:             var(--color-glow-dark);
+  --theme-dark:             1;
 }
 
 
@@ -1180,9 +1201,14 @@
   --color-button-outline:         var(--color-button-midnight-outline);
   --color-button-outline-hover:   var(--color-button-midnight-outline-hover);
   --color-neutral-subtle:         var(--color-neutral-subtle-midnight);
+  --color-mark:                   var(--color-mark-midnight);
+  --color-glow:                   var(--color-glow-midnight);
 
-  /* Fixed-dark bands (NugetDownload's hero, the dark TextLink and Prose) read
-     the dark column directly; in Midnight they follow it. */
+  /* Fixed-dark bands (the dark TextLink and Prose) read the dark column
+     directly; in Midnight they follow it. NugetDownload follows the theme
+     since 2026-12-18 and reads --color-mark / --color-glow above; the two
+     `-dark` decor lines stay so a consumer still reading them directly is not
+     left purple in Midnight. */
   --color-bg-dark:                var(--color-bg-midnight);
   --color-text-dark-heading:      var(--color-text-midnight-heading);
   --color-text-dark-support:      var(--color-text-midnight-support);
@@ -1292,4 +1318,7 @@
   --color-notice-danger-accent: var(--color-danger);
   --color-neutral-subtle: var(--slate-100);
   --color-neutral-strong: var(--slate-700);
+  --color-mark: var(--slate-400);
+  --color-glow: var(--iron-blue-50);
+  --theme-dark: 0;
 }

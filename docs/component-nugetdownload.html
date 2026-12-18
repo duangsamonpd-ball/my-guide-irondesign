@@ -150,8 +150,8 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
         </ol>
       </nav>
       <h1>NuGet Download</h1>
-      <p class="lead">A product&rsquo;s NuGet installs as a band: the running total in a glowing card, the customers who use it, and each year&rsquo;s downloads drawn as a curve over a dotted axis. The band stays dark in both themes.</p>
-      <div class="meta-chips"><span class="chip">Three layouts</span><span class="chip">Fixed dark</span><span class="chip new">Token-driven</span></div>
+      <p class="lead">A product&rsquo;s NuGet installs as a band: the running total in a glowing card, the customers who use it, and each year&rsquo;s downloads drawn as a curve over a dotted axis. The band follows the page&rsquo;s theme: light here, Dark Purple and Midnight as the Figma frames draw them.</p>
+      <div class="meta-chips"><span class="chip">Three layouts</span><span class="chip">Follows the theme</span><span class="chip new">Token-driven</span></div>
     </div>
 
     <div class="sect"><h2 class="sect-h">Preview</h2>
@@ -376,8 +376,8 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
     </div>
 
     <div class="sect"><h2 class="sect-h">At Figma&rsquo;s 1440</h2>
-      <div class="sect-sub">The band at the width the Desktop frame draws it, where it is 550 tall as the frame is: 80 of padding, the head 106, 120 down to the plot, the plot 164, and 80. Scroll sideways on a narrower screen.</div>
-      <div class="ngd-scroll"><div class="ngd-at-1440">
+      <div class="sect-sub">The band at the width the Desktop frame draws it, in Dark Purple as the frame is, where it is 550 tall: 80 of padding, the head 106, 120 down to the plot, the plot 164, and 80. Scroll sideways on a narrower screen.</div>
+      <div class="ngd-scroll"><div class="ngd-at-1440 dark">
         <!-- demo:figma -->
         <section class="ngd" aria-labelledby="ngd-figma-title">
           <div class="ngd-inner">
@@ -597,19 +597,21 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
     </div>
 
     <div class="sect"><h2 class="sect-h">Token Reference</h2>
-      <div class="sect-sub">Read off Figma <code>1971:4</code>, every variant pinned to Dark Purple, on 2026-12-11. The band paints from the dark column whatever the page&rsquo;s mode.</div>
+      <div class="sect-sub">Dark Purple read off Figma <code>1971:4</code> on 2026-12-11; Light from the Learning file&rsquo;s Graph (<code>3075:2889</code>) on 2026-12-18. Where the two differ, the value column gives Light first.</div>
       <div data-ds-table-wrap class="relative w-full overflow-x-auto rounded-xl border border-border bg-bg-card"><table data-ds-table="tok" class="w-full border-collapse text-left font-sans text-caption leading-caption text-text-support [&_thead]:bg-bg-section [&_thead_th]:font-medium [&_thead_th]:border-b [&_thead_th]:border-border [&_tbody_tr]:border-b [&_tbody_tr]:border-border [&_tbody_tr:last-child]:border-b-0 [&_tbody_th]:font-medium [&_tbody_th]:text-text-heading [&_tbody_th]:whitespace-nowrap [&_tbody]:text-text-body [&_tfoot]:font-label-strong [&_tfoot]:text-text-heading [&_tfoot_th]:font-label-strong [&_tfoot_th]:whitespace-nowrap [&_tfoot_tr]:border-t [&_tfoot_tr]:border-border [&_th]:px-md [&_td]:px-md [&_thead_th]:py-xs [&_tbody_th]:py-sm [&_tfoot_th]:py-sm [&_td]:py-sm tok"><tbody>
-        <tr><td class="prop">Band</td><td class="token">--color-bg-dark · --layout-section-padding · --layout-margin</td><td class="val"><span class="sw" style="background:#260F27"></span>#260F27 · 80 / 104 at 1440, 48 / 16 at 390</td></tr>
-        <tr><td class="prop">Title</td><td class="token">h2 role · --color-text-on-dark-heading</td><td class="val">ExtraBold 30 / 36 at 1440, 26 at 390 · white</td></tr>
-        <tr><td class="prop">Marks</td><td class="token">--color-mark-dark at 50%</td><td class="val"><span class="sw" style="background:#BA84B1"></span>masks, decorative · Midnight #67B3F2</td></tr>
-        <tr><td class="prop">Figure</td><td class="token">--color-secondary · --leading-12</td><td class="val"><span class="sw" style="background:#2693EC"></span>ExtraBold 48</td></tr>
-        <tr><td class="prop">Unit</td><td class="token">--color-text-on-dark-heading</td><td class="val">Bold 48 · 0.5 tracking</td></tr>
-        <tr><td class="prop">Caption · axis</td><td class="token">--color-text-dark-support</td><td class="val"><span class="sw" style="background:#CEA7C8"></span>#CEA7C8 · Figma text/default/support · Midnight #93C9F6</td></tr>
-        <tr><td class="prop">Card stroke</td><td class="token">--color-primary, fading out by 38%</td><td class="val"><span class="sw" style="background:#E01A59"></span>1px inside, top-left corner only</td></tr>
-        <tr><td class="prop">Card glow</td><td class="token">--color-primary → --color-glow-dark</td><td class="val">blur 16 at 90%</td></tr>
-        <tr><td class="prop">Curve</td><td class="token">--color-secondary · tip to --color-text-on-dark-heading</td><td class="val">4 wide</td></tr>
-        <tr><td class="prop">Guides</td><td class="token">--color-mark-dark at 50%</td><td class="val">1px, dashes 2.82, fading in to 32% and out</td></tr>
-        <tr><td class="prop">Values</td><td class="token">--color-secondary</td><td class="val">SemiBold 14 / 20</td></tr>
+        <tr><td class="prop">Band</td><td class="token">--color-bg-base · --layout-section-padding · --layout-margin</td><td class="val"><span class="sw" style="background:#FFFFFF"></span>white · dark #260F27 · 80 / 104 at 1440, 48 / 16 at 390</td></tr>
+        <tr><td class="prop">Title</td><td class="token">h2 role · --color-text-heading (light) · --color-text-on-dark-heading (dark)</td><td class="val">ExtraBold 30 / 36 at 1440, 26 at 390 · #171717 · dark white</td></tr>
+        <tr><td class="prop">Marks</td><td class="token">--color-mark, 100% light · 50% dark</td><td class="val"><span class="sw" style="background:#90A1B9"></span>slate/400 · dark #BA84B1 · Midnight #67B3F2 · masks, decorative</td></tr>
+        <tr><td class="prop">Figure</td><td class="token">--color-text-heading-alt (light) · --color-secondary (dark) · --leading-12</td><td class="val"><span class="sw" style="background:#217BC4"></span>ExtraBold 48 · dark #2693EC</td></tr>
+        <tr><td class="prop">Unit</td><td class="token">--color-text-heading-alt (light) · --color-text-on-dark-heading (dark)</td><td class="val">Bold 48 · 0.5 tracking</td></tr>
+        <tr><td class="prop">Caption · axis</td><td class="token">--color-text-support</td><td class="val"><span class="sw" style="background:#3472A5"></span>iron-blue/700 at 90% · dark #CEA7C8 · Midnight #93C9F6</td></tr>
+        <tr><td class="prop">Card</td><td class="token">--color-glow, flat (light) · a dark-to-clear gradient (dark)</td><td class="val"><span class="sw" style="background:#F2F9FE"></span>iron-blue/50</td></tr>
+        <tr><td class="prop">Card stroke</td><td class="token">--color-primary, fading out by 38% · dark only</td><td class="val"><span class="sw" style="background:#E01A59"></span>1px inside, top-left corner only</td></tr>
+        <tr><td class="prop">Card glow</td><td class="token">--color-primary → --color-glow · dark only</td><td class="val">blur 16 at 90%</td></tr>
+        <tr><td class="prop">Plot wash</td><td class="token">--color-secondary at 20% (light) · --color-glow (dark)</td><td class="val">fading in from the right</td></tr>
+        <tr><td class="prop">Curve</td><td class="token">--color-secondary · tip from --color-text-on-dark-heading</td><td class="val">4 wide</td></tr>
+        <tr><td class="prop">Guides</td><td class="token">--color-mark, at the marks&rsquo; opacity</td><td class="val">1px, dashes 2.82, fading in to 32% and out</td></tr>
+        <tr><td class="prop">Values</td><td class="token">--color-text-support (light) · --color-secondary (dark)</td><td class="val">SemiBold 14 / 20 · Graph&rsquo;s heading-alt is 4.47:1 here, below AA</td></tr>
       </tbody></table></div>
     </div>
 
@@ -655,7 +657,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
         <div class="card do"><div class="top">✓ Do</div>
           <ul><li>Give the years oldest first, one value each, as they are printed: the band does not format numbers.</li><li>Keep the figure short. The card is 203 wide from 1100 up, and &ldquo;22 M+&rdquo; already fills it.</li></ul></div>
         <div class="card dont"><div class="top">✗ Don't</div>
-          <ul><li>Don't put the band on a light page without its own space around it: it is dark in both themes by design.</li><li>Don't change the years without redrawing the curve. Its shape is the frame&rsquo;s vector, not a plot of the values.</li></ul></div>
+          <ul><li>Don't pin the band dark on a light page: it follows the theme, so a light page gets the light band.</li><li>Don't change the years without redrawing the curve. Its shape is the frame&rsquo;s vector, not a plot of the values.</li></ul></div>
       </div>
     </div>
 

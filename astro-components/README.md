@@ -262,7 +262,7 @@ same caret whether or not it is there.
 
 ### `NugetDownload.astro`
 
-The NuGet downloads band, from Figma component set `NuGet download` (`1971:4`): `Viewport=Desktop` (1440 x 550), `Tablet` (754 x 550) and `Mobile` (390 x 476). A headline, six customer marks, the running total in a glowing card, and the downloads per year drawn as a curve over a dotted axis. It is fixed-dark, as every frame is pinned to Dark Purple, and does not follow the theme. With no props it renders the frame:
+The NuGet downloads band, from Figma component set `NuGet download` (`1971:4`): `Viewport=Desktop` (1440 x 550), `Tablet` (754 x 550) and `Mobile` (390 x 476). A headline, six customer marks, the running total in a glowing card, and the downloads per year drawn as a curve over a dotted axis. It follows the theme: Dark Purple and Midnight are the frames, and Light takes its colours from the Learning file's Graph (`3075:2889`) — a white band, slate marks, and a flat iron-blue/50 card with no glow. With no props it renders the frame:
 
 ```astro
 <NugetDownload

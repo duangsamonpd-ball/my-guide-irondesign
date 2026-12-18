@@ -427,6 +427,8 @@
   --color-border-dark-input-danger: var(--iron-red-300); /* #FF9DA1 — iron-red/300 · 5.91:1 on --color-bg-dark-card */
   --color-mark-dark: var(--iron-violet-400);  /* #BA84B1 — iron-violet/400 — logo marks, guides; drawn at 50% · decorative */
   --color-glow-dark: var(--iron-violet-800);  /* #522950 — iron-violet/800 — far end of a primary-to-glow gradient, blurred · decorative */
+  --color-mark: var(--slate-400);             /* #90A1B9 — slate/400 — logo marks, guides on a light band; drawn at 100% · decorative */
+  --color-glow: var(--iron-blue-50);          /* #F2F9FE — iron-blue/50 — the total card's flat fill on a light band, no gradient · decorative */
   --color-text-midnight-heading: var(--slate-50); /* #F8FAFC — slate/50 — H1–H4 (Midnight) · 13.97:1 on --color-bg-midnight-card */
   --color-text-midnight-body: var(--slate-200); /* #E2E8F0 — slate/200 — running text (Midnight) · 11.86:1 on --color-bg-midnight-card, 16.35:1 on the page */
   --color-text-midnight-muted: var(--slate-400); /* #90A1B9 — slate/400 — captions, hints and field descriptions (Midnight) · 5.56:1 on --color-bg-midnight-card */
@@ -969,6 +971,7 @@
   --transparent-black-30: #0000004D;
   --transparent-black-40: #00000066;
   --transparent-black-50: #00000080;
+  --theme-dark: 0;
   --c-accent: #185FA5;
   --focus-ring-blue: var(--shadow-focus-blue); /* Alias. Button reached for this name while every field reached for --shadow-focus-blue, and the two held different blues; one source of truth now, so they cannot drift apart again. */
   --focus-ring-white: 0 0 0 3px rgba(255, 255, 255, 0.25); /* Focus ring — Button tertiary (on dark fill) */
@@ -1095,6 +1098,8 @@
   --color-border-input: var(--color-border-dark-input); /* #BA84B1 — iron-violet/400 · 3.92:1 on --color-bg-dark-card, the lowest of page/hover/card/disabled/section-alt; /500 fails on three of the five */
   --color-border-input-disabled: var(--color-border-dark-input-disabled); /* #522950 — iron-violet/800 · exempt */
   --color-border-input-danger: var(--color-border-dark-input-danger); /* #FF9DA1 — iron-red/300 · 5.91:1 on --color-bg-dark-card */
+  --color-mark: var(--color-mark-dark);       /* #BA84B1 — iron-violet/400 — logo marks, guides; drawn at 50% · decorative */
+  --color-glow: var(--color-glow-dark);       /* #522950 — iron-violet/800 — far end of a primary-to-glow gradient, blurred · decorative */
   --color-notice-info-fill: var(--color-info-subtle-dark);
   --color-notice-info-accent: var(--color-info-strong-dark);
   --color-notice-success-fill: var(--color-success-subtle-dark);
@@ -1105,6 +1110,7 @@
   --color-notice-warning-accent: var(--color-warning-strong-dark);
   --color-notice-danger-fill: var(--color-danger-subtle-dark);
   --color-notice-danger-accent: var(--color-danger-strong-dark);
+  --theme-dark: 1;
 }
 
 
@@ -1135,6 +1141,8 @@
   --color-button-outline: var(--color-button-midnight-outline);
   --color-button-outline-hover: var(--color-button-midnight-outline-hover);
   --color-neutral-subtle: var(--color-neutral-subtle-midnight);
+  --color-mark: var(--color-mark-midnight);
+  --color-glow: var(--color-glow-midnight);
   --color-bg-dark: var(--color-bg-midnight);
   --color-text-dark-heading: var(--color-text-midnight-heading);
   --color-text-dark-support: var(--color-text-midnight-support);
@@ -1205,6 +1213,9 @@
   --color-notice-danger-accent: var(--color-danger);
   --color-neutral-subtle: var(--slate-100);
   --color-neutral-strong: var(--slate-700);
+  --color-mark: var(--slate-400);
+  --color-glow: var(--iron-blue-50);
+  --theme-dark: 0;
 }
 
 
