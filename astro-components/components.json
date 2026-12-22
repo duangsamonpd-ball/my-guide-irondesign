@@ -2293,6 +2293,13 @@
           "description": "Renders the login panel open on first paint, for a docs page or a test — never a live nav."
         },
         {
+          "name": "phoneMenu",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "What the burger opens on a phone (≤768): ProductSiteMenu's full-screen drill menu, the one ProductMenu's # tab opens, fed by the same `panels` (Ball, 2026-12-22, #21: one phone menu for site and product pages). From 769 to 1079 the burger keeps the dropdown of desktop panels. `false` keeps the dropdown at every width."
+        },
+        {
           "name": "class",
           "type": "string",
           "required": false,
@@ -2938,6 +2945,19 @@
           "required": false,
           "default": "['Get Started', 'License Keys', 'Code Examples', 'Migration', 'Benchmarks']",
           "description": "The empty state's chips. Each should hit at least one row."
+        },
+        {
+          "name": "ask",
+          "type": "AskAi",
+          "required": false,
+          "description": "Turns on the Ask AI mode (#24): `{ endpoint?, examples? }`. Unset, the sheet is Search alone and ProductMenu shows no ✨."
+        },
+        {
+          "name": "mode",
+          "type": "'search' | 'ask'",
+          "required": false,
+          "default": "'search'",
+          "description": "The mode the sheet starts in, for a docs page or a test; a live sheet opens in the mode its trigger asks for."
         }
       ]
     },
@@ -2950,10 +2970,17 @@
       "props": [
         {
           "name": "current",
-          "type": "ProductElement",
+          "type": "ProductElement | null",
           "required": false,
           "default": "'pdf'",
-          "description": "The product this page is about: its row is marked, and the way back to the drawer names it."
+          "description": "The product this page is about: its row is marked, and the way back to the drawer names it. `null` marks none — a site page, which is about no one product."
+        },
+        {
+          "name": "showReturn",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Shows the root's \"Back to IRON…\" row, the way back to the product drawer. TopNav's phone menu turns it off: a site page has no drawer to go back to."
         },
         {
           "name": "productName",

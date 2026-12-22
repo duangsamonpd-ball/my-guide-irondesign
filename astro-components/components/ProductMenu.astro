@@ -407,6 +407,16 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
           <svg viewBox={icons.magnifyingGlass.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.magnifyingGlass.path}/></svg>
         </button>
       )}
+      {/* Ask AI (Ball-Designer `4778:2022`, #24): the same search sheet, opened
+          in its Ask AI mode. Rendered with every search glass, SHOWN only when
+          the search slot is a ProductSearch with `ask` (`.pss[data-ask]`, a
+          `:has()` below), so the one prop that turns the mode on is also the
+          one that puts the button on the bar. */}
+      {drawer && showSearch && searchId && (
+        <button class="pm-pask" type="button" aria-label="Ask AI" aria-haspopup="dialog" aria-expanded="false" aria-controls={searchId}>
+          <svg viewBox={icons.sparkles.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.sparkles.path}/></svg>
+        </button>
+      )}
       {items.length > 0 && (
         <button type="button" class="pm-burger" aria-expanded="false" aria-controls={drawer ? drawerId : menuId} aria-label="Product menu">
           <svg class="pm-burger-icon" viewBox={icons.bars.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.bars.path}/></svg>
@@ -1167,6 +1177,12 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
         });
       };
       place();
+      /* Measured again once the webfont is in, as `fit` is above. Measured only
+         at DOMContentLoaded, a cold view read the triggers in the fallback face
+         (ENTERPRISE 110.23 wide, not 115.72) and kept a closed sheet 6.6px off
+         until something re-placed it — invisible, but it moved 188 boxes in the
+         room's measure depending on load timing (#20). */
+      document.fonts?.ready.then(place);
       window.addEventListener('resize', place);
       pm.querySelector('.pm-menu')?.addEventListener('scroll', place, { passive: true });
       drops.forEach((fm) => new MutationObserver(place).observe(fm, { attributes: true, attributeFilter: ['class'] }));
@@ -1199,7 +1215,8 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
   .pm .pm-search,
   .pm .pm-site,
   .pm .pm-hash,
-  .pm .pm-psearch { display: none; }
+  .pm .pm-psearch,
+  .pm .pm-pask { display: none; }
   /* The script writes the bar's measured bottom here on open; 72 is the
      desktop bar's height, for the frame before it does. */
   .pm.pm--drawer { --pm-drawer-top: 72px; }
@@ -1234,7 +1251,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
     /* NO CTA IN THE PHONE BAR (Ball, 2026-12-03: "ใน mobile ใช้งานไม่ได้ครับ
        เหมาะกับ desktop มากกว่า"). Start for Free lives in the drawer's pinned
        foot instead, one tap behind the burger. */
-    .pm.pm--drawer .pm-right > :not(.pm-burger, .pm-psearch) { display: none; }
+    .pm.pm--drawer .pm-right > :not(.pm-burger, .pm-psearch, .pm-pask) { display: none; }
 
     /* THE PHONE BAR — Figma 13:2687 `Variant=Product`, 56 tall: the # tab (64
        wide, dark, its right edge cut on the diagonal), then IRONPDF for .NET,
@@ -1284,6 +1301,25 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
     .pm .pm-psearch svg { width: 20px; height: 20px; }
     .pm .pm-psearch::after { content: ''; position: absolute; inset: -10px; }
     .pm .pm-psearch:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--rounded-full); }
+    /* ✨ — 24 x 24 in the link blue, 8 after the glass as `4778:2022` sits
+       (the bar's 12 gap less 4), and its target 44 like the glass's. */
+    .pm:has(.pm-search .pss[data-ask]) .pm-pask {
+      display: inline-flex;
+      position: relative;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin-left: calc(-1 * var(--spacing-micro));
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--iron-blue-500);
+      cursor: pointer;
+    }
+    .pm .pm-pask svg { width: 20px; height: 19px; }
+    .pm .pm-pask::after { content: ''; position: absolute; inset: -10px; }
+    .pm .pm-pask:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: 2px; border-radius: var(--rounded-full); }
     .pm.pm--drawer .pm-burger-icon { width: 20px; height: 20px; }
   }
   @keyframes pm-site-in {
@@ -1325,6 +1361,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
       const hash = pm.querySelector<HTMLButtonElement>('.pm-hash');
       const site = pm.querySelector<HTMLElement>('.pm-site');
       const searchBtn = pm.querySelector<HTMLButtonElement>('.pm-psearch');
+      const askBtn = pm.querySelector<HTMLButtonElement>('.pm-pask');
       const searchPanel = pm.querySelector<HTMLElement>('.pm-search');
       const phone = window.matchMedia('(max-width: 768px)');
       const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
@@ -1358,7 +1395,27 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
 
       burger.addEventListener('click', () => set('drawer', drawer.hidden !== false));
       hash?.addEventListener('click', () => site && set('site', site.hidden !== false));
-      searchBtn?.addEventListener('click', () => searchPanel && set('search', searchPanel.hidden !== false));
+      /* The glass and ✨ open ONE layer in two modes (#24). Whichever opened it
+         is its trigger while it is open — the one that says expanded, and the
+         one focus goes back to; ProductSearch reads the mode off the shell. */
+      const openSearch = (btn: HTMLButtonElement, mode: 'search' | 'ask') => {
+        if (!searchPanel || !layers.search) return;
+        const sameTrigger = layers.search.trigger === btn;
+        if (!searchPanel.hidden) {
+          if (sameTrigger) return set('search', false);
+          /* Open in the other mode: switch in place, hand the trigger over. */
+          layers.search.trigger.setAttribute('aria-expanded', 'false');
+          layers.search.trigger = btn;
+          btn.setAttribute('aria-expanded', 'true');
+          searchPanel.querySelector<HTMLElement>(`.pss-tab[data-mode="${mode}"]`)?.click();
+          return;
+        }
+        layers.search.trigger = btn;
+        searchPanel.dataset.pssMode = mode;
+        set('search', true);
+      };
+      searchBtn?.addEventListener('click', () => searchBtn && openSearch(searchBtn, 'search'));
+      askBtn?.addEventListener('click', () => askBtn && openSearch(askBtn, 'ask'));
       pm.addEventListener('click', (e) => {
         const t = e.target as HTMLElement;
         const name = openName();

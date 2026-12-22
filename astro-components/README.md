@@ -1040,6 +1040,17 @@ import ProductSearch from '@iron-software/astro-components/internal/ProductSearc
 Hiding TopNav below 769, so the phone bar is the only header, is the page's call,
 not this component's.
 
+**Ask AI (opt-in, #24)** is a mode of the search sheet, not a surface of its own:
+`<ProductSearch slot="search" ask={{ endpoint: '/api/ask', examples: [...] }} />`.
+That one prop adds a Search | Ask AI tablist to the sheet, a "Try asking AI"
+action to a search with no results (the words carry over), and a ✨ to the phone
+bar beside the glass, which opens the sheet in Ask AI. The design system has no
+answering engine: `endpoint` is POSTed `{ question, product }` and answers
+`{ answer, sources?: [{ label, href }] }`, the answer is set as text and only
+http(s) sources are linked. With `ask` but no `endpoint` the mode renders and
+says it is not connected — it never makes an answer up. Without `ask`, the sheet
+and the bar are exactly as before.
+
 **The bar fits itself to its own content.** It sheds three things in order as
 room runs out — the runtime label, then the Search / Ask AI bubbles (the menu
 starts scrolling at the same moment), then the CTA's label and the brand's
@@ -1185,16 +1196,24 @@ hamburger takes over where the menu no longer fits inline:
 | **1505** | the phone number goes — the Contact Us link beside it already reaches the same place |
 | **1390** | the address goes — the longest item and the least navigational |
 | **1080** | the corporate menu becomes a panel under the bar, opened by the hamburger |
-| **565** | the Live Chat pill moves into that panel, as a row |
+| **769** | the hamburger opens the **phone menu** instead: `ProductSiteMenu`'s full-screen drill menu, the one ProductMenu's # tab opens |
+| **565** | the Live Chat pill leaves the bar (a row of the panel above 768; the phone menu's Contact Us › Live Chat below it) |
 | **460** | Contact Us moves into that same panel; the login and the language picker stay on the bar, and their panels hang from it like the others |
 
 The hamburger runs all the way down to 320 — there is no phone floor (Ball,
 2026-12-09; it stopped at 768 until then, and a page without `ProductMenu`'s
-phone drawer had no navigation at all on a phone). Every panel fits a phone:
-its columns wrap, and a column alone on its line shrinks to the panel. A page
-that does have the drawer may still hide TopNav below 769 — that stays the
-page's call (see `ProductMenu`). `npm run open-panels` opens every panel from 320
-to 1440.
+phone drawer had no navigation at all on a phone).
+
+**At 768 and below it opens the phone menu** (Ball, 2026-12-22, #21: one phone
+menu for site and product pages). It is a modal dialog over the whole screen —
+focus moves in and stays, Escape or its ✕ hands focus back to the hamburger, the
+page behind does not scroll — and it is fed by the same `panels` as the
+flyouts, so a link set there is set on the phone too. A site page is about no
+one product, so no product is marked and there is no "Back to IRON…" row.
+`phoneMenu={false}` keeps the dropdown at every width. A page that has
+ProductMenu's drawer may still hide TopNav below 769 — that stays the page's
+call. `npm run open-panels` opens every panel from 320 to 1440, and below 769
+opens the phone menu and drills into every level.
 
 Every number is the width the content actually stops fitting at, measured on the
 rendered bar rather than read off Figma, which covers 1440 only. The menu is the
@@ -1213,6 +1232,7 @@ toggle, and it covers the number too — the node has no separate switch),
 `address`, `phone`, `addressHref`, `phoneHref`, `contact`, `language`,
 `showLanguage`, `showLogin`, `liveChat` (`{ status?: 'online' | 'offline', href?, label? }`,
 on by default as online; `null` removes it), `ticketHref`, `licenseHref`, `loginOpen`,
+`phoneMenu` (the hamburger opens the full-screen phone menu at 768 and below; `false` keeps the dropdown),
 `brandHref`, `brandLabel` (the lockup link's accessible name, default
 `'Iron Software'` — the wordmark has no space, so without it a screen reader
 says "IRONSOFTWARE"), `class`.

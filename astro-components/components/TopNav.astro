@@ -103,7 +103,8 @@ import NavAboutPanel from '../internal/NavAboutPanel.astro';
 import NavContactPanel from '../internal/NavContactPanel.astro';
 import NavLanguagePanel from '../internal/NavLanguagePanel.astro';
 import LiveChatStatus from '../internal/LiveChatStatus.astro';
-import type { ProductsContent, EnterpriseContent, LicensingContent, NavLinkGroup, ContactContent } from '../nav-content';
+import ProductSiteMenu from '../internal/ProductSiteMenu.astro';
+import { contactContent, type ProductsContent, type EnterpriseContent, type LicensingContent, type NavLinkGroup, type ContactContent } from '../nav-content';
 
 interface NavItem {
   label: string;
@@ -249,6 +250,14 @@ interface Props {
   licenseHref?: string;
   /** Renders the login panel open on first paint, for a docs page or a test — never a live nav. */
   loginOpen?: boolean;
+  /**
+   * What the burger opens on a phone (≤768): ProductSiteMenu's full-screen
+   * drill menu, the one ProductMenu's # tab opens, fed by the same `panels`
+   * (Ball, 2026-12-22, #21: one phone menu for site and product pages). From
+   * 769 to 1079 the burger keeps the dropdown of desktop panels. `false` keeps
+   * the dropdown at every width.
+   */
+  phoneMenu?: boolean;
   /** Extra classes on the outer bar. */
   class?: string;
 }
@@ -279,6 +288,7 @@ const {
   ticketHref = '#',
   licenseHref = '#',
   loginOpen = false,
+  phoneMenu = true,
   class: className,
 } = Astro.props;
 
@@ -312,6 +322,18 @@ const PhoneTag = phoneLink ? 'a' : 'span';
 /* Same id scheme as FooterBar's tools panel: the trigger has to point at the
    panel with aria-controls, and a page may carry more than one bar. */
 const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
+const siteId = items.length > 0 && phoneMenu ? `tnsite-${menuId.slice(7)}` : undefined;
+/* Below 565 the Live Chat pill leaves the bar for a row of the dropdown, and
+   on a phone the burger opens the sheet instead, so there the way to Live Chat
+   is the sheet's Contact Us › "Live Chat 24/5" row. It goes where the pill
+   goes unless the page aimed the row somewhere itself. */
+const chatHref = liveChat?.status !== 'offline' ? liveChat?.href : undefined;
+const siteContact: ContactContent | undefined = chatHref
+  ? (() => {
+      const c = panels.contact ?? contactContent;
+      return { ...c, channels: c.channels.map((ch) => (ch.hot && !ch.href ? { ...ch, href: chatHref } : ch)) };
+    })()
+  : panels.contact;
 ---
 
 <div class:list={['tn', `tn--${variant}`, items.length > 0 && 'tn--has-menu', className]}>
@@ -462,12 +484,31 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
           on top of each other (`.tn-menu` is `min-width: 0`, so flex squashed
           them past their own text instead of overflowing). */}
       {items.length > 0 && (
-        <button type="button" class="tn-burger" aria-expanded="false" aria-controls={menuId} aria-label="Corporate menu">
+        <button type="button" class="tn-burger" aria-expanded="false" aria-controls={menuId} aria-label="Corporate menu" data-site={siteId}>
           <svg class="tn-burger-icon" viewBox={icons.bars.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.bars.path}/></svg>
         </button>
       )}
     </div>
   </nav>
+
+  {/* THE PHONE MENU (#21). Outside the <nav>: it is a dialog with a landmark
+      of its own ("Iron Software"), and nesting it would put one navigation
+      inside another. A site page is about no one product, so nothing is
+      marked and there is no way "back" to a product drawer. */}
+  {siteId && (
+    <div class="tn-site" id={siteId} role="dialog" aria-modal="true" aria-label="Iron Software menu" hidden>
+      <ProductSiteMenu
+        current={null}
+        showReturn={false}
+        basePath={basePath}
+        products={panels.products}
+        enterprise={panels.enterprise}
+        licensing={panels.licensing}
+        about={panels.about}
+        contact={siteContact}
+      />
+    </div>
+  )}
 </div>
 
 <style>
@@ -728,6 +769,30 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
     .tn--has-menu .tn-inner { gap: var(--spacing-md); padding-left: var(--spacing-md); padding-right: var(--spacing-md); }
   }
 
+  /* THE PHONE MENU — at 768 and below, the DS's burger breakpoint and the same
+     `max-width: 768px` ProductMenu's phone layers use, so on a product page the
+     two sheets change over at one width. It covers the bar too, as
+     ProductMenu's does: its own head carries the brand and ✕. Above 768 it is
+     never shown, whatever its `hidden` says, and the script closes it when the
+     screen widens past. */
+  .tn-site { display: none; }
+  @media (max-width: 768px) {
+    .tn-site:not([hidden]) {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      animation: tn-site-in var(--duration-slow) var(--ease-emphasized);
+    }
+  }
+  @keyframes tn-site-in {
+    from { opacity: 0; translate: -16px 0; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tn-site:not([hidden]) { animation: none; }
+  }
+
 </style>
 
 <script>
@@ -753,7 +818,56 @@ const menuId = `tnmenu-${Math.random().toString(16).slice(2, 10)}`;
         if (focusTrigger) trigger.focus();
       };
 
-      trigger.addEventListener('click', () => setOpen(!tn.classList.contains('tn-menu-open')));
+      /* ≤768 the burger opens the phone menu instead (#21), a modal dialog
+         (WAI-ARIA APG), as ProductMenu's site menu is: focus moves in and Tab
+         cycles inside it, Escape and its ✕ close it and hand focus back to
+         the burger, the page behind does not scroll, and widening past 768
+         closes it. The burger's aria-controls follows what it opens. */
+      const site = trigger.dataset.site ? tn.querySelector<HTMLElement>(`#${trigger.dataset.site}`) : null;
+      const phone = window.matchMedia('(max-width: 768px)');
+      const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+      const aim = () => {
+        const sheet = !!site && phone.matches;
+        trigger.setAttribute('aria-controls', sheet ? site!.id : menu.id);
+        if (sheet) trigger.setAttribute('aria-haspopup', 'dialog');
+        else trigger.removeAttribute('aria-haspopup');
+      };
+      aim();
+      const setSite = (open: boolean, focusTrigger = false) => {
+        if (!site || open === !site.hidden) return;
+        if (open) setOpen(false);
+        site.hidden = !open;
+        trigger.setAttribute('aria-expanded', String(open));
+        document.documentElement.style.overflow = open ? 'hidden' : '';
+        if (open) site.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+        else if (focusTrigger) trigger.focus();
+      };
+      if (site) {
+        site.addEventListener('click', (e) => {
+          if ((e.target as HTMLElement).closest('[data-pm-close]')) setSite(false, true);
+        });
+        site.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { e.stopPropagation(); setSite(false, true); return; }
+          if (e.key !== 'Tab') return;
+          /* checkVisibility, not getClientRects: Chrome lays out a closed
+             <details>' content, so its links have boxes yet take no focus. */
+          const ring = [...site.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.checkVisibility());
+          if (!ring.length) return;
+          e.preventDefault();
+          const i = ring.indexOf(document.activeElement as HTMLElement);
+          ring[i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + ring.length) % ring.length].focus();
+        });
+        phone.addEventListener('change', () => {
+          aim();
+          if (!phone.matches) setSite(false);
+          else setOpen(false);
+        });
+      }
+
+      trigger.addEventListener('click', () => {
+        if (site && phone.matches) setSite(site.hidden !== false);
+        else setOpen(!tn.classList.contains('tn-menu-open'));
+      });
       // Escape closes from anywhere in the bar and hands focus back, and a click
       // outside closes without stealing it — an open panel that survives a click
       // on the page behind it is the thing users report as stuck.

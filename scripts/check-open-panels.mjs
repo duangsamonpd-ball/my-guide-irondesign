@@ -63,6 +63,22 @@
  * The scrim's six are planted as a stylesheet each. A load that will not arm
  * fails rather than reporting a pass.
  *
+ * And, since #21 (2026-12-22), the PHONE MENU. At 768 and below TopNav's
+ * burger opens ProductSiteMenu's full-screen drill menu (`.tn-site`) instead
+ * of the dropdown, so there the burger's panel is that sheet: its root and
+ * every level it drills into are measured as a panel is (OFFSCREEN, OVERLAP,
+ * H-SCROLL, armed the same way), and the dialog itself is asked six things:
+ *
+ *   SHEET COVER    it covers the viewport exactly (planted: shrunk to 100px)
+ *   SHEET FOCUS    focus moved into it, and Escape hands it back to the burger
+ *   SHEET EXPANDED the burger says aria-expanded true while open, false after
+ *   SHEET LOCK     the page behind does not scroll while open, and does after
+ *   SHEET RETURN   no "Back to IRON…" row: a site page has no drawer
+ *   SHEET CURRENT  no product is marked as this page
+ *
+ * A level counts as a panel reached, by its title, so the "every width
+ * reaches every panel" rule below holds across the change of shell.
+ *
  * Run:        node scripts/check-open-panels.mjs [--widths 768,900]
  * Self-test:  node scripts/check-open-panels.mjs --self-test
  */
@@ -116,18 +132,27 @@ const MEASURE = () => {
   const out = [];
   if (document.documentElement.scrollWidth > vw + 0.5)
     out.push(`H-SCROLL document ${document.documentElement.scrollWidth} wide in a ${vw} viewport`);
+  /* The phone menu, when it is what is open: the sheet is the panel. */
+  const sheet = document.querySelector('.tn-site:not([hidden])');
+  if (sheet) {
+    const S = sheet.getBoundingClientRect();
+    if (Math.abs(S.left) > 0.5 || Math.abs(S.top) > 0.5 || Math.abs(S.width - vw) > 0.5 || Math.abs(S.height - innerHeight) > 0.5)
+      out.push(`SHEET COVER the phone menu is ${Math.round(S.left)},${Math.round(S.top)} ${Math.round(S.width)}×${Math.round(S.height)} in a ${vw}×${innerHeight} viewport`);
+    if (document.querySelector('.tn [data-fm].is-open')) out.push('a flyout is open under the phone menu');
+  }
   /* The OPEN one: FlyoutMenu marks it `.is-open`. `[data-part="flyout"]` is
      the wrapper of trigger AND panel, visible whether open or not, and the
      first version of this gate measured the Products panel seven times by
      asking for that (2026-12-08). Exactly one may be open. */
   const opened = [...document.querySelectorAll('.tn [data-fm].is-open')];
-  if (opened.length > 1) out.push(`${opened.length} panels open at once`);
-  const fly = opened[0]?.querySelector('.fm-panel');
-  if (!fly) return { faults: out, open: false };
+  if (!sheet && opened.length > 1) out.push(`${opened.length} panels open at once`);
+  const fly = sheet ? null : opened[0]?.querySelector('.fm-panel');
+  if (!sheet && !fly) return { faults: out, open: false };
   /* The panel = the flyout's largest painted descendant with a background:
-     the white card the reader sees, not its zero-height wrapper. */
-  let panel = fly, best = 0;
-  for (const el of fly.querySelectorAll('*')) {
+     the white card the reader sees, not its zero-height wrapper. The sheet's
+     is ProductSiteMenu's root, which paints the whole screen. */
+  let panel = sheet ? (sheet.querySelector('.psm') ?? sheet) : fly, best = 0;
+  if (fly) for (const el of fly.querySelectorAll('*')) {
     const cs = getComputedStyle(el); const r = el.getBoundingClientRect();
     const painted = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none';
     if (painted && r.width * r.height > best && cs.visibility === 'visible') { best = r.width * r.height; panel = el; }
@@ -358,6 +383,33 @@ const SCRIM_PLANTS = [
 ];
 const plantStyle = (css) => { const el = document.createElement('style'); el.dataset.planted = '1'; el.textContent = css; document.head.appendChild(el); };
 
+/* Runs in the page. The phone menu's dialog contract; `phase` is 'open' or 'closed'. */
+const SHEET = (phase) => {
+  const out = [];
+  const sheet = document.querySelector('.tn-site');
+  const burger = document.querySelector('.tn-burger');
+  const open = !!sheet && !sheet.hidden;
+  const locked = document.documentElement.style.overflow === 'hidden';
+  const expanded = burger.getAttribute('aria-expanded');
+  if (phase === 'open') {
+    if (!open) return ['SHEET the burger opened no phone menu'];
+    if (!sheet.contains(document.activeElement)) out.push(`SHEET FOCUS focus is on ${document.activeElement?.tagName.toLowerCase()}, outside the phone menu`);
+    if (expanded !== 'true') out.push(`SHEET EXPANDED the burger says aria-expanded=${expanded} with the menu open`);
+    if (!locked) out.push('SHEET LOCK the page behind still scrolls');
+    if (burger.getAttribute('aria-controls') !== sheet.id) out.push(`SHEET the burger controls #${burger.getAttribute('aria-controls')}, not the phone menu`);
+    const ret = [...sheet.querySelectorAll('.psm-return')].filter((e) => e.checkVisibility());
+    if (ret.length) out.push(`SHEET RETURN "${ret[0].textContent.trim().replace(/\s+/g, ' ')}" — a site page has no drawer to go back to`);
+    const cur = sheet.querySelectorAll('[aria-current="page"], .is-current');
+    if (cur.length) out.push(`SHEET CURRENT ${cur.length} product(s) marked as this page`);
+  } else {
+    if (open) out.push('SHEET Escape left the phone menu open');
+    if (document.activeElement !== burger) out.push(`SHEET FOCUS after Escape focus is on ${document.activeElement?.tagName.toLowerCase()}, not the burger`);
+    if (expanded !== 'false') out.push(`SHEET EXPANDED the burger says aria-expanded=${expanded} after closing`);
+    if (locked) out.push('SHEET LOCK the page is still locked after closing');
+  }
+  return out;
+};
+
 const UNPLANT = () => document.querySelectorAll('[data-planted]').forEach((e) => e.remove());
 
 const { chromium } = await import('playwright-core');
@@ -381,8 +433,10 @@ for (const width of WIDTHS) {
   await page.waitForTimeout(150);
 
   const burger = await page.evaluate(() => { const b = document.querySelector('.tn-burger'); return !!b && getComputedStyle(b).display !== 'none'; });
+  /* ≤768 the burger opens the phone menu, not the dropdown (#21). */
+  const sheet = burger && (await page.evaluate(() => !!document.querySelector('.tn-site') && matchMedia('(max-width: 768px)').matches));
   const openBurger = async () => {
-    if (!burger) return;
+    if (!burger || sheet) return;
     const open = await page.evaluate(() => document.querySelector('.tn').classList.contains('tn-menu-open'));
     if (!open) { await page.click('.tn-burger'); await page.waitForTimeout(250); }
   };
@@ -412,7 +466,70 @@ for (const width of WIDTHS) {
   }
   if (!triggers.length) { faults.push('no trigger found — the demo or its selector moved'); }
 
-  let armed = false;
+  let armed = false, sheetArmed = false;
+  /* ARMING on the live panel: each planted fault must be seen, then gone. */
+  /* `sheet`: the phone menu, armed on its own — the scrim's plants need an
+     open flyout, which the sheet is not, so the load still arms on the first
+     flyout after it (login and language stay on a phone's bar). */
+  const arm = async (m, sc, extra = [], sheetOnly = false) => {
+    const rows = [];
+    for (const [kind, tag] of [['offscreen', 'OFFSCREEN'], ['card', 'leaves its card'], ['overlap', 'OVERLAP'], ['hscroll', 'H-SCROLL']]) {
+      await page.evaluate(PLANT, kind);
+      const seen = (await page.evaluate(MEASURE)).faults.some((f) => f.includes(tag) && (kind === 'hscroll' || f.includes('planted')));
+      await page.evaluate(UNPLANT);
+      const gone = (await page.evaluate(MEASURE)).faults.length === m.faults.length;
+      rows.push([kind, seen && gone]);
+    }
+    for (const [kind, tag, css] of [...(sheetOnly ? [] : SCRIM_PLANTS), ...extra]) {
+      if (kind === 'under' && !sc.pmTested) continue; /* not askable at this width; counted below */
+      const ask = kind.startsWith('sheet') ? async () => (await page.evaluate(MEASURE)).faults : async () => (await page.evaluate(SCRIM)).faults;
+      const before = (await ask()).length;
+      await page.evaluate(plantStyle, css);
+      const seen = (await ask()).some((f) => f.includes(tag));
+      await page.evaluate(UNPLANT);
+      const gone = (await ask()).length === before;
+      rows.push([`${kind.startsWith('sheet') ? '' : 'scrim-'}${kind}`, seen && gone]);
+    }
+    const ok = rows.every(([, r]) => r);
+    if (!ok) faults.push(`UNARMED${sheetOnly ? ' phone menu' : ''}: ${rows.filter(([, r]) => !r).map(([k]) => k).join(', ')} not seen when planted`);
+    if (sheetOnly) { sheetArmed = ok; return; }
+    armed = ok;
+    if (ok) armedLoads++;
+  };
+
+  /* The phone menu: open it, measure the root and every level, close it. */
+  const reached = [];
+  if (sheet) {
+    await page.click('.tn-burger');
+    await page.waitForTimeout(300);
+    for (const f of await page.evaluate(SHEET, 'open')) faults.push(`phone menu: ${f}`);
+    const m = await page.evaluate(MEASURE);
+    if (m.open) {
+      panelsMeasured++;
+      for (const f of m.faults) faults.push(`phone menu: ${f}`);
+      const sc = await page.evaluate(SCRIM);
+      for (const f of sc.faults) faults.push(`phone menu: ${f}`);
+      await arm(m, sc, [['sheet-cover', 'SHEET COVER', '.tn-site { inset: auto 0 0 auto !important; width: 100px !important; height: 100px !important }']], true);
+      const levels = await page.evaluate(() => [...document.querySelectorAll('.tn-site .psm-row[data-go]')].map((b) => b.dataset.go));
+      if (!levels.length) faults.push('phone menu: no level to drill into');
+      for (const id of levels) {
+        await page.click(`.tn-site .psm-row[data-go="${id}"]`);
+        await page.waitForTimeout(250);
+        const title = await page.evaluate(() => document.querySelector('.tn-site .psm-title')?.textContent.trim() ?? '');
+        const lv = await page.evaluate(MEASURE);
+        if (!title) faults.push(`phone menu › ${id}: the level opened with no title`);
+        else reached.push(title);
+        panelsMeasured++;
+        for (const f of lv.faults) faults.push(`phone menu › ${title || id}: ${f}`);
+        await page.click('.tn-site .psm-back');
+        await page.waitForTimeout(200);
+      }
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
+    for (const f of await page.evaluate(SHEET, 'closed')) faults.push(`phone menu: ${f}`);
+  }
+
   for (const t of triggers) {
     await openBurger();
     await page.click(`[data-opt="${t.i}"]`);
@@ -425,28 +542,7 @@ for (const width of WIDTHS) {
     for (const f of sc.faults) faults.push(`${t.label}: ${f}`);
     if (sc.pmTested) pmHere = true;
 
-    if (!armed) {
-      /* ARMING on the live panel: each planted fault must be seen, then gone. */
-      const rows = [];
-      for (const [kind, tag] of [['offscreen', 'OFFSCREEN'], ['card', 'leaves its card'], ['overlap', 'OVERLAP'], ['hscroll', 'H-SCROLL']]) {
-        await page.evaluate(PLANT, kind);
-        const seen = (await page.evaluate(MEASURE)).faults.some((f) => f.includes(tag) && (kind === 'hscroll' || f.includes('planted')));
-        await page.evaluate(UNPLANT);
-        const gone = (await page.evaluate(MEASURE)).faults.length === m.faults.length;
-        rows.push([kind, seen && gone]);
-      }
-      for (const [kind, tag, css] of SCRIM_PLANTS) {
-        if (kind === 'under' && !sc.pmTested) continue; /* not askable at this width; counted below */
-        await page.evaluate(plantStyle, css);
-        const seen = (await page.evaluate(SCRIM)).faults.some((f) => f.includes(tag));
-        await page.evaluate(UNPLANT);
-        const gone = (await page.evaluate(SCRIM)).faults.length === sc.faults.length;
-        rows.push([`scrim-${kind}`, seen && gone]);
-      }
-      armed = rows.every(([, ok]) => ok);
-      if (!armed) faults.push(`UNARMED: ${rows.filter(([, ok]) => !ok).map(([k]) => k).join(', ')} not seen when planted`);
-      else armedLoads++;
-    }
+    if (!armed) await arm(m, sc);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(250);
     if (!(await page.evaluate(() => document.querySelector('.tn [data-fm].is-open')))) {
@@ -457,14 +553,16 @@ for (const width of WIDTHS) {
   if (escaped.length) faults.push(`network: ${escaped.join(', ')}`);
   await context.close();
 
-  const tag = `${String(width).padStart(5)}  ${burger ? 'burger' : 'inline'}  ${triggers.length} panels`;
+  if (sheet && !sheetArmed && !faults.some((f) => f.startsWith('UNARMED phone menu'))) faults.push('UNARMED phone menu: it never opened, so nothing was planted in it');
+  const labels = [...triggers.map((t) => t.label), ...reached];
+  const tag = `${String(width).padStart(5)}  ${sheet ? 'phone menu' : burger ? 'burger' : 'inline'}  ${labels.length} panels`;
   if (faults.length) {
     failed = true;
     console.log(`  ${C.r}✖${C.x} ${tag}`);
     for (const f of faults.slice(0, SHOW)) console.log(`      ${C.r}${f}${C.x}`);
     if (faults.length > SHOW) console.log(`      ${C.dim}… ${faults.length - SHOW} more (--all)${C.x}`);
   } else console.log(`  ${C.g}✔${C.x} ${tag} ${C.dim}armed${C.x}`);
-  report.push({ width, faults, labels: triggers.map((t) => t.label), tag });
+  report.push({ width, faults, labels: labels.map((l) => l.toLowerCase()), tag });
 }
 
 await browser.close();

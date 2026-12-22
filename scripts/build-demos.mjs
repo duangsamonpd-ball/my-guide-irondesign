@@ -141,6 +141,14 @@ function extractRegion(html, name) {
  * scanner would happily read as elements.
  */
 function normalise(html, seen) {
+  /* A behaviour bundle is only worth keeping if it is IN the markup. Vite puts a
+     module over its inline limit in `/_astro/<name>.js`, which the docs site
+     does not serve: ProductSearch crossed 4 KiB on 2026-12-22 (#24) and its
+     docs demos went dead with a 404 and no error, because the page itself
+     still loads. The playground config inlines every script; this refuses one
+     that got out anyway, rather than writing a page that asks for it. */
+  const external = html.match(/<script\b[^>]*\bsrc="\/_astro\/[^"]+"/gi);
+  if (external) throw new Error(`a demo region carries an external module script (${external.join(', ')}) — the docs site does not serve /_astro/; see playground/astro.config.mjs`);
   const scripts = [];
   let out = html.replace(/<(script|pre)\b[^>]*>[\s\S]*?<\/\1>/gi, (block) => {
     scripts.push(block);

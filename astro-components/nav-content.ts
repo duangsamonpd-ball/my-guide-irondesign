@@ -143,6 +143,18 @@ export const enterpriseContent: EnterpriseContent = {
   strip: { prompt: 'Building for Enterprise?', link: { label: 'Start Enterprise Trial' } },
 };
 
+/** The four sales faces, `nav-sales-face-<n>.png`, each as `1852:1167`'s Contact
+ *  Sales column crops it inside a 48 circle: the node's own offsets and sizes,
+ *  and the first face's −4.22° rotation. Read by NavEnterprisePanel and by
+ *  ProductSiteMenu's Enterprise card (#23), so the two crop the same photograph
+ *  the same way. Inline styles, not classes: each crop is one face's alone. */
+export const salesFaces: readonly string[] = [
+  'left:-18.37px; top:-12.65px; width:75.83px; height:75.83px; rotate:-4.22deg',
+  'left:-12.9px; top:-4px; width:89.1px; height:127.8px',
+  'left:-9px; top:-9px; width:66px; height:65.4px',
+  'left:-19px; top:-10px; width:88px; height:84px',
+];
+
 /* ── LICENSING — `1852:1169` ─────────────────────────────────────────────── */
 
 /** The 20px product marks, `mark-<file>.svg` in `docs/assets/`. */

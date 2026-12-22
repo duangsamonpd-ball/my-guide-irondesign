@@ -1,10 +1,13 @@
 ---
 /**
- * ProductSiteMenu — the CONTENT of ProductMenu's phone site menu (`site` slot),
- * which the bar's # tab opens below 769: TopNav's six flyouts, folded into one
- * dark full-screen sheet that drills one level in. ProductMenu owns the shell
- * (the dialog, the focus ring, Escape, the scroll lock); this is the levels and
- * the drilling between them.
+ * ProductSiteMenu — the CONTENT of the phone site menu: TopNav's six flyouts,
+ * folded into one dark full-screen sheet that drills one level in. Two shells
+ * open it below 769, and each owns the dialog, the focus ring, Escape and the
+ * scroll lock; this is the levels and the drilling between them:
+ *   · ProductMenu's # tab (its `site` slot), on a product page;
+ *   · TopNav's burger, on any page (since 2026-12-22, #21 — Ball: one phone
+ *     menu for site and product pages), with `showReturn={false}` and no
+ *     product marked.
  *
  * Moved 2026-12-04 from the stakeholder-approved page-experiments trial
  * (`SiteMenu`). No Figma frame. Sources, in the order they win:
@@ -28,14 +31,16 @@
 import Button from '../components/Button.astro';
 import { icons } from '../icons';
 import {
-  productsContent, productAccents, enterpriseContent, licensingContent, aboutContent, contactContent, languageContent, hubContent,
+  productsContent, productAccents, enterpriseContent, salesFaces, licensingContent, aboutContent, contactContent, languageContent, hubContent,
   type ProductsContent, type EnterpriseContent, type LicensingContent, type NavLinkGroup, type ContactContent,
   type LanguageOption, type ProductElement,
 } from '../nav-content';
 
 interface Props {
-  /** The product this page is about: its row is marked, and the way back to the drawer names it. */
-  current?: ProductElement;
+  /** The product this page is about: its row is marked, and the way back to the drawer names it. `null` marks none — a site page, which is about no one product. */
+  current?: ProductElement | null;
+  /** Shows the root's "Back to IRON…" row, the way back to the product drawer. TopNav's phone menu turns it off: a site page has no drawer to go back to. */
+  showReturn?: boolean;
   /** The suffix after IRON on "Back to IRON…" — the bar's own product name. */
   productName?: string;
   products?: ProductsContent;
@@ -54,6 +59,7 @@ interface Props {
 
 const {
   current = 'pdf',
+  showReturn = true,
   productName = 'PDF',
   products = productsContent,
   enterprise = enterpriseContent,
@@ -120,10 +126,12 @@ const faces = [
 
   <nav class="psm-scroll" aria-label="Iron Software">
     <div class="psm-level" data-level-id="root">
-      <button type="button" class="psm-return" data-pm-open="drawer">
-        <svg class="psm-chev psm-chev--back" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
-        Back to <b>IRON<span>{productName}</span></b>
-      </button>
+      {showReturn && (
+        <button type="button" class="psm-return" data-pm-open="drawer">
+          <svg class="psm-chev psm-chev--back" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+          Back to <b>IRON<span>{productName}</span></b>
+        </button>
+      )}
       <ul class="psm-list">
         {levels.map((l) => (
           <li>
@@ -217,12 +225,21 @@ const faces = [
           {enterprise.procurement.links.map((t) => <li><a class="psm-link" href={t.href ?? '#'}>{t.label}</a></li>)}
         </ul>
       </section>
-      <section class="psm-group" aria-label={enterprise.sales.heading}>
-        <p class="psm-label">{enterprise.sales.heading}</p>
-        <ul class="psm-list">
-          <li><a class="psm-link" href={enterprise.sales.cta.href ?? '#'}>{enterprise.sales.title} <span class="psm-note">{enterprise.sales.sub}</span></a></li>
-          <li><a class="psm-link" href={enterprise.sales.cta.href ?? '#'}>{enterprise.sales.cta.label}</a></li>
-        </ul>
+      {/* The sales team card, Ball-Designer `4688:6159` / `4688:6172` (#23):
+          the desktop panel's four faces and "Online 24/5", over one full-width
+          secondary button. It was a text row and a link to the same place. */}
+      <section class="psm-team" aria-label={enterprise.sales.heading}>
+        <div class="psm-team-row">
+          <ul class="psm-faces" aria-label={enterprise.sales.teamLabel}>
+            {salesFaces.map((style, i) => (
+              <li class="psm-face">
+                <img class="psm-face-img" src={`${basePath}/nav-sales-face-${i + 1}.png`} alt="" style={style} loading="lazy" />
+              </li>
+            ))}
+          </ul>
+          <span class="psm-team-status">{enterprise.sales.sub}</span>
+        </div>
+        <Button variant="secondary" size="md" href={enterprise.sales.cta.href ?? '#'} class="psm-team-btn">{enterprise.sales.cta.label}</Button>
       </section>
       <div class="psm-cta">
         <span>{enterprise.strip.prompt}</span>
@@ -485,7 +502,6 @@ const faces = [
     text-decoration: none;
   }
   .psm-link--hot { color: var(--iron-pink-400); }
-  .psm-note { font-size: var(--font-size-xs); color: var(--color-accent-2); }
   .psm-ico { display: inline-flex; width: 20px; justify-content: center; }
   .psm-ico svg { width: 16px; height: 16px; }
   .psm-text { margin: 0; padding: var(--spacing-xs) var(--spacing-xl); font-size: var(--font-size-sm); line-height: 1.5; color: var(--neutral-300); }
@@ -541,6 +557,37 @@ const faces = [
   }
   .psm-cta-link { font-weight: var(--fw-btn-lg); color: var(--color-text-on-dark-heading); }
 
+  /* The sales team card (#23): the same rule and radius as the strip below
+     it, 16 in. Four 48 faces, each 4 over the last as `4688:6159` steps them
+     (44 apart), on a white 1px ring; the status in the accent green, bold. */
+  .psm-team {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    margin: var(--spacing-sm) var(--spacing-xl) 0;
+    padding: var(--spacing-md);
+    border: var(--border-width-1) solid var(--neutral-700);
+    border-radius: var(--rounded-xl);
+  }
+  /* Faces and status need ~281; the card's inside is 238 at 320, so there the
+     status drops under the faces rather than squashing them. */
+  .psm-team-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-xs) var(--spacing-md); }
+  .psm-faces { display: flex; list-style: none; margin: 0; padding: 0; }
+  .psm-face {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: var(--rounded-full);
+    overflow: hidden;
+    background: linear-gradient(to bottom, var(--iron-blue-200), var(--slate-200));
+  }
+  .psm-face + .psm-face { margin-left: calc(-1 * var(--spacing-micro)); }
+  .psm-face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: var(--border-width-1) solid var(--color-text-on-dark-heading); }
+  .psm-face-img { position: absolute; max-width: none; object-fit: cover; }
+  .psm-team-status { font-size: var(--font-size-sm); font-weight: var(--fw-btn-lg); color: var(--color-accent-2); }
+  .psm-team-btn { width: 100%; justify-content: center; }
+
   .psm-row:hover,
   .psm-link:hover,
   .psm-prod:hover,
@@ -572,7 +619,7 @@ const faces = [
   /* Drilling. `[data-go]` opens a level (or "root"); the head swaps between
      brand and "‹ Menu  <level>", focus moves to the new level's first link,
      and going back puts it on the row that opened the level. Closing the sheet
-     (ProductMenu hides `.pm-site`) resets it to the root. */
+     (ProductMenu hides `.pm-site`, TopNav `.tn-site`) resets it to the root. */
   function initSiteMenu() {
     document.querySelectorAll<HTMLElement>('.psm:not([data-init])').forEach((sm) => {
       sm.dataset.init = '1';
@@ -596,7 +643,7 @@ const faces = [
         const go = (e.target as HTMLElement).closest<HTMLElement>('[data-go]');
         if (go) show(go.dataset.go!, sm.dataset.level);
       });
-      const shell = sm.closest<HTMLElement>('.pm-site');
+      const shell = sm.closest<HTMLElement>('.pm-site, .tn-site');
       if (shell) {
         new MutationObserver(() => {
           if (shell.hidden && sm.dataset.level !== 'root') show('root', undefined, false);

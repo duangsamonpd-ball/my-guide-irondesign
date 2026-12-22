@@ -32,7 +32,7 @@ import TextLink from '../components/TextLink.astro';
 import NavPanel from './NavPanel.astro';
 import NavLinkGroup from './NavLinkGroup.astro';
 import { icons } from '../icons';
-import { enterpriseContent, type EnterpriseContent } from '../nav-content';
+import { enterpriseContent, salesFaces, type EnterpriseContent } from '../nav-content';
 
 interface Props {
   /** Every label and href in the panel. Defaults to the Figma frame's copy. */
@@ -43,14 +43,9 @@ interface Props {
 
 const { content = enterpriseContent, basePath = 'assets' } = Astro.props;
 
-/* Each face as the frame crops it inside a 48 circle. The offsets and sizes are
-   the node's own; the first face's −4.22° rotation is too. */
-const faces = [
-  'left:-18.37px; top:-12.65px; width:75.83px; height:75.83px; rotate:-4.22deg',
-  'left:-12.9px; top:-4px; width:89.1px; height:127.8px',
-  'left:-9px; top:-9px; width:66px; height:65.4px',
-  'left:-19px; top:-10px; width:88px; height:84px',
-];
+/* Each face as the frame crops it inside a 48 circle: `salesFaces`, shared
+   with the phone menu's Enterprise card. */
+const faces = salesFaces;
 ---
 
 <NavPanel label="Enterprise" class="nvep">

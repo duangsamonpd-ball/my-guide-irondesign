@@ -20,10 +20,36 @@
  * THE FIELD is the DS Input, with its `icon`, `clearable` and `hideLabel`.
  * Until 2026-12-08 those three were local here, around an Input that had none
  * of them (#13); Input has them now, so the layer has nothing of its own.
+ *
+ * ASK AI (Ball, 2026-12-22, #24) is a MODE of this sheet, not a surface of its
+ * own, as ironpdf.com puts "Ask AI" beside "Search…" in one overlay; the
+ * site's floating Live Chat is staffed by people, and a separate AI chat beside
+ * it would blur the two. OFF unless `ask` is passed, and then:
+ *   · a Search | Ask AI tablist under the head (APG tabs: arrows move, the
+ *     selected tab is the one Tab stop);
+ *   · the bar's ✨ (ProductMenu shows it only when this sheet has `ask`)
+ *     opens the sheet in Ask AI, the glass in Search;
+ *   · Search with no results offers "Try asking AI", carrying the words over;
+ *   · Ask AI: a question field, example chips, one line saying answers are
+ *     AI-generated and can be wrong, and a polite live region for the answer
+ *     and its sources.
+ * NO ANSWERING ENGINE HERE. `ask.endpoint` is POSTed `{ question, product }`
+ * as JSON and must return `{ answer: string, sources?: { label, href }[] }`.
+ * The answer is set as TEXT, never HTML, and a source is linked only if its
+ * href is http(s) or same-site. Without an endpoint the mode says it is not
+ * connected on this page — it never makes an answer up.
  */
 import Input from '../components/Input.astro';
 import { icons } from '../icons';
 import { phoneGroups, type PhoneGroup } from '../nav-content';
+
+/** Ask AI's settings; passing this object at all is what turns the mode on. */
+interface AskAi {
+  /** Where a question is POSTed; see the header. Without it the mode says it is not connected. */
+  endpoint?: string;
+  /** The example questions, as chips. */
+  examples?: string[];
+}
 
 interface Props {
   /** The product's name after "Iron", for the head and the field ("IronPDF"). */
@@ -32,12 +58,18 @@ interface Props {
   groups?: PhoneGroup[];
   /** The empty state's chips. Each should hit at least one row. */
   popular?: string[];
+  /** Turns on the Ask AI mode (#24): `{ endpoint?, examples? }`. Unset, the sheet is Search alone and ProductMenu shows no ✨. */
+  ask?: AskAi;
+  /** The mode the sheet starts in, for a docs page or a test; a live sheet opens in the mode its trigger asks for. */
+  mode?: 'search' | 'ask';
 }
 
 const {
   productName = 'PDF',
   groups = phoneGroups,
   popular = ['Get Started', 'License Keys', 'Code Examples', 'Migration', 'Benchmarks'],
+  ask,
+  mode = 'search',
 } = Astro.props;
 
 const name = `Iron${productName}`;
@@ -47,16 +79,36 @@ const scopeText = `${scope.slice(0, -1).join(', ')} and ${scope[scope.length - 1
 const docs = groups.find((g) => g.id === 'docs');
 const inputId = `pssq-${Math.random().toString(16).slice(2, 10)}`;
 const countId = `${inputId}-count`;
+const askOn = !!ask;
+const startAsk = askOn && mode === 'ask';
+const examples = ask?.examples ?? ['How do I convert HTML to PDF?', 'How do I add a watermark?', 'Does it run on Linux?'];
+const tabSearch = `${inputId}-tab-s`, tabAsk = `${inputId}-tab-a`;
+const paneSearch = `${inputId}-pane-s`, paneAsk = `${inputId}-pane-a`;
+const askId = `${inputId}-ask`;
 ---
 
-<div class="pss ds-onemode">
+<div class="pss ds-onemode" data-ask={askOn ? (ask?.endpoint ?? '') : undefined} data-mode={startAsk ? 'ask' : 'search'} data-product={name}>
   <header class="pss-head">
-    <h2 class="pss-title">Search {name}</h2>
+    <h2 class="pss-title" data-title-search={`Search ${name}`} data-title-ask={`Ask AI about ${name}`}>{startAsk ? `Ask AI about ${name}` : `Search ${name}`}</h2>
     <button type="button" class="pss-close" aria-label="Close search" data-pm-close>
       <svg viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
     </button>
   </header>
 
+  {askOn && (
+    <div class="pss-tabs" role="tablist" aria-label="Search or ask">
+      <button type="button" role="tab" class="pss-tab" id={tabSearch} aria-controls={paneSearch} aria-selected={startAsk ? 'false' : 'true'} tabindex={startAsk ? '-1' : undefined} data-mode="search">
+        <svg viewBox={icons.magnifyingGlass.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.magnifyingGlass.path} /></svg>
+        Search
+      </button>
+      <button type="button" role="tab" class="pss-tab" id={tabAsk} aria-controls={paneAsk} aria-selected={startAsk ? 'true' : 'false'} tabindex={startAsk ? undefined : '-1'} data-mode="ask">
+        <svg viewBox={icons.sparkles.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.sparkles.path} /></svg>
+        Ask AI
+      </button>
+    </div>
+  )}
+
+  <div class="pss-pane pss-pane--search" id={paneSearch} role={askOn ? 'tabpanel' : undefined} aria-labelledby={askOn ? tabSearch : undefined} hidden={startAsk}>
   <div class="pss-bar">
     <div class="pss-field">
       <Input id={inputId} type="search" label={`Search ${name}`} hideLabel icon="magnifyingGlass" clearable clearLabel="Clear search" placeholder={`Search ${name}`} autocomplete="off" describedby={countId} />
@@ -79,6 +131,15 @@ const countId = `${inputId}-count`;
           <>, or open <button type="button" class="pss-docs" data-pm-open="drawer" data-open-group={docs.id}>{docs.label}</button> and browse the sections</>
         )}.
       </p>
+      {askOn && (
+        <p class="pss-none pss-try" hidden>
+          Didn’t find what you were looking for?
+          <button type="button" class="pss-try-btn">
+            <svg viewBox={icons.sparkles.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.sparkles.path} /></svg>
+            Try asking AI
+          </button>
+        </p>
+      )}
       <ul class="pss-results">
         {index.map((r) => (
           <li data-text={`${r.label} ${r.path}`.toLowerCase()} hidden>
@@ -91,6 +152,38 @@ const countId = `${inputId}-count`;
       </ul>
     </div>
   </div>
+  </div>
+
+  {askOn && (
+    <div class="pss-pane pss-pane--ask" id={paneAsk} role="tabpanel" aria-labelledby={tabAsk} hidden={!startAsk}>
+      <form class="pss-bar pss-ask-form" novalidate>
+        <div class="pss-field">
+          <Input id={askId} type="text" label={`Ask AI about ${name}`} hideLabel icon="sparkles" clearable clearLabel="Clear question" placeholder="Ask a question" autocomplete="off" />
+        </div>
+        <button type="submit" class="pss-ask-go" aria-label="Ask">
+          <svg viewBox={icons.arrowRight.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.arrowRight.path} /></svg>
+        </button>
+      </form>
+      <div class="pss-scroll">
+        <div class="pss-empty pss-ask-empty">
+          <p class="pss-label">Try asking</p>
+          <ul class="pss-chips">
+            {examples.map((q) => <li><button type="button" class="pss-chip pss-ask-chip" data-q={q}>{q}</button></li>)}
+          </ul>
+        </div>
+        <div class="pss-answer" aria-live="polite">
+          <p class="pss-answer-q" hidden></p>
+          <p class="pss-answer-state" hidden></p>
+          <p class="pss-answer-text" hidden></p>
+          <div class="pss-sources" hidden>
+            <p class="pss-label">Sources</p>
+            <ul class="pss-sources-list"></ul>
+          </div>
+        </div>
+        <p class="pss-note pss-ask-note">Answers are AI-generated and can be wrong. Check the sources before you rely on one.</p>
+      </div>
+    </div>
+  )}
 </div>
 
 <style is:global>
@@ -200,6 +293,68 @@ const countId = `${inputId}-count`;
 
   .pss a:focus-visible,
   .pss button:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+
+  /* ── Ask AI (#24) ── each pane is the old body: bar, then the scroll. */
+  .pss-pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .pss-tabs {
+    flex: none;
+    display: flex;
+    gap: var(--spacing-micro);
+    padding: var(--spacing-xs) var(--spacing-xl) 0;
+    box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--slate-200);
+  }
+  .pss-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: 44px;
+    padding: 0 var(--spacing-md);
+    border: 0;
+    background: none;
+    box-shadow: inset 0 calc(-1 * var(--border-width-2)) 0 transparent;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--fw-label);
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+  .pss-tab svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .pss-tab[aria-selected='true'] { color: var(--color-text-link); font-weight: var(--fw-btn-lg); box-shadow: inset 0 calc(-1 * var(--border-width-2)) 0 var(--color-text-link); }
+  .pss-tab:hover { color: var(--color-text-link); }
+
+  .pss-try { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-xs); padding-top: 0; }
+  .pss-try-btn,
+  .pss-ask-go {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    min-height: 44px;
+    border: var(--border-width-1) solid var(--iron-blue-500);
+    border-radius: var(--rounded-full);
+    background: var(--iron-blue-50);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--fw-btn-lg);
+    color: var(--color-text-link);
+    cursor: pointer;
+  }
+  .pss-try-btn { padding: 0 var(--spacing-md); }
+  .pss-try-btn svg { width: 14px; height: 14px; }
+
+  .pss-ask-form { display: flex; align-items: center; gap: var(--spacing-xs); }
+  .pss-ask-form .pss-field { flex: 1 1 auto; min-width: 0; }
+  .pss-ask-go { flex: none; width: 44px; padding: 0; }
+  .pss-ask-go svg { width: 16px; height: 16px; }
+
+  .pss-answer { padding: 0 var(--spacing-xl); }
+  .pss-answer-q { margin: var(--spacing-lg) 0 var(--spacing-xs); font-size: var(--font-size-base); font-weight: var(--fw-btn-lg); color: var(--color-text-heading); }
+  .pss-answer-state,
+  .pss-answer-text { margin: 0 0 var(--spacing-md); font-size: var(--font-size-sm); line-height: 1.6; color: var(--color-text-body); white-space: pre-line; }
+  .pss-answer-state { color: var(--color-text-muted); }
+  .pss-sources-list { list-style: none; margin: 0 0 var(--spacing-md); padding: 0; }
+  .pss-sources-list a { display: flex; align-items: center; min-height: 44px; font-size: var(--font-size-sm); font-weight: var(--fw-label); color: var(--color-text-link); }
+  .pss-ask-note { padding: 0 var(--spacing-xl) var(--spacing-lg); }
 </style>
 
 <script>
@@ -262,10 +417,153 @@ const countId = `${inputId}-count`;
         if (group) group.open = true;
       });
 
+      /* ── Ask AI ── only with `ask` (the sheet carries `data-ask`). */
+      const askOn = ss.dataset.ask !== undefined;
+      const tabs = [...ss.querySelectorAll<HTMLButtonElement>('.pss-tab')];
+      const panes = { search: ss.querySelector<HTMLElement>('.pss-pane--search'), ask: ss.querySelector<HTMLElement>('.pss-pane--ask') };
+      const title = ss.querySelector<HTMLElement>('.pss-title');
+      const try_ = ss.querySelector<HTMLElement>('.pss-try');
+      const askInput = ss.querySelector<HTMLInputElement>('.pss-ask-form input');
+      const setAsk = (v: string) => {
+        if (!askInput) return;
+        askInput.value = v;
+        askInput.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      const setMode = (m: 'search' | 'ask', focus = false) => {
+        if (!askOn) m = 'search';
+        ss.dataset.mode = m;
+        tabs.forEach((t) => {
+          const on = t.dataset.mode === m;
+          t.setAttribute('aria-selected', String(on));
+          if (on) t.removeAttribute('tabindex');
+          else t.tabIndex = -1;
+        });
+        if (panes.search) panes.search.hidden = m !== 'search';
+        if (panes.ask) panes.ask.hidden = m !== 'ask';
+        if (title) title.textContent = (m === 'ask' ? title.dataset.titleAsk : title.dataset.titleSearch) ?? title.textContent;
+        if (focus) (m === 'ask' ? askInput : input)?.focus();
+      };
+
+      if (askOn && askInput) {
+        tabs.forEach((t) => {
+          t.addEventListener('click', () => setMode(t.dataset.mode as 'search' | 'ask'));
+          t.addEventListener('keydown', (e) => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+            e.preventDefault();
+            const i = tabs.indexOf(t);
+            const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+            setMode(tabs[next].dataset.mode as 'search' | 'ask');
+            tabs[next].focus();
+          });
+        });
+        /* "Try asking AI" from a search with no results: the words carry over. */
+        ss.querySelector('.pss-try-btn')?.addEventListener('click', () => {
+          setAsk(input.value.trim());
+          setMode('ask', true);
+        });
+
+        const form = ss.querySelector<HTMLFormElement>('.pss-ask-form')!;
+        const askEmpty = ss.querySelector<HTMLElement>('.pss-ask-empty')!;
+        const qEl = ss.querySelector<HTMLElement>('.pss-answer-q')!;
+        const stateEl = ss.querySelector<HTMLElement>('.pss-answer-state')!;
+        const textEl = ss.querySelector<HTMLElement>('.pss-answer-text')!;
+        const sources = ss.querySelector<HTMLElement>('.pss-sources')!;
+        const list = ss.querySelector<HTMLElement>('.pss-sources-list')!;
+        const endpoint = ss.dataset.ask || '';
+        let asked = 0;
+        const show = (q: string, state: string, answer = '', links: { label: string; href: string }[] = []) => {
+          askEmpty.hidden = q !== '';
+          qEl.hidden = !q;
+          qEl.textContent = q;
+          stateEl.hidden = !state;
+          stateEl.textContent = state;
+          textEl.hidden = !answer;
+          textEl.textContent = answer;
+          list.replaceChildren(
+            ...links.map((l) => {
+              const li = document.createElement('li');
+              const a = document.createElement('a');
+              a.href = l.href;
+              a.textContent = l.label;
+              li.append(a);
+              return li;
+            }),
+          );
+          sources.hidden = links.length === 0;
+        };
+        /* A source is linked only if it goes somewhere a link should: http(s),
+           or this site. Anything else (javascript:, data:) is dropped. */
+        const safe = (raw: unknown) => {
+          try {
+            const u = new URL(String(raw), location.href);
+            return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null;
+          } catch {
+            return null;
+          }
+        };
+        const askNow = async (q: string) => {
+          q = q.trim();
+          if (!q) return askInput.focus();
+          const mine = ++asked;
+          if (!endpoint) return show(q, 'Ask AI is not connected on this page yet, so there is no answer to show. Try Search instead.');
+          show(q, 'Finding an answer…');
+          try {
+            const res = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: q, product: ss.dataset.product }) });
+            if (!res.ok) throw new Error(String(res.status));
+            const data = await res.json();
+            if (mine !== asked) return; /* a later question has the floor */
+            const answer = typeof data?.answer === 'string' ? data.answer.trim() : '';
+            const links = (Array.isArray(data?.sources) ? data.sources : [])
+              .map((s: { label?: unknown; href?: unknown }) => ({ label: String(s?.label ?? s?.href ?? '').trim(), href: safe(s?.href) }))
+              .filter((s: { label: string; href: string | null }) => s.label && s.href) as { label: string; href: string }[];
+            if (!answer) return show(q, 'No answer came back for that question. Try rewording it, or search instead.');
+            show(q, '', answer, links);
+          } catch {
+            if (mine !== asked) return;
+            show(q, 'Something went wrong getting an answer. Try again, or search instead.');
+          }
+        };
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          askNow(askInput.value);
+        });
+        ss.querySelectorAll<HTMLButtonElement>('.pss-ask-chip').forEach((chip) =>
+          chip.addEventListener('click', () => {
+            setAsk(chip.dataset.q ?? '');
+            askNow(chip.dataset.q ?? '');
+          }),
+        );
+        askInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && askInput.value !== '') {
+            e.preventDefault();
+            e.stopPropagation();
+            setAsk('');
+          }
+        });
+        /* Clearing the question clears the answer with it. */
+        askInput.addEventListener('input', () => {
+          if (askInput.value === '') {
+            asked++;
+            show('', '');
+          }
+        });
+      }
+
+      /* "Try asking AI" shows with the no-results line, and only then. */
+      if (try_) input.addEventListener('input', () => (try_.hidden = none.hidden));
+
+      /* Opening the layer starts it empty, in the mode its trigger asked for:
+         ProductMenu writes `data-pss-mode` on the shell before it opens. */
       const shell = ss.closest<HTMLElement>('.pm-search');
       if (shell) {
         new MutationObserver(() => {
-          if (!shell.hidden) set('');
+          if (shell.hidden) return;
+          set('');
+          setAsk('');
+          /* Focus follows the mode every time: ProductMenu focused the first
+             field before this ran, and if the sheet was last left in Ask
+             AI that was the Search field in a pane that was still hidden. */
+          setMode(shell.dataset.pssMode === 'ask' ? 'ask' : 'search', true);
         }).observe(shell, { attributes: true, attributeFilter: ['hidden'] });
       }
     });

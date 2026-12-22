@@ -117,7 +117,9 @@ const dropItems = (open: Drop | null) => [
           <MenuPanel slot="cta" label="Start for Free" menu={menus.cta} shape="card" />
           <ProductDrawer slot="drawer" />
           <ProductSiteMenu slot="site" />
-          <ProductSearch slot="search" />
+          {/* `ask` with no endpoint: the ✨ shows and the mode renders, and a
+              question gets the honest "not connected" state (#24). */}
+          <ProductSearch slot="search" ask={{}} />
         </ProductMenu>
       </div>
     </div>
@@ -130,6 +132,7 @@ const dropItems = (open: Drop | null) => [
         <div class="pmp-phone"><ProductDrawer /></div>
         <div class="pmp-phone"><ProductSiteMenu /></div>
         <div class="pmp-phone"><ProductSearch /></div>
+        <div class="pmp-phone"><ProductSearch ask={{}} mode="ask" /></div>
       </div>
     </div>
   </body>

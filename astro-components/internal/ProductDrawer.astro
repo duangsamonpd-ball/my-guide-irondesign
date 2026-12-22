@@ -267,23 +267,24 @@ const sfId = `pdrsf-${Math.random().toString(16).slice(2, 10)}`;
   }
 
   /* THE PINNED FOOT — on screen however long the list grows. */
-  /* The pill never goes below its own label (178 at md), and Book a Live Demo
-     keeps 120 for its two lines; when the two cannot share a row (below ~367),
-     the foot wraps and each takes a full row. The trial's 1.4 : 1 split cut the
-     pill's label by 6px at 320, which `npm run overflow` found on the move. */
+  /* Stacked, each the foot's full width: Start for Free over the second button,
+     as Ball-Designer's Product-menu draws them (`4778:9179` at y 0, `4778:9175`
+     at y 44, both 358 at 390). Side by side (until 2026-12-22, #22) Book a Live
+     Demo got ~80px at 390 and wrapped to three lines. `wrap` stays on it for a
+     label longer than a phone. */
   .mdr-foot {
     flex: none;
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-sm);
+    flex-direction: column;
+    gap: var(--spacing-xs);
     padding: var(--spacing-sm) var(--spacing-lg) var(--spacing-lg);
     background: var(--color-bg-nav);
     box-shadow: inset 0 var(--border-width-1) 0 var(--slate-200);
   }
-  .mdr-sf { position: relative; flex: 1.4 1 auto; min-width: max-content; display: flex; }
+  .mdr-sf { position: relative; display: flex; }
   .mdr-sf > a,
   .mdr-sf > button { flex: 1 1 auto; justify-content: center; }
-  .mdr-demo { flex: 1 1 0; min-width: 120px; justify-content: center; }
+  .mdr-demo { justify-content: center; }
 
   /* Start for Free's options rise out of the pill, above the foot: the desktop
      CTA's card, at least as wide as the pill. */

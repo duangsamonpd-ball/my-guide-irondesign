@@ -257,8 +257,8 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
         layout it is only a part of. Ball's call, 2026-08-19.
         -->
         <script type="module">function e(e=document){e.querySelectorAll(`.pm:not([data-pm-init])`).forEach(e=>{let t=e.querySelector(`.pm-burger`),n=e.querySelector(`.pm-center`);if(!t||!n)return;e.dataset.pmInit=`1`;let r=n=>{e.classList.toggle(`pm-menu-open`,n),t.setAttribute(`aria-expanded`,String(n))},i=n=>{e.classList.contains(`pm-menu-open`)&&(r(!1),n&&t.focus())},a=e.querySelector(`.pm-bar`),o=[`pm-drop-runtime`,`pm-drop-utils`,`pm-drop-label`,`pm-drop-gutter`],s=.5,c=()=>{if(!a)return!1;let e=getComputedStyle(a),t=a.getBoundingClientRect(),n=[[a,t.left+parseFloat(e.paddingLeft)-s,t.right-parseFloat(e.paddingRight)+s]];for(;n.length;){let[e,t,r]=n.pop();for(let i of Array.from(e.children)){let e=getComputedStyle(i);if(e.display===`none`||e.position===`absolute`)continue;let a=i.getBoundingClientRect();if(a.right>r||a.left<t)return!0;e.overflowX!==`auto`&&e.overflowX!==`scroll`&&n.push([i,a.left-s,a.right+s])}}return!1},l=!1,u=()=>{if(a&&!l){l=!0,e.classList.remove(...o);for(let t of o){if(!c())break;e.classList.add(t)}l=!1}};u(),e.classList.add(`pm--fit`),a&&typeof ResizeObserver<`u`&&new ResizeObserver(()=>u()).observe(a),document.fonts?.ready&&document.fonts.ready.then(u),e.classList.contains(`pm--drawer`)||(t.addEventListener(`click`,()=>r(!e.classList.contains(`pm-menu-open`))),e.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!0)}),document.addEventListener(`click`,t=>{e.contains(t.target)||i(!1)}))})}document.addEventListener(`DOMContentLoaded`,()=>e()),document.addEventListener(`astro:page-load`,()=>e());</script>
-        <script type="module">function e(){document.querySelectorAll(`.pm:not([data-drops-init])`).forEach(e=>{e.dataset.dropsInit=`1`;let t=e.querySelector(`.pm-bar`);if(!t)return;let n=[...e.querySelectorAll(`.pm-dd`)],r=()=>{let e=t.getBoundingClientRect();n.forEach(t=>{let n=t.querySelector(`[data-part="trigger"]`),r=t.querySelector(`[data-part="panel"]`);if(!n||!r)return;let i=n.getBoundingClientRect(),a=i.left-e.left,o=Math.max(0,Math.min(a,e.width-r.offsetWidth));r.style.setProperty(`--pm-dd-x`,`${o}px`),r.style.setProperty(`--pm-dd-tx`,`${a-o}px`),r.style.setProperty(`--pm-dd-tw`,`${i.width}px`)})};r(),window.addEventListener(`resize`,r),e.querySelector(`.pm-menu`)?.addEventListener(`scroll`,r,{passive:!0}),n.forEach(e=>new MutationObserver(r).observe(e,{attributes:!0,attributeFilter:[`class`]})),e.querySelectorAll(`[data-part="panel"]`).forEach(e=>{e.querySelectorAll(`[data-row]`).forEach((e,t)=>e.style.setProperty(`--i`,String(t)))})})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
-        <script type="module">function e(){document.querySelectorAll(`.pm.pm--drawer:not([data-layers-init])`).forEach(e=>{let t=e.querySelector(`.pm-burger`),n=e.querySelector(`.pm-drawer`);if(!t||!n)return;e.dataset.layersInit=`1`;let r=e.querySelector(`.pm-hash`),i=e.querySelector(`.pm-site`),a=e.querySelector(`.pm-psearch`),o=e.querySelector(`.pm-search`),s=window.matchMedia(`(max-width: 768px)`),c=`a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])`,l={drawer:{panel:n,trigger:t,ringHasTrigger:!0}};i&&r&&(l.site={panel:i,trigger:r,ringHasTrigger:!1}),o&&a&&(l.search={panel:o,trigger:a,ringHasTrigger:!0});let u=()=>Object.keys(l).find(e=>!l[e].panel.hidden),d=(n,r,i=!1)=>{let a=l[n];if(a&&r!==!a.panel.hidden){if(r){let t=u();t&&d(t,!1);let n=Math.max(0,e.querySelector(`.pm-bar`).getBoundingClientRect().bottom);e.style.setProperty(`--pm-drawer-top`,`${n}px`)}a.panel.hidden=!r,a.trigger.setAttribute(`aria-expanded`,String(r)),n===`drawer`&&(e.classList.toggle(`pm-drawer-open`,r),t.setAttribute(`aria-label`,r?`Close product menu`:`Product menu`)),document.documentElement.style.overflow=u()?`hidden`:``,r?(a.panel.querySelector(`input:not([type="hidden"])`)??a.panel.querySelector(c))?.focus():i&&a.trigger.focus()}};t.addEventListener(`click`,()=>d(`drawer`,n.hidden!==!1)),r?.addEventListener(`click`,()=>i&&d(`site`,i.hidden!==!1)),a?.addEventListener(`click`,()=>o&&d(`search`,o.hidden!==!1)),e.addEventListener(`click`,e=>{let t=e.target,n=u();if(!n)return;let r=t.closest(`[data-pm-open]`);r?d(r.dataset.pmOpen,!0):t.closest(`[data-pm-close]`)&&d(n,!1,!0)}),e.addEventListener(`keydown`,e=>{let t=u();if(!t)return;let n=l[t];if(e.key===`Escape`){d(t,!1,!0);return}if(e.key!==`Tab`)return;let r=[...n.ringHasTrigger?[n.trigger]:[],...n.panel.querySelectorAll(c)].filter(e=>e.checkVisibility());if(!r.length)return;e.preventDefault();let i=r.indexOf(document.activeElement);r[i<0?0:(i+(e.shiftKey?-1:1)+r.length)%r.length].focus()}),document.addEventListener(`click`,t=>{let n=u();n&&!e.contains(t.target)&&d(n,!1)}),s.addEventListener(`change`,()=>{let e=u();!s.matches&&e&&d(e,!1)})})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
+        <script type="module">function e(){document.querySelectorAll(`.pm:not([data-drops-init])`).forEach(e=>{e.dataset.dropsInit=`1`;let t=e.querySelector(`.pm-bar`);if(!t)return;let n=[...e.querySelectorAll(`.pm-dd`)],r=()=>{let e=t.getBoundingClientRect();n.forEach(t=>{let n=t.querySelector(`[data-part="trigger"]`),r=t.querySelector(`[data-part="panel"]`);if(!n||!r)return;let i=n.getBoundingClientRect(),a=i.left-e.left,o=Math.max(0,Math.min(a,e.width-r.offsetWidth));r.style.setProperty(`--pm-dd-x`,`${o}px`),r.style.setProperty(`--pm-dd-tx`,`${a-o}px`),r.style.setProperty(`--pm-dd-tw`,`${i.width}px`)})};r(),document.fonts?.ready.then(r),window.addEventListener(`resize`,r),e.querySelector(`.pm-menu`)?.addEventListener(`scroll`,r,{passive:!0}),n.forEach(e=>new MutationObserver(r).observe(e,{attributes:!0,attributeFilter:[`class`]})),e.querySelectorAll(`[data-part="panel"]`).forEach(e=>{e.querySelectorAll(`[data-row]`).forEach((e,t)=>e.style.setProperty(`--i`,String(t)))})})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
+        <script type="module">function e(){document.querySelectorAll(`.pm.pm--drawer:not([data-layers-init])`).forEach(e=>{let t=e.querySelector(`.pm-burger`),n=e.querySelector(`.pm-drawer`);if(!t||!n)return;e.dataset.layersInit=`1`;let r=e.querySelector(`.pm-hash`),i=e.querySelector(`.pm-site`),a=e.querySelector(`.pm-psearch`),o=e.querySelector(`.pm-pask`),s=e.querySelector(`.pm-search`),c=window.matchMedia(`(max-width: 768px)`),l=`a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])`,u={drawer:{panel:n,trigger:t,ringHasTrigger:!0}};i&&r&&(u.site={panel:i,trigger:r,ringHasTrigger:!1}),s&&a&&(u.search={panel:s,trigger:a,ringHasTrigger:!0});let d=()=>Object.keys(u).find(e=>!u[e].panel.hidden),f=(n,r,i=!1)=>{let a=u[n];if(a&&r!==!a.panel.hidden){if(r){let t=d();t&&f(t,!1);let n=Math.max(0,e.querySelector(`.pm-bar`).getBoundingClientRect().bottom);e.style.setProperty(`--pm-drawer-top`,`${n}px`)}a.panel.hidden=!r,a.trigger.setAttribute(`aria-expanded`,String(r)),n===`drawer`&&(e.classList.toggle(`pm-drawer-open`,r),t.setAttribute(`aria-label`,r?`Close product menu`:`Product menu`)),document.documentElement.style.overflow=d()?`hidden`:``,r?(a.panel.querySelector(`input:not([type="hidden"])`)??a.panel.querySelector(l))?.focus():i&&a.trigger.focus()}};t.addEventListener(`click`,()=>f(`drawer`,n.hidden!==!1)),r?.addEventListener(`click`,()=>i&&f(`site`,i.hidden!==!1));let p=(e,t)=>{if(!s||!u.search)return;let n=u.search.trigger===e;if(s.hidden)u.search.trigger=e,s.dataset.pssMode=t,f(`search`,!0);else{if(n)return f(`search`,!1);u.search.trigger.setAttribute(`aria-expanded`,`false`),u.search.trigger=e,e.setAttribute(`aria-expanded`,`true`),s.querySelector(`.pss-tab[data-mode="${t}"]`)?.click()}};a?.addEventListener(`click`,()=>a&&p(a,`search`)),o?.addEventListener(`click`,()=>o&&p(o,`ask`)),e.addEventListener(`click`,e=>{let t=e.target,n=d();if(!n)return;let r=t.closest(`[data-pm-open]`);r?f(r.dataset.pmOpen,!0):t.closest(`[data-pm-close]`)&&f(n,!1,!0)}),e.addEventListener(`keydown`,e=>{let t=d();if(!t)return;let n=u[t];if(e.key===`Escape`){f(t,!1,!0);return}if(e.key!==`Tab`)return;let r=[...n.ringHasTrigger?[n.trigger]:[],...n.panel.querySelectorAll(l)].filter(e=>e.checkVisibility());if(!r.length)return;e.preventDefault();let i=r.indexOf(document.activeElement);r[i<0?0:(i+(e.shiftKey?-1:1)+r.length)%r.length].focus()}),document.addEventListener(`click`,t=>{let n=d();n&&!e.contains(t.target)&&f(n,!1)}),c.addEventListener(`change`,()=>{let e=d();!c.matches&&e&&f(e,!1)})})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
         <!-- /demo:default -->
       </div><div class="frame-cap">variant="default"</div></div>
     </div>
@@ -2091,6 +2091,9 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                 <button class="pm-psearch" type="button" aria-label="Search" aria-haspopup="dialog" aria-expanded="false" aria-controls="pmsearch-demo-1">
                   <svg viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
                 </button>
+                <button class="pm-pask" type="button" aria-label="Ask AI" aria-haspopup="dialog" aria-expanded="false" aria-controls="pmsearch-demo-1">
+                  <svg viewBox="0 0 15 14" fill="currentColor" aria-hidden="true"><path d="M9.3418 2.35254L10.9004 1.75098L11.4746 0.219727C11.502 0.0830078 11.6387 0.000976562 11.7754 0.000976562C11.8848 0.000976562 12.0215 0.0830078 12.0488 0.219727L12.6504 1.75098L14.1816 2.35254C14.3184 2.37988 14.4004 2.5166 14.4004 2.62598C14.4004 2.7627 14.3184 2.89941 14.1816 2.92676L12.6504 3.50098L12.0488 5.05957C12.0215 5.16895 11.8848 5.25098 11.7754 5.25098C11.6387 5.25098 11.502 5.16895 11.4746 5.05957L10.9004 3.50098L9.3418 2.92676C9.23242 2.89941 9.15039 2.7627 9.15039 2.62598C9.15039 2.5166 9.23242 2.37988 9.3418 2.35254ZM6.00586 2.02441L7.42773 5.1416L10.5449 6.56348C10.709 6.64551 10.8184 6.80957 10.8184 6.97363C10.8184 7.1377 10.709 7.30176 10.5449 7.35645L7.42773 8.80566L6.00586 11.9229C5.92383 12.0869 5.75977 12.1963 5.5957 12.1963C5.43164 12.1963 5.26758 12.0869 5.21289 11.9229L3.76367 8.80566L0.646484 7.38379C0.482422 7.30176 0.400391 7.1377 0.400391 6.97363C0.400391 6.80957 0.482422 6.64551 0.646484 6.56348L3.76367 5.1416L5.21289 2.02441C5.26758 1.86035 5.43164 1.75098 5.5957 1.75098C5.75977 1.75098 5.92383 1.86035 6.00586 2.02441ZM10.9004 10.501L11.4746 8.96973C11.502 8.83301 11.6387 8.75098 11.7754 8.75098C11.8848 8.75098 12.0215 8.83301 12.0488 8.96973L12.6504 10.501L14.1816 11.1025C14.3184 11.1299 14.4004 11.2666 14.4004 11.376C14.4004 11.5127 14.3184 11.6494 14.1816 11.6768L12.6504 12.251L12.0488 13.8096C12.0215 13.9189 11.8848 14.001 11.7754 14.001C11.6387 14.001 11.502 13.9189 11.4746 13.8096L10.9004 12.251L9.3418 11.6768C9.23242 11.6494 9.15039 11.5127 9.15039 11.376C9.15039 11.2666 9.23242 11.1299 9.3418 11.1025L10.9004 10.501Z"></path></svg>
+                </button>
                 <button type="button" class="pm-burger" aria-expanded="false" aria-controls="pmdrawer-demo-1" aria-label="Product menu">
                   <svg class="pm-burger-icon" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z"></path></svg>
                   <svg class="pm-burger-icon pm-burger-x" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
@@ -2242,185 +2245,243 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
               <script type="module">function e(){document.querySelectorAll(`.mdr-sf:not([data-init])`).forEach(e=>{e.dataset.init=`1`;let t=e.querySelector(`.mdr-sf-trigger`),n=e.querySelector(`.mdr-sf-menu`);if(!t||!n)return;t.setAttribute(`aria-expanded`,`false`),t.setAttribute(`aria-controls`,n.id);let r=r=>{n.hidden=!r,e.classList.toggle(`is-open`,r),t.setAttribute(`aria-expanded`,String(r))};t.addEventListener(`click`,t=>{t.preventDefault(),r(!e.classList.contains(`is-open`))}),e.addEventListener(`keydown`,e=>{e.key===`Escape`&&!n.hidden&&(e.stopPropagation(),r(!1),t.focus())}),document.addEventListener(`click`,t=>{e.contains(t.target)||r(!1)})})}function t(){document.querySelectorAll(`.mdr-plats:not([data-init])`).forEach(e=>{e.dataset.init=`1`;let t=[...e.querySelectorAll(`.mdr-plat`)],n=e.closest(`.pm`)?.querySelector(`.pm-runtime`);t.forEach(e=>e.addEventListener(`click`,()=>{t.forEach(t=>t.setAttribute(`aria-pressed`,String(t===e))),n&&(n.textContent=`for ${e.dataset.plat}`)}))})}document.addEventListener(`DOMContentLoaded`,()=>{e(),t()}),document.addEventListener(`astro:page-load`,()=>{e(),t()});</script>
             </div>
             <div class="pm-search" id="pmsearch-demo-1" role="dialog" aria-modal="true" aria-label="Search" hidden>
-              <div class="pss ds-onemode">
+              <div class="pss ds-onemode" data-ask data-mode="search" data-product="IronPDF">
                 <header class="pss-head">
-                  <h2 class="pss-title">Search IronPDF</h2>
+                  <h2 class="pss-title" data-title-search="Search IronPDF" data-title-ask="Ask AI about IronPDF">Search IronPDF</h2>
                   <button type="button" class="pss-close" aria-label="Close search" data-pm-close>
                     <svg viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
                   </button>
                 </header>
-                <div class="pss-bar">
-                  <div class="pss-field">
-                    <div class="fld flex flex-col gap-xs w-full relative">
-                      <label class="text-label font-label text-text-heading leading-label sr-only" for="pssq-demo-1">
-                        Search IronPDF
-                      </label>
-                      <div class="relative flex items-center">
-                        <svg class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true" data-part="icon"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
-                        <input id="pssq-demo-1" type="search" autocomplete="off" class="h-[var(--size-input)] px-sm pl-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] pr-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] [&amp;::-webkit-search-cancel-button]:appearance-none [&amp;::-webkit-search-cancel-button]:hidden w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" placeholder="Search IronPDF" aria-describedby="pssq-demo-1-count">
-                        <button type="button" class="absolute right-micro flex [&amp;[hidden]]:hidden items-center justify-center size-[32px] p-0 border-0 rounded-full bg-transparent text-text-heading cursor-pointer hover:bg-bg-section-alt outline-none focus-visible:shadow-focus-blue" aria-label="Clear search" aria-controls="pssq-demo-1" data-input-clear data-part="clear" hidden>
-                          <svg class="size-[12px]" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
-                        </button>
+                <div class="pss-tabs" role="tablist" aria-label="Search or ask">
+                  <button type="button" role="tab" class="pss-tab" id="pssq-demo-1-tab-s" aria-controls="pssq-demo-1-pane-s" aria-selected="true" data-mode="search">
+                    <svg viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
+                    Search
+                  </button>
+                  <button type="button" role="tab" class="pss-tab" id="pssq-demo-1-tab-a" aria-controls="pssq-demo-1-pane-a" aria-selected="false" tabindex="-1" data-mode="ask">
+                    <svg viewBox="0 0 15 14" fill="currentColor" aria-hidden="true"><path d="M9.3418 2.35254L10.9004 1.75098L11.4746 0.219727C11.502 0.0830078 11.6387 0.000976562 11.7754 0.000976562C11.8848 0.000976562 12.0215 0.0830078 12.0488 0.219727L12.6504 1.75098L14.1816 2.35254C14.3184 2.37988 14.4004 2.5166 14.4004 2.62598C14.4004 2.7627 14.3184 2.89941 14.1816 2.92676L12.6504 3.50098L12.0488 5.05957C12.0215 5.16895 11.8848 5.25098 11.7754 5.25098C11.6387 5.25098 11.502 5.16895 11.4746 5.05957L10.9004 3.50098L9.3418 2.92676C9.23242 2.89941 9.15039 2.7627 9.15039 2.62598C9.15039 2.5166 9.23242 2.37988 9.3418 2.35254ZM6.00586 2.02441L7.42773 5.1416L10.5449 6.56348C10.709 6.64551 10.8184 6.80957 10.8184 6.97363C10.8184 7.1377 10.709 7.30176 10.5449 7.35645L7.42773 8.80566L6.00586 11.9229C5.92383 12.0869 5.75977 12.1963 5.5957 12.1963C5.43164 12.1963 5.26758 12.0869 5.21289 11.9229L3.76367 8.80566L0.646484 7.38379C0.482422 7.30176 0.400391 7.1377 0.400391 6.97363C0.400391 6.80957 0.482422 6.64551 0.646484 6.56348L3.76367 5.1416L5.21289 2.02441C5.26758 1.86035 5.43164 1.75098 5.5957 1.75098C5.75977 1.75098 5.92383 1.86035 6.00586 2.02441ZM10.9004 10.501L11.4746 8.96973C11.502 8.83301 11.6387 8.75098 11.7754 8.75098C11.8848 8.75098 12.0215 8.83301 12.0488 8.96973L12.6504 10.501L14.1816 11.1025C14.3184 11.1299 14.4004 11.2666 14.4004 11.376C14.4004 11.5127 14.3184 11.6494 14.1816 11.6768L12.6504 12.251L12.0488 13.8096C12.0215 13.9189 11.8848 14.001 11.7754 14.001C11.6387 14.001 11.502 13.9189 11.4746 13.8096L10.9004 12.251L9.3418 11.6768C9.23242 11.6494 9.15039 11.5127 9.15039 11.376C9.15039 11.2666 9.23242 11.1299 9.3418 11.1025L10.9004 10.501Z"></path></svg>
+                    Ask AI
+                  </button>
+                </div>
+                <div class="pss-pane pss-pane--search" id="pssq-demo-1-pane-s" role="tabpanel" aria-labelledby="pssq-demo-1-tab-s">
+                  <div class="pss-bar">
+                    <div class="pss-field">
+                      <div class="fld flex flex-col gap-xs w-full relative">
+                        <label class="text-label font-label text-text-heading leading-label sr-only" for="pssq-demo-1">
+                          Search IronPDF
+                        </label>
+                        <div class="relative flex items-center">
+                          <svg class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true" data-part="icon"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
+                          <input id="pssq-demo-1" type="search" autocomplete="off" class="h-[var(--size-input)] px-sm pl-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] pr-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] [&amp;::-webkit-search-cancel-button]:appearance-none [&amp;::-webkit-search-cancel-button]:hidden w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" placeholder="Search IronPDF" aria-describedby="pssq-demo-1-count">
+                          <button type="button" class="absolute right-micro flex [&amp;[hidden]]:hidden items-center justify-center size-[32px] p-0 border-0 rounded-full bg-transparent text-text-heading cursor-pointer hover:bg-bg-section-alt outline-none focus-visible:shadow-focus-blue" aria-label="Clear search" aria-controls="pssq-demo-1" data-input-clear data-part="clear" hidden>
+                            <svg class="size-[12px]" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
+                          </button>
+                        </div>
                       </div>
+                      <script type="module">function e(){document.querySelectorAll(`[data-input-clear]:not([data-init])`).forEach(e=>{e.dataset.init=`1`;let t=e.parentElement?.querySelector(`input`);if(!t)return;let n=()=>e.hidden=t.value===``||t.disabled;t.addEventListener(`input`,n),document.addEventListener(`reset`,e=>{e.target===t.form&&setTimeout(n)}),e.addEventListener(`click`,()=>{t.value=``,t.dispatchEvent(new Event(`input`,{bubbles:!0})),t.focus()}),n()})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
                     </div>
-                    <script type="module">function e(){document.querySelectorAll(`[data-input-clear]:not([data-init])`).forEach(e=>{e.dataset.init=`1`;let t=e.parentElement?.querySelector(`input`);if(!t)return;let n=()=>e.hidden=t.value===``||t.disabled;t.addEventListener(`input`,n),document.addEventListener(`reset`,e=>{e.target===t.form&&setTimeout(n)}),e.addEventListener(`click`,()=>{t.value=``,t.dispatchEvent(new Event(`input`,{bubbles:!0})),t.focus()}),n()})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
+                  </div>
+                  <div class="pss-scroll">
+                    <div class="pss-empty">
+                      <p class="pss-label">Popular searches</p>
+                      <ul class="pss-chips">
+                        <li><button type="button" class="pss-chip" data-q="Get Started">Get Started</button></li><li><button type="button" class="pss-chip" data-q="License Keys">License Keys</button></li><li><button type="button" class="pss-chip" data-q="Code Examples">Code Examples</button></li><li><button type="button" class="pss-chip" data-q="Migration">Migration</button></li><li><button type="button" class="pss-chip" data-q="Benchmarks">Benchmarks</button></li>
+                      </ul>
+                      <p class="pss-note">Searches pricing, features, resources and docs for IronPDF.</p>
+                    </div>
+                    <div class="pss-found" hidden>
+                      <p class="pss-count" id="pssq-demo-1-count" aria-live="polite"></p>
+                      <p class="pss-none" hidden>
+                        Nothing matches “<span class="pss-none-q"></span>”. Try a shorter word, or open <button type="button" class="pss-docs" data-pm-open="drawer" data-open-group="docs">Docs</button> and browse the sections.
+                      </p>
+                      <p class="pss-none pss-try" hidden>
+                        Didn’t find what you were looking for?
+                        <button type="button" class="pss-try-btn">
+                          <svg viewBox="0 0 15 14" fill="currentColor" aria-hidden="true"><path d="M9.3418 2.35254L10.9004 1.75098L11.4746 0.219727C11.502 0.0830078 11.6387 0.000976562 11.7754 0.000976562C11.8848 0.000976562 12.0215 0.0830078 12.0488 0.219727L12.6504 1.75098L14.1816 2.35254C14.3184 2.37988 14.4004 2.5166 14.4004 2.62598C14.4004 2.7627 14.3184 2.89941 14.1816 2.92676L12.6504 3.50098L12.0488 5.05957C12.0215 5.16895 11.8848 5.25098 11.7754 5.25098C11.6387 5.25098 11.502 5.16895 11.4746 5.05957L10.9004 3.50098L9.3418 2.92676C9.23242 2.89941 9.15039 2.7627 9.15039 2.62598C9.15039 2.5166 9.23242 2.37988 9.3418 2.35254ZM6.00586 2.02441L7.42773 5.1416L10.5449 6.56348C10.709 6.64551 10.8184 6.80957 10.8184 6.97363C10.8184 7.1377 10.709 7.30176 10.5449 7.35645L7.42773 8.80566L6.00586 11.9229C5.92383 12.0869 5.75977 12.1963 5.5957 12.1963C5.43164 12.1963 5.26758 12.0869 5.21289 11.9229L3.76367 8.80566L0.646484 7.38379C0.482422 7.30176 0.400391 7.1377 0.400391 6.97363C0.400391 6.80957 0.482422 6.64551 0.646484 6.56348L3.76367 5.1416L5.21289 2.02441C5.26758 1.86035 5.43164 1.75098 5.5957 1.75098C5.75977 1.75098 5.92383 1.86035 6.00586 2.02441ZM10.9004 10.501L11.4746 8.96973C11.502 8.83301 11.6387 8.75098 11.7754 8.75098C11.8848 8.75098 12.0215 8.83301 12.0488 8.96973L12.6504 10.501L14.1816 11.1025C14.3184 11.1299 14.4004 11.2666 14.4004 11.376C14.4004 11.5127 14.3184 11.6494 14.1816 11.6768L12.6504 12.251L12.0488 13.8096C12.0215 13.9189 11.8848 14.001 11.7754 14.001C11.6387 14.001 11.502 13.9189 11.4746 13.8096L10.9004 12.251L9.3418 11.6768C9.23242 11.6494 9.15039 11.5127 9.15039 11.376C9.15039 11.2666 9.23242 11.1299 9.3418 11.1025L10.9004 10.501Z"></path></svg>
+                          Try asking AI
+                        </button>
+                      </p>
+                      <ul class="pss-results">
+                        <li data-text="license pricing pricing" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">License Pricing</span>
+                            <span class="pss-hit-path">Pricing</span>
+                          </a>
+                        </li><li data-text="enterprise pricing" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Enterprise</span>
+                            <span class="pss-hit-path">Pricing</span>
+                          </a>
+                        </li><li data-text="renewals &amp; upgrades pricing" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Renewals &amp; Upgrades</span>
+                            <span class="pss-hit-path">Pricing</span>
+                          </a>
+                        </li><li data-text="eula pricing" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">EULA</span>
+                            <span class="pss-hit-path">Pricing</span>
+                          </a>
+                        </li><li data-text="how to use license keys pricing" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">How to Use License Keys</span>
+                            <span class="pss-hit-path">Pricing</span>
+                          </a>
+                        </li><li data-text="overview features" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Overview</span>
+                            <span class="pss-hit-path">Features</span>
+                          </a>
+                        </li><li data-text="create features" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Create</span>
+                            <span class="pss-hit-path">Features</span>
+                          </a>
+                        </li><li data-text="convert features" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Convert</span>
+                            <span class="pss-hit-path">Features</span>
+                          </a>
+                        </li><li data-text="edit features" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Edit</span>
+                            <span class="pss-hit-path">Features</span>
+                          </a>
+                        </li><li data-text="organize features" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Organize</span>
+                            <span class="pss-hit-path">Features</span>
+                          </a>
+                        </li><li data-text="secure features" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Secure</span>
+                            <span class="pss-hit-path">Features</span>
+                          </a>
+                        </li><li data-text="others features" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Others</span>
+                            <span class="pss-hit-path">Features</span>
+                          </a>
+                        </li><li data-text="why ironpdf resources" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Why IronPDF</span>
+                            <span class="pss-hit-path">Resources</span>
+                          </a>
+                        </li><li data-text="competitor comparisons resources" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Competitor Comparisons</span>
+                            <span class="pss-hit-path">Resources</span>
+                          </a>
+                        </li><li data-text="performance benchmarks resources" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Performance Benchmarks</span>
+                            <span class="pss-hit-path">Resources</span>
+                          </a>
+                        </li><li data-text="migration guides resources" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Migration Guides</span>
+                            <span class="pss-hit-path">Resources</span>
+                          </a>
+                        </li><li data-text="case studies resources" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Case Studies</span>
+                            <span class="pss-hit-path">Resources</span>
+                          </a>
+                        </li><li data-text="blog resources" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Blog</span>
+                            <span class="pss-hit-path">Resources</span>
+                          </a>
+                        </li><li data-text="get started docs" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Get Started</span>
+                            <span class="pss-hit-path">Docs</span>
+                          </a>
+                        </li><li data-text="ai agents docs" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">AI Agents</span>
+                            <span class="pss-hit-path">Docs</span>
+                          </a>
+                        </li><li data-text="tutorials docs" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Tutorials</span>
+                            <span class="pss-hit-path">Docs</span>
+                          </a>
+                        </li><li data-text="how-tos docs" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">How-Tos</span>
+                            <span class="pss-hit-path">Docs</span>
+                          </a>
+                        </li><li data-text="code examples docs" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Code Examples</span>
+                            <span class="pss-hit-path">Docs</span>
+                          </a>
+                        </li><li data-text="online demo docs" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Online Demo</span>
+                            <span class="pss-hit-path">Docs</span>
+                          </a>
+                        </li><li data-text="troubleshooting docs" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Troubleshooting</span>
+                            <span class="pss-hit-path">Docs</span>
+                          </a>
+                        </li><li data-text="api reference docs" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">API Reference</span>
+                            <span class="pss-hit-path">Docs</span>
+                          </a>
+                        </li><li data-text="product changelog docs" hidden>
+                          <a class="pss-hit" href="#">
+                            <span class="pss-hit-label">Product Changelog</span>
+                            <span class="pss-hit-path">Docs</span>
+                          </a>
+                        </li>
+                      </ul>
+                    </div>
                   </div>
                 </div>
-                <div class="pss-scroll">
-                  <div class="pss-empty">
-                    <p class="pss-label">Popular searches</p>
-                    <ul class="pss-chips">
-                      <li><button type="button" class="pss-chip" data-q="Get Started">Get Started</button></li><li><button type="button" class="pss-chip" data-q="License Keys">License Keys</button></li><li><button type="button" class="pss-chip" data-q="Code Examples">Code Examples</button></li><li><button type="button" class="pss-chip" data-q="Migration">Migration</button></li><li><button type="button" class="pss-chip" data-q="Benchmarks">Benchmarks</button></li>
-                    </ul>
-                    <p class="pss-note">Searches pricing, features, resources and docs for IronPDF.</p>
-                  </div>
-                  <div class="pss-found" hidden>
-                    <p class="pss-count" id="pssq-demo-1-count" aria-live="polite"></p>
-                    <p class="pss-none" hidden>
-                      Nothing matches “<span class="pss-none-q"></span>”. Try a shorter word, or open <button type="button" class="pss-docs" data-pm-open="drawer" data-open-group="docs">Docs</button> and browse the sections.
-                    </p>
-                    <ul class="pss-results">
-                      <li data-text="license pricing pricing" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">License Pricing</span>
-                          <span class="pss-hit-path">Pricing</span>
-                        </a>
-                      </li><li data-text="enterprise pricing" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Enterprise</span>
-                          <span class="pss-hit-path">Pricing</span>
-                        </a>
-                      </li><li data-text="renewals &amp; upgrades pricing" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Renewals &amp; Upgrades</span>
-                          <span class="pss-hit-path">Pricing</span>
-                        </a>
-                      </li><li data-text="eula pricing" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">EULA</span>
-                          <span class="pss-hit-path">Pricing</span>
-                        </a>
-                      </li><li data-text="how to use license keys pricing" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">How to Use License Keys</span>
-                          <span class="pss-hit-path">Pricing</span>
-                        </a>
-                      </li><li data-text="overview features" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Overview</span>
-                          <span class="pss-hit-path">Features</span>
-                        </a>
-                      </li><li data-text="create features" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Create</span>
-                          <span class="pss-hit-path">Features</span>
-                        </a>
-                      </li><li data-text="convert features" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Convert</span>
-                          <span class="pss-hit-path">Features</span>
-                        </a>
-                      </li><li data-text="edit features" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Edit</span>
-                          <span class="pss-hit-path">Features</span>
-                        </a>
-                      </li><li data-text="organize features" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Organize</span>
-                          <span class="pss-hit-path">Features</span>
-                        </a>
-                      </li><li data-text="secure features" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Secure</span>
-                          <span class="pss-hit-path">Features</span>
-                        </a>
-                      </li><li data-text="others features" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Others</span>
-                          <span class="pss-hit-path">Features</span>
-                        </a>
-                      </li><li data-text="why ironpdf resources" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Why IronPDF</span>
-                          <span class="pss-hit-path">Resources</span>
-                        </a>
-                      </li><li data-text="competitor comparisons resources" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Competitor Comparisons</span>
-                          <span class="pss-hit-path">Resources</span>
-                        </a>
-                      </li><li data-text="performance benchmarks resources" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Performance Benchmarks</span>
-                          <span class="pss-hit-path">Resources</span>
-                        </a>
-                      </li><li data-text="migration guides resources" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Migration Guides</span>
-                          <span class="pss-hit-path">Resources</span>
-                        </a>
-                      </li><li data-text="case studies resources" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Case Studies</span>
-                          <span class="pss-hit-path">Resources</span>
-                        </a>
-                      </li><li data-text="blog resources" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Blog</span>
-                          <span class="pss-hit-path">Resources</span>
-                        </a>
-                      </li><li data-text="get started docs" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Get Started</span>
-                          <span class="pss-hit-path">Docs</span>
-                        </a>
-                      </li><li data-text="ai agents docs" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">AI Agents</span>
-                          <span class="pss-hit-path">Docs</span>
-                        </a>
-                      </li><li data-text="tutorials docs" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Tutorials</span>
-                          <span class="pss-hit-path">Docs</span>
-                        </a>
-                      </li><li data-text="how-tos docs" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">How-Tos</span>
-                          <span class="pss-hit-path">Docs</span>
-                        </a>
-                      </li><li data-text="code examples docs" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Code Examples</span>
-                          <span class="pss-hit-path">Docs</span>
-                        </a>
-                      </li><li data-text="online demo docs" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Online Demo</span>
-                          <span class="pss-hit-path">Docs</span>
-                        </a>
-                      </li><li data-text="troubleshooting docs" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Troubleshooting</span>
-                          <span class="pss-hit-path">Docs</span>
-                        </a>
-                      </li><li data-text="api reference docs" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">API Reference</span>
-                          <span class="pss-hit-path">Docs</span>
-                        </a>
-                      </li><li data-text="product changelog docs" hidden>
-                        <a class="pss-hit" href="#">
-                          <span class="pss-hit-label">Product Changelog</span>
-                          <span class="pss-hit-path">Docs</span>
-                        </a>
-                      </li>
-                    </ul>
+                <div class="pss-pane pss-pane--ask" id="pssq-demo-1-pane-a" role="tabpanel" aria-labelledby="pssq-demo-1-tab-a" hidden>
+                  <form class="pss-bar pss-ask-form" novalidate>
+                    <div class="pss-field">
+                      <div class="fld flex flex-col gap-xs w-full relative">
+                        <label class="text-label font-label text-text-heading leading-label sr-only" for="pssq-demo-1-ask">
+                          Ask AI about IronPDF
+                        </label>
+                        <div class="relative flex items-center">
+                          <svg class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox="0 0 15 14" fill="currentColor" aria-hidden="true" data-part="icon"><path d="M9.3418 2.35254L10.9004 1.75098L11.4746 0.219727C11.502 0.0830078 11.6387 0.000976562 11.7754 0.000976562C11.8848 0.000976562 12.0215 0.0830078 12.0488 0.219727L12.6504 1.75098L14.1816 2.35254C14.3184 2.37988 14.4004 2.5166 14.4004 2.62598C14.4004 2.7627 14.3184 2.89941 14.1816 2.92676L12.6504 3.50098L12.0488 5.05957C12.0215 5.16895 11.8848 5.25098 11.7754 5.25098C11.6387 5.25098 11.502 5.16895 11.4746 5.05957L10.9004 3.50098L9.3418 2.92676C9.23242 2.89941 9.15039 2.7627 9.15039 2.62598C9.15039 2.5166 9.23242 2.37988 9.3418 2.35254ZM6.00586 2.02441L7.42773 5.1416L10.5449 6.56348C10.709 6.64551 10.8184 6.80957 10.8184 6.97363C10.8184 7.1377 10.709 7.30176 10.5449 7.35645L7.42773 8.80566L6.00586 11.9229C5.92383 12.0869 5.75977 12.1963 5.5957 12.1963C5.43164 12.1963 5.26758 12.0869 5.21289 11.9229L3.76367 8.80566L0.646484 7.38379C0.482422 7.30176 0.400391 7.1377 0.400391 6.97363C0.400391 6.80957 0.482422 6.64551 0.646484 6.56348L3.76367 5.1416L5.21289 2.02441C5.26758 1.86035 5.43164 1.75098 5.5957 1.75098C5.75977 1.75098 5.92383 1.86035 6.00586 2.02441ZM10.9004 10.501L11.4746 8.96973C11.502 8.83301 11.6387 8.75098 11.7754 8.75098C11.8848 8.75098 12.0215 8.83301 12.0488 8.96973L12.6504 10.501L14.1816 11.1025C14.3184 11.1299 14.4004 11.2666 14.4004 11.376C14.4004 11.5127 14.3184 11.6494 14.1816 11.6768L12.6504 12.251L12.0488 13.8096C12.0215 13.9189 11.8848 14.001 11.7754 14.001C11.6387 14.001 11.502 13.9189 11.4746 13.8096L10.9004 12.251L9.3418 11.6768C9.23242 11.6494 9.15039 11.5127 9.15039 11.376C9.15039 11.2666 9.23242 11.1299 9.3418 11.1025L10.9004 10.501Z"></path></svg>
+                          <input id="pssq-demo-1-ask" type="text" autocomplete="off" class="h-[var(--size-input)] px-sm pl-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] pr-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] [&amp;::-webkit-search-cancel-button]:appearance-none [&amp;::-webkit-search-cancel-button]:hidden w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" placeholder="Ask a question">
+                          <button type="button" class="absolute right-micro flex [&amp;[hidden]]:hidden items-center justify-center size-[32px] p-0 border-0 rounded-full bg-transparent text-text-heading cursor-pointer hover:bg-bg-section-alt outline-none focus-visible:shadow-focus-blue" aria-label="Clear question" aria-controls="pssq-demo-1-ask" data-input-clear data-part="clear" hidden>
+                            <svg class="size-[12px]" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <button type="submit" class="pss-ask-go" aria-label="Ask">
+                      <svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-105.4 105.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"></path></svg>
+                    </button>
+                  </form>
+                  <div class="pss-scroll">
+                    <div class="pss-empty pss-ask-empty">
+                      <p class="pss-label">Try asking</p>
+                      <ul class="pss-chips">
+                        <li><button type="button" class="pss-chip pss-ask-chip" data-q="How do I convert HTML to PDF?">How do I convert HTML to PDF?</button></li><li><button type="button" class="pss-chip pss-ask-chip" data-q="How do I add a watermark?">How do I add a watermark?</button></li><li><button type="button" class="pss-chip pss-ask-chip" data-q="Does it run on Linux?">Does it run on Linux?</button></li>
+                      </ul>
+                    </div>
+                    <div class="pss-answer" aria-live="polite">
+                      <p class="pss-answer-q" hidden></p>
+                      <p class="pss-answer-state" hidden></p>
+                      <p class="pss-answer-text" hidden></p>
+                      <div class="pss-sources" hidden>
+                        <p class="pss-label">Sources</p>
+                        <ul class="pss-sources-list"></ul>
+                      </div>
+                    </div>
+                    <p class="pss-note pss-ask-note">Answers are AI-generated and can be wrong. Check the sources before you rely on one.</p>
                   </div>
                 </div>
               </div>
-              <script type="module">function e(){document.querySelectorAll(`.pss:not([data-init])`).forEach(e=>{e.dataset.init=`1`;let t=e.querySelector(`input[type="search"]`),n=e.querySelector(`.pss-empty`),r=e.querySelector(`.pss-found`),i=e.querySelector(`.pss-count`),a=e.querySelector(`.pss-none`),o=e.querySelector(`.pss-none-q`),s=[...e.querySelectorAll(`.pss-results > li`)];if(!t||!n||!r||!i||!a||!o)return;let c=()=>{let e=t.value.trim().toLowerCase().split(/\s+/).filter(Boolean);n.hidden=e.length>0,r.hidden=e.length===0;let c=0;s.forEach(t=>{let n=e.length>0&&e.every(e=>t.dataset.text.includes(e));t.hidden=!n,n&&c++}),i.textContent=e.length?`${c} ${c===1?`result`:`results`}`:``,a.hidden=!e.length||c>0,o.textContent=t.value.trim()},l=e=>{t.value=e,t.dispatchEvent(new Event(`input`,{bubbles:!0}))};t.addEventListener(`input`,c),e.querySelectorAll(`.pss-chip`).forEach(e=>e.addEventListener(`click`,()=>{l(e.dataset.q??``),t.focus()})),t.addEventListener(`keydown`,e=>{e.key===`Escape`&&t.value!==``&&(e.preventDefault(),e.stopPropagation(),l(``))}),e.querySelector(`[data-open-group]`)?.addEventListener(`click`,t=>{let n=t.currentTarget.dataset.openGroup,r=e.closest(`.pm`)?.querySelector(`.mdr-group[data-group="${n}"]`);r&&(r.open=!0)});let u=e.closest(`.pm-search`);u&&new MutationObserver(()=>{u.hidden||l(``)}).observe(u,{attributes:!0,attributeFilter:[`hidden`]})})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
+              <script type="module">function e(){document.querySelectorAll(`.pss:not([data-init])`).forEach(e=>{e.dataset.init=`1`;let t=e.querySelector(`input[type="search"]`),n=e.querySelector(`.pss-empty`),r=e.querySelector(`.pss-found`),i=e.querySelector(`.pss-count`),a=e.querySelector(`.pss-none`),o=e.querySelector(`.pss-none-q`),s=[...e.querySelectorAll(`.pss-results > li`)];if(!t||!n||!r||!i||!a||!o)return;let c=()=>{let e=t.value.trim().toLowerCase().split(/\s+/).filter(Boolean);n.hidden=e.length>0,r.hidden=e.length===0;let c=0;s.forEach(t=>{let n=e.length>0&&e.every(e=>t.dataset.text.includes(e));t.hidden=!n,n&&c++}),i.textContent=e.length?`${c} ${c===1?`result`:`results`}`:``,a.hidden=!e.length||c>0,o.textContent=t.value.trim()},l=e=>{t.value=e,t.dispatchEvent(new Event(`input`,{bubbles:!0}))};t.addEventListener(`input`,c),e.querySelectorAll(`.pss-chip`).forEach(e=>e.addEventListener(`click`,()=>{l(e.dataset.q??``),t.focus()})),t.addEventListener(`keydown`,e=>{e.key===`Escape`&&t.value!==``&&(e.preventDefault(),e.stopPropagation(),l(``))}),e.querySelector(`[data-open-group]`)?.addEventListener(`click`,t=>{let n=t.currentTarget.dataset.openGroup,r=e.closest(`.pm`)?.querySelector(`.mdr-group[data-group="${n}"]`);r&&(r.open=!0)});let u=e.dataset.ask!==void 0,d=[...e.querySelectorAll(`.pss-tab`)],f={search:e.querySelector(`.pss-pane--search`),ask:e.querySelector(`.pss-pane--ask`)},p=e.querySelector(`.pss-title`),m=e.querySelector(`.pss-try`),h=e.querySelector(`.pss-ask-form input`),g=e=>{h&&(h.value=e,h.dispatchEvent(new Event(`input`,{bubbles:!0})))},_=(n,r=!1)=>{u||(n=`search`),e.dataset.mode=n,d.forEach(e=>{let t=e.dataset.mode===n;e.setAttribute(`aria-selected`,String(t)),t?e.removeAttribute(`tabindex`):e.tabIndex=-1}),f.search&&(f.search.hidden=n!==`search`),f.ask&&(f.ask.hidden=n!==`ask`),p&&(p.textContent=(n===`ask`?p.dataset.titleAsk:p.dataset.titleSearch)??p.textContent),r&&(n===`ask`?h:t)?.focus()};if(u&&h){d.forEach(e=>{e.addEventListener(`click`,()=>_(e.dataset.mode)),e.addEventListener(`keydown`,t=>{if(![`ArrowLeft`,`ArrowRight`,`Home`,`End`].includes(t.key))return;t.preventDefault();let n=d.indexOf(e),r=t.key===`Home`?0:t.key===`End`?d.length-1:(n+(t.key===`ArrowRight`?1:-1)+d.length)%d.length;_(d[r].dataset.mode),d[r].focus()})}),e.querySelector(`.pss-try-btn`)?.addEventListener(`click`,()=>{g(t.value.trim()),_(`ask`,!0)});let n=e.querySelector(`.pss-ask-form`),r=e.querySelector(`.pss-ask-empty`),i=e.querySelector(`.pss-answer-q`),a=e.querySelector(`.pss-answer-state`),o=e.querySelector(`.pss-answer-text`),s=e.querySelector(`.pss-sources`),c=e.querySelector(`.pss-sources-list`),l=e.dataset.ask||``,u=0,f=(e,t,n=``,l=[])=>{r.hidden=e!==``,i.hidden=!e,i.textContent=e,a.hidden=!t,a.textContent=t,o.hidden=!n,o.textContent=n,c.replaceChildren(...l.map(e=>{let t=document.createElement(`li`),n=document.createElement(`a`);return n.href=e.href,n.textContent=e.label,t.append(n),t})),s.hidden=l.length===0},p=e=>{try{let t=new URL(String(e),location.href);return t.protocol===`https:`||t.protocol===`http:`?t.href:null}catch{return null}},m=async t=>{if(!(t=t.trim()))return h.focus();let n=++u;if(!l)return f(t,`Ask AI is not connected on this page yet, so there is no answer to show. Try Search instead.`);f(t,`Finding an answer…`);try{let r=await fetch(l,{method:`POST`,headers:{"content-type":`application/json`},body:JSON.stringify({question:t,product:e.dataset.product})});if(!r.ok)throw Error(String(r.status));let i=await r.json();if(n!==u)return;let a=typeof i?.answer==`string`?i.answer.trim():``,o=(Array.isArray(i?.sources)?i.sources:[]).map(e=>({label:String(e?.label??e?.href??``).trim(),href:p(e?.href)})).filter(e=>e.label&&e.href);if(!a)return f(t,`No answer came back for that question. Try rewording it, or search instead.`);f(t,``,a,o)}catch{if(n!==u)return;f(t,`Something went wrong getting an answer. Try again, or search instead.`)}};n.addEventListener(`submit`,e=>{e.preventDefault(),m(h.value)}),e.querySelectorAll(`.pss-ask-chip`).forEach(e=>e.addEventListener(`click`,()=>{g(e.dataset.q??``),m(e.dataset.q??``)})),h.addEventListener(`keydown`,e=>{e.key===`Escape`&&h.value!==``&&(e.preventDefault(),e.stopPropagation(),g(``))}),h.addEventListener(`input`,()=>{h.value===``&&(u++,f(``,``))})}m&&t.addEventListener(`input`,()=>m.hidden=a.hidden);let v=e.closest(`.pm-search`);v&&new MutationObserver(()=>{v.hidden||(l(``),g(``),_(v.dataset.pssMode===`ask`?`ask`:`search`,!0))}).observe(v,{attributes:!0,attributeFilter:[`hidden`]})})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
             </div>
             <div class="pm-site" id="pmsite-demo-1" role="dialog" aria-modal="true" aria-label="Iron Software menu" hidden>
               <style>@font-face{font-family:'Nav Lang JP';font-weight:600;font-display:swap;src:url('assets/nav-lang-jp-600.woff2') format('woff2')}@font-face{font-family:'Nav Lang KR';font-weight:600;font-display:swap;src:url('assets/nav-lang-kr-600.woff2') format('woff2')}@font-face{font-family:'Nav Lang SC';font-weight:600;font-display:swap;src:url('assets/nav-lang-sc-600.woff2') format('woff2')}@font-face{font-family:'Nav Lang TC';font-weight:600;font-display:swap;src:url('assets/nav-lang-tc-600.woff2') format('woff2')}</style>
@@ -2651,12 +2712,24 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         <li><a class="psm-link" href="#">Licensing Options</a></li><li><a class="psm-link" href="#">Purchasing Guide</a></li><li><a class="psm-link" href="#">Trust Center</a></li><li><a class="psm-link" href="#">Privacy Info</a></li>
                       </ul>
                     </section>
-                    <section class="psm-group" aria-label="Contact Sales">
-                      <p class="psm-label">Contact Sales</p>
-                      <ul class="psm-list">
-                        <li><a class="psm-link" href="#">Talk to our experts <span class="psm-note">Online 24/5</span></a></li>
-                        <li><a class="psm-link" href="#">Contact Sales</a></li>
-                      </ul>
+                    <section class="psm-team" aria-label="Contact Sales">
+                      <div class="psm-team-row">
+                        <ul class="psm-faces" aria-label="Our sales team">
+                          <li class="psm-face">
+                            <img class="psm-face-img" src="assets/nav-sales-face-1.png" alt="" style="left:-18.37px; top:-12.65px; width:75.83px; height:75.83px; rotate:-4.22deg" loading="lazy">
+                          </li><li class="psm-face">
+                            <img class="psm-face-img" src="assets/nav-sales-face-2.png" alt="" style="left:-12.9px; top:-4px; width:89.1px; height:127.8px" loading="lazy">
+                          </li><li class="psm-face">
+                            <img class="psm-face-img" src="assets/nav-sales-face-3.png" alt="" style="left:-9px; top:-9px; width:66px; height:65.4px" loading="lazy">
+                          </li><li class="psm-face">
+                            <img class="psm-face-img" src="assets/nav-sales-face-4.png" alt="" style="left:-19px; top:-10px; width:88px; height:84px" loading="lazy">
+                          </li>
+                        </ul>
+                        <span class="psm-team-status">Online 24/5</span>
+                      </div>
+                      <a href="#" class="cursor-pointer inline-flex items-center justify-center font-sans no-underline border-solid outline-none rounded-full transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none whitespace-nowrap h-[var(--size-btn-md)] border-[length:var(--border-width-2)] px-[calc(var(--spacing-xl)-var(--border-width-2))] gap-xs text-btn font-btn leading-btn tracking-[0] bg-button-secondary text-primary-on border-transparent hover:bg-button-secondary-hover focus-visible:shadow-[var(--focus-ring-blue)] psm-team-btn">
+                        Contact Sales
+                      </a>
                     </section>
                     <div class="psm-cta">
                       <span>Building for Enterprise?</span>
@@ -2795,7 +2868,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                   </a>
                 </div>
               </div>
-              <script type="module">function e(){document.querySelectorAll(`.psm:not([data-init])`).forEach(e=>{e.dataset.init=`1`;let t=e.querySelector(`.psm-title`),n=e.querySelector(`.psm-scroll`),r=[...e.querySelectorAll(`.psm-level`)],i=(i,a,o=!0)=>{r.forEach(e=>e.hidden=e.dataset.levelId!==i),e.dataset.level=i;let s=r.find(e=>e.dataset.levelId===i);t&&(t.textContent=s?.dataset.title??``),n&&(n.scrollTop=0),o&&(i===`root`&&a?e.querySelector(`.psm-row[data-go="${a}"]`):s?.querySelector(`a, button, summary`))?.focus()};e.addEventListener(`click`,t=>{let n=t.target.closest(`[data-go]`);n&&i(n.dataset.go,e.dataset.level)});let a=e.closest(`.pm-site`);a&&new MutationObserver(()=>{a.hidden&&e.dataset.level!==`root`&&i(`root`,void 0,!1)}).observe(a,{attributes:!0,attributeFilter:[`hidden`]})})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
+              <script type="module">function e(){document.querySelectorAll(`.psm:not([data-init])`).forEach(e=>{e.dataset.init=`1`;let t=e.querySelector(`.psm-title`),n=e.querySelector(`.psm-scroll`),r=[...e.querySelectorAll(`.psm-level`)],i=(i,a,o=!0)=>{r.forEach(e=>e.hidden=e.dataset.levelId!==i),e.dataset.level=i;let s=r.find(e=>e.dataset.levelId===i);t&&(t.textContent=s?.dataset.title??``),n&&(n.scrollTop=0),o&&(i===`root`&&a?e.querySelector(`.psm-row[data-go="${a}"]`):s?.querySelector(`a, button, summary`))?.focus()};e.addEventListener(`click`,t=>{let n=t.target.closest(`[data-go]`);n&&i(n.dataset.go,e.dataset.level)});let a=e.closest(`.pm-site, .tn-site`);a&&new MutationObserver(()=>{a.hidden&&e.dataset.level!==`root`&&i(`root`,void 0,!1)}).observe(a,{attributes:!0,attributeFilter:[`hidden`]})})}document.addEventListener(`DOMContentLoaded`,e),document.addEventListener(`astro:page-load`,e);</script>
             </div>
           </nav>
           <!--
@@ -3195,12 +3268,24 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                       <li><a class="psm-link" href="#">Licensing Options</a></li><li><a class="psm-link" href="#">Purchasing Guide</a></li><li><a class="psm-link" href="#">Trust Center</a></li><li><a class="psm-link" href="#">Privacy Info</a></li>
                     </ul>
                   </section>
-                  <section class="psm-group" aria-label="Contact Sales">
-                    <p class="psm-label">Contact Sales</p>
-                    <ul class="psm-list">
-                      <li><a class="psm-link" href="#">Talk to our experts <span class="psm-note">Online 24/5</span></a></li>
-                      <li><a class="psm-link" href="#">Contact Sales</a></li>
-                    </ul>
+                  <section class="psm-team" aria-label="Contact Sales">
+                    <div class="psm-team-row">
+                      <ul class="psm-faces" aria-label="Our sales team">
+                        <li class="psm-face">
+                          <img class="psm-face-img" src="assets/nav-sales-face-1.png" alt="" style="left:-18.37px; top:-12.65px; width:75.83px; height:75.83px; rotate:-4.22deg" loading="lazy">
+                        </li><li class="psm-face">
+                          <img class="psm-face-img" src="assets/nav-sales-face-2.png" alt="" style="left:-12.9px; top:-4px; width:89.1px; height:127.8px" loading="lazy">
+                        </li><li class="psm-face">
+                          <img class="psm-face-img" src="assets/nav-sales-face-3.png" alt="" style="left:-9px; top:-9px; width:66px; height:65.4px" loading="lazy">
+                        </li><li class="psm-face">
+                          <img class="psm-face-img" src="assets/nav-sales-face-4.png" alt="" style="left:-19px; top:-10px; width:88px; height:84px" loading="lazy">
+                        </li>
+                      </ul>
+                      <span class="psm-team-status">Online 24/5</span>
+                    </div>
+                    <a href="#" class="cursor-pointer inline-flex items-center justify-center font-sans no-underline border-solid outline-none rounded-full transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none whitespace-nowrap h-[var(--size-btn-md)] border-[length:var(--border-width-2)] px-[calc(var(--spacing-xl)-var(--border-width-2))] gap-xs text-btn font-btn leading-btn tracking-[0] bg-button-secondary text-primary-on border-transparent hover:bg-button-secondary-hover focus-visible:shadow-[var(--focus-ring-blue)] psm-team-btn">
+                      Contact Sales
+                    </a>
                   </section>
                   <div class="psm-cta">
                     <span>Building for Enterprise?</span>
@@ -3340,180 +3425,418 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
               </div>
             </div>
           </div>
-          <div class="pmp-phone"><div class="pss ds-onemode">
+          <div class="pmp-phone"><div class="pss ds-onemode" data-mode="search" data-product="IronPDF">
               <header class="pss-head">
-                <h2 class="pss-title">Search IronPDF</h2>
+                <h2 class="pss-title" data-title-search="Search IronPDF" data-title-ask="Ask AI about IronPDF">Search IronPDF</h2>
                 <button type="button" class="pss-close" aria-label="Close search" data-pm-close>
                   <svg viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
                 </button>
               </header>
-              <div class="pss-bar">
-                <div class="pss-field">
-                  <div class="fld flex flex-col gap-xs w-full relative">
-                    <label class="text-label font-label text-text-heading leading-label sr-only" for="pssq-demo-2">
-                      Search IronPDF
-                    </label>
-                    <div class="relative flex items-center">
-                      <svg class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true" data-part="icon"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
-                      <input id="pssq-demo-2" type="search" autocomplete="off" class="h-[var(--size-input)] px-sm pl-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] pr-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] [&amp;::-webkit-search-cancel-button]:appearance-none [&amp;::-webkit-search-cancel-button]:hidden w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" placeholder="Search IronPDF" aria-describedby="pssq-demo-2-count">
-                      <button type="button" class="absolute right-micro flex [&amp;[hidden]]:hidden items-center justify-center size-[32px] p-0 border-0 rounded-full bg-transparent text-text-heading cursor-pointer hover:bg-bg-section-alt outline-none focus-visible:shadow-focus-blue" aria-label="Clear search" aria-controls="pssq-demo-2" data-input-clear data-part="clear" hidden>
-                        <svg class="size-[12px]" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
-                      </button>
+              <div class="pss-pane pss-pane--search" id="pssq-demo-2-pane-s">
+                <div class="pss-bar">
+                  <div class="pss-field">
+                    <div class="fld flex flex-col gap-xs w-full relative">
+                      <label class="text-label font-label text-text-heading leading-label sr-only" for="pssq-demo-2">
+                        Search IronPDF
+                      </label>
+                      <div class="relative flex items-center">
+                        <svg class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true" data-part="icon"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
+                        <input id="pssq-demo-2" type="search" autocomplete="off" class="h-[var(--size-input)] px-sm pl-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] pr-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] [&amp;::-webkit-search-cancel-button]:appearance-none [&amp;::-webkit-search-cancel-button]:hidden w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" placeholder="Search IronPDF" aria-describedby="pssq-demo-2-count">
+                        <button type="button" class="absolute right-micro flex [&amp;[hidden]]:hidden items-center justify-center size-[32px] p-0 border-0 rounded-full bg-transparent text-text-heading cursor-pointer hover:bg-bg-section-alt outline-none focus-visible:shadow-focus-blue" aria-label="Clear search" aria-controls="pssq-demo-2" data-input-clear data-part="clear" hidden>
+                          <svg class="size-[12px]" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              <div class="pss-scroll">
-                <div class="pss-empty">
-                  <p class="pss-label">Popular searches</p>
-                  <ul class="pss-chips">
-                    <li><button type="button" class="pss-chip" data-q="Get Started">Get Started</button></li><li><button type="button" class="pss-chip" data-q="License Keys">License Keys</button></li><li><button type="button" class="pss-chip" data-q="Code Examples">Code Examples</button></li><li><button type="button" class="pss-chip" data-q="Migration">Migration</button></li><li><button type="button" class="pss-chip" data-q="Benchmarks">Benchmarks</button></li>
-                  </ul>
-                  <p class="pss-note">Searches pricing, features, resources and docs for IronPDF.</p>
+                <div class="pss-scroll">
+                  <div class="pss-empty">
+                    <p class="pss-label">Popular searches</p>
+                    <ul class="pss-chips">
+                      <li><button type="button" class="pss-chip" data-q="Get Started">Get Started</button></li><li><button type="button" class="pss-chip" data-q="License Keys">License Keys</button></li><li><button type="button" class="pss-chip" data-q="Code Examples">Code Examples</button></li><li><button type="button" class="pss-chip" data-q="Migration">Migration</button></li><li><button type="button" class="pss-chip" data-q="Benchmarks">Benchmarks</button></li>
+                    </ul>
+                    <p class="pss-note">Searches pricing, features, resources and docs for IronPDF.</p>
+                  </div>
+                  <div class="pss-found" hidden>
+                    <p class="pss-count" id="pssq-demo-2-count" aria-live="polite"></p>
+                    <p class="pss-none" hidden>
+                      Nothing matches “<span class="pss-none-q"></span>”. Try a shorter word, or open <button type="button" class="pss-docs" data-pm-open="drawer" data-open-group="docs">Docs</button> and browse the sections.
+                    </p>
+                    <ul class="pss-results">
+                      <li data-text="license pricing pricing" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">License Pricing</span>
+                          <span class="pss-hit-path">Pricing</span>
+                        </a>
+                      </li><li data-text="enterprise pricing" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Enterprise</span>
+                          <span class="pss-hit-path">Pricing</span>
+                        </a>
+                      </li><li data-text="renewals &amp; upgrades pricing" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Renewals &amp; Upgrades</span>
+                          <span class="pss-hit-path">Pricing</span>
+                        </a>
+                      </li><li data-text="eula pricing" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">EULA</span>
+                          <span class="pss-hit-path">Pricing</span>
+                        </a>
+                      </li><li data-text="how to use license keys pricing" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">How to Use License Keys</span>
+                          <span class="pss-hit-path">Pricing</span>
+                        </a>
+                      </li><li data-text="overview features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Overview</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="create features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Create</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="convert features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Convert</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="edit features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Edit</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="organize features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Organize</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="secure features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Secure</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="others features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Others</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="why ironpdf resources" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Why IronPDF</span>
+                          <span class="pss-hit-path">Resources</span>
+                        </a>
+                      </li><li data-text="competitor comparisons resources" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Competitor Comparisons</span>
+                          <span class="pss-hit-path">Resources</span>
+                        </a>
+                      </li><li data-text="performance benchmarks resources" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Performance Benchmarks</span>
+                          <span class="pss-hit-path">Resources</span>
+                        </a>
+                      </li><li data-text="migration guides resources" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Migration Guides</span>
+                          <span class="pss-hit-path">Resources</span>
+                        </a>
+                      </li><li data-text="case studies resources" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Case Studies</span>
+                          <span class="pss-hit-path">Resources</span>
+                        </a>
+                      </li><li data-text="blog resources" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Blog</span>
+                          <span class="pss-hit-path">Resources</span>
+                        </a>
+                      </li><li data-text="get started docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Get Started</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="ai agents docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">AI Agents</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="tutorials docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Tutorials</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="how-tos docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">How-Tos</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="code examples docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Code Examples</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="online demo docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Online Demo</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="troubleshooting docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Troubleshooting</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="api reference docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">API Reference</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="product changelog docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Product Changelog</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
-                <div class="pss-found" hidden>
-                  <p class="pss-count" id="pssq-demo-2-count" aria-live="polite"></p>
-                  <p class="pss-none" hidden>
-                    Nothing matches “<span class="pss-none-q"></span>”. Try a shorter word, or open <button type="button" class="pss-docs" data-pm-open="drawer" data-open-group="docs">Docs</button> and browse the sections.
-                  </p>
-                  <ul class="pss-results">
-                    <li data-text="license pricing pricing" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">License Pricing</span>
-                        <span class="pss-hit-path">Pricing</span>
-                      </a>
-                    </li><li data-text="enterprise pricing" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Enterprise</span>
-                        <span class="pss-hit-path">Pricing</span>
-                      </a>
-                    </li><li data-text="renewals &amp; upgrades pricing" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Renewals &amp; Upgrades</span>
-                        <span class="pss-hit-path">Pricing</span>
-                      </a>
-                    </li><li data-text="eula pricing" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">EULA</span>
-                        <span class="pss-hit-path">Pricing</span>
-                      </a>
-                    </li><li data-text="how to use license keys pricing" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">How to Use License Keys</span>
-                        <span class="pss-hit-path">Pricing</span>
-                      </a>
-                    </li><li data-text="overview features" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Overview</span>
-                        <span class="pss-hit-path">Features</span>
-                      </a>
-                    </li><li data-text="create features" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Create</span>
-                        <span class="pss-hit-path">Features</span>
-                      </a>
-                    </li><li data-text="convert features" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Convert</span>
-                        <span class="pss-hit-path">Features</span>
-                      </a>
-                    </li><li data-text="edit features" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Edit</span>
-                        <span class="pss-hit-path">Features</span>
-                      </a>
-                    </li><li data-text="organize features" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Organize</span>
-                        <span class="pss-hit-path">Features</span>
-                      </a>
-                    </li><li data-text="secure features" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Secure</span>
-                        <span class="pss-hit-path">Features</span>
-                      </a>
-                    </li><li data-text="others features" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Others</span>
-                        <span class="pss-hit-path">Features</span>
-                      </a>
-                    </li><li data-text="why ironpdf resources" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Why IronPDF</span>
-                        <span class="pss-hit-path">Resources</span>
-                      </a>
-                    </li><li data-text="competitor comparisons resources" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Competitor Comparisons</span>
-                        <span class="pss-hit-path">Resources</span>
-                      </a>
-                    </li><li data-text="performance benchmarks resources" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Performance Benchmarks</span>
-                        <span class="pss-hit-path">Resources</span>
-                      </a>
-                    </li><li data-text="migration guides resources" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Migration Guides</span>
-                        <span class="pss-hit-path">Resources</span>
-                      </a>
-                    </li><li data-text="case studies resources" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Case Studies</span>
-                        <span class="pss-hit-path">Resources</span>
-                      </a>
-                    </li><li data-text="blog resources" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Blog</span>
-                        <span class="pss-hit-path">Resources</span>
-                      </a>
-                    </li><li data-text="get started docs" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Get Started</span>
-                        <span class="pss-hit-path">Docs</span>
-                      </a>
-                    </li><li data-text="ai agents docs" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">AI Agents</span>
-                        <span class="pss-hit-path">Docs</span>
-                      </a>
-                    </li><li data-text="tutorials docs" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Tutorials</span>
-                        <span class="pss-hit-path">Docs</span>
-                      </a>
-                    </li><li data-text="how-tos docs" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">How-Tos</span>
-                        <span class="pss-hit-path">Docs</span>
-                      </a>
-                    </li><li data-text="code examples docs" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Code Examples</span>
-                        <span class="pss-hit-path">Docs</span>
-                      </a>
-                    </li><li data-text="online demo docs" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Online Demo</span>
-                        <span class="pss-hit-path">Docs</span>
-                      </a>
-                    </li><li data-text="troubleshooting docs" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Troubleshooting</span>
-                        <span class="pss-hit-path">Docs</span>
-                      </a>
-                    </li><li data-text="api reference docs" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">API Reference</span>
-                        <span class="pss-hit-path">Docs</span>
-                      </a>
-                    </li><li data-text="product changelog docs" hidden>
-                      <a class="pss-hit" href="#">
-                        <span class="pss-hit-label">Product Changelog</span>
-                        <span class="pss-hit-path">Docs</span>
-                      </a>
-                    </li>
-                  </ul>
+              </div>
+            </div>
+          </div>
+          <div class="pmp-phone"><div class="pss ds-onemode" data-ask data-mode="ask" data-product="IronPDF">
+              <header class="pss-head">
+                <h2 class="pss-title" data-title-search="Search IronPDF" data-title-ask="Ask AI about IronPDF">Ask AI about IronPDF</h2>
+                <button type="button" class="pss-close" aria-label="Close search" data-pm-close>
+                  <svg viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
+                </button>
+              </header>
+              <div class="pss-tabs" role="tablist" aria-label="Search or ask">
+                <button type="button" role="tab" class="pss-tab" id="pssq-demo-3-tab-s" aria-controls="pssq-demo-3-pane-s" aria-selected="false" tabindex="-1" data-mode="search">
+                  <svg viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
+                  Search
+                </button>
+                <button type="button" role="tab" class="pss-tab" id="pssq-demo-3-tab-a" aria-controls="pssq-demo-3-pane-a" aria-selected="true" data-mode="ask">
+                  <svg viewBox="0 0 15 14" fill="currentColor" aria-hidden="true"><path d="M9.3418 2.35254L10.9004 1.75098L11.4746 0.219727C11.502 0.0830078 11.6387 0.000976562 11.7754 0.000976562C11.8848 0.000976562 12.0215 0.0830078 12.0488 0.219727L12.6504 1.75098L14.1816 2.35254C14.3184 2.37988 14.4004 2.5166 14.4004 2.62598C14.4004 2.7627 14.3184 2.89941 14.1816 2.92676L12.6504 3.50098L12.0488 5.05957C12.0215 5.16895 11.8848 5.25098 11.7754 5.25098C11.6387 5.25098 11.502 5.16895 11.4746 5.05957L10.9004 3.50098L9.3418 2.92676C9.23242 2.89941 9.15039 2.7627 9.15039 2.62598C9.15039 2.5166 9.23242 2.37988 9.3418 2.35254ZM6.00586 2.02441L7.42773 5.1416L10.5449 6.56348C10.709 6.64551 10.8184 6.80957 10.8184 6.97363C10.8184 7.1377 10.709 7.30176 10.5449 7.35645L7.42773 8.80566L6.00586 11.9229C5.92383 12.0869 5.75977 12.1963 5.5957 12.1963C5.43164 12.1963 5.26758 12.0869 5.21289 11.9229L3.76367 8.80566L0.646484 7.38379C0.482422 7.30176 0.400391 7.1377 0.400391 6.97363C0.400391 6.80957 0.482422 6.64551 0.646484 6.56348L3.76367 5.1416L5.21289 2.02441C5.26758 1.86035 5.43164 1.75098 5.5957 1.75098C5.75977 1.75098 5.92383 1.86035 6.00586 2.02441ZM10.9004 10.501L11.4746 8.96973C11.502 8.83301 11.6387 8.75098 11.7754 8.75098C11.8848 8.75098 12.0215 8.83301 12.0488 8.96973L12.6504 10.501L14.1816 11.1025C14.3184 11.1299 14.4004 11.2666 14.4004 11.376C14.4004 11.5127 14.3184 11.6494 14.1816 11.6768L12.6504 12.251L12.0488 13.8096C12.0215 13.9189 11.8848 14.001 11.7754 14.001C11.6387 14.001 11.502 13.9189 11.4746 13.8096L10.9004 12.251L9.3418 11.6768C9.23242 11.6494 9.15039 11.5127 9.15039 11.376C9.15039 11.2666 9.23242 11.1299 9.3418 11.1025L10.9004 10.501Z"></path></svg>
+                  Ask AI
+                </button>
+              </div>
+              <div class="pss-pane pss-pane--search" id="pssq-demo-3-pane-s" role="tabpanel" aria-labelledby="pssq-demo-3-tab-s" hidden>
+                <div class="pss-bar">
+                  <div class="pss-field">
+                    <div class="fld flex flex-col gap-xs w-full relative">
+                      <label class="text-label font-label text-text-heading leading-label sr-only" for="pssq-demo-3">
+                        Search IronPDF
+                      </label>
+                      <div class="relative flex items-center">
+                        <svg class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox="0 0 16.0078 16.0156" fill="currentColor" aria-hidden="true" data-part="icon"><path d="M11.5 6.5C11.5 4.71875 10.5312 3.09375 9 2.1875C7.4375 1.28125 5.53125 1.28125 4 2.1875C2.4375 3.09375 1.5 4.71875 1.5 6.5C1.5 8.3125 2.4375 9.9375 4 10.8438C5.53125 11.75 7.4375 11.75 9 10.8438C10.5312 9.9375 11.5 8.3125 11.5 6.5ZM10.5312 11.625C9.40625 12.5 8 13 6.5 13C2.90625 13 0 10.0938 0 6.5C0 2.9375 2.90625 0 6.5 0C10.0625 0 13 2.9375 13 6.5C13 8.03125 12.4688 9.4375 11.5938 10.5625L15.7812 14.7188C16.0625 15.0312 16.0625 15.5 15.7812 15.7812C15.4688 16.0938 15 16.0938 14.7188 15.7812L10.5312 11.625Z"></path></svg>
+                        <input id="pssq-demo-3" type="search" autocomplete="off" class="h-[var(--size-input)] px-sm pl-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] pr-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] [&amp;::-webkit-search-cancel-button]:appearance-none [&amp;::-webkit-search-cancel-button]:hidden w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" placeholder="Search IronPDF" aria-describedby="pssq-demo-3-count">
+                        <button type="button" class="absolute right-micro flex [&amp;[hidden]]:hidden items-center justify-center size-[32px] p-0 border-0 rounded-full bg-transparent text-text-heading cursor-pointer hover:bg-bg-section-alt outline-none focus-visible:shadow-focus-blue" aria-label="Clear search" aria-controls="pssq-demo-3" data-input-clear data-part="clear" hidden>
+                          <svg class="size-[12px]" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="pss-scroll">
+                  <div class="pss-empty">
+                    <p class="pss-label">Popular searches</p>
+                    <ul class="pss-chips">
+                      <li><button type="button" class="pss-chip" data-q="Get Started">Get Started</button></li><li><button type="button" class="pss-chip" data-q="License Keys">License Keys</button></li><li><button type="button" class="pss-chip" data-q="Code Examples">Code Examples</button></li><li><button type="button" class="pss-chip" data-q="Migration">Migration</button></li><li><button type="button" class="pss-chip" data-q="Benchmarks">Benchmarks</button></li>
+                    </ul>
+                    <p class="pss-note">Searches pricing, features, resources and docs for IronPDF.</p>
+                  </div>
+                  <div class="pss-found" hidden>
+                    <p class="pss-count" id="pssq-demo-3-count" aria-live="polite"></p>
+                    <p class="pss-none" hidden>
+                      Nothing matches “<span class="pss-none-q"></span>”. Try a shorter word, or open <button type="button" class="pss-docs" data-pm-open="drawer" data-open-group="docs">Docs</button> and browse the sections.
+                    </p>
+                    <p class="pss-none pss-try" hidden>
+                      Didn’t find what you were looking for?
+                      <button type="button" class="pss-try-btn">
+                        <svg viewBox="0 0 15 14" fill="currentColor" aria-hidden="true"><path d="M9.3418 2.35254L10.9004 1.75098L11.4746 0.219727C11.502 0.0830078 11.6387 0.000976562 11.7754 0.000976562C11.8848 0.000976562 12.0215 0.0830078 12.0488 0.219727L12.6504 1.75098L14.1816 2.35254C14.3184 2.37988 14.4004 2.5166 14.4004 2.62598C14.4004 2.7627 14.3184 2.89941 14.1816 2.92676L12.6504 3.50098L12.0488 5.05957C12.0215 5.16895 11.8848 5.25098 11.7754 5.25098C11.6387 5.25098 11.502 5.16895 11.4746 5.05957L10.9004 3.50098L9.3418 2.92676C9.23242 2.89941 9.15039 2.7627 9.15039 2.62598C9.15039 2.5166 9.23242 2.37988 9.3418 2.35254ZM6.00586 2.02441L7.42773 5.1416L10.5449 6.56348C10.709 6.64551 10.8184 6.80957 10.8184 6.97363C10.8184 7.1377 10.709 7.30176 10.5449 7.35645L7.42773 8.80566L6.00586 11.9229C5.92383 12.0869 5.75977 12.1963 5.5957 12.1963C5.43164 12.1963 5.26758 12.0869 5.21289 11.9229L3.76367 8.80566L0.646484 7.38379C0.482422 7.30176 0.400391 7.1377 0.400391 6.97363C0.400391 6.80957 0.482422 6.64551 0.646484 6.56348L3.76367 5.1416L5.21289 2.02441C5.26758 1.86035 5.43164 1.75098 5.5957 1.75098C5.75977 1.75098 5.92383 1.86035 6.00586 2.02441ZM10.9004 10.501L11.4746 8.96973C11.502 8.83301 11.6387 8.75098 11.7754 8.75098C11.8848 8.75098 12.0215 8.83301 12.0488 8.96973L12.6504 10.501L14.1816 11.1025C14.3184 11.1299 14.4004 11.2666 14.4004 11.376C14.4004 11.5127 14.3184 11.6494 14.1816 11.6768L12.6504 12.251L12.0488 13.8096C12.0215 13.9189 11.8848 14.001 11.7754 14.001C11.6387 14.001 11.502 13.9189 11.4746 13.8096L10.9004 12.251L9.3418 11.6768C9.23242 11.6494 9.15039 11.5127 9.15039 11.376C9.15039 11.2666 9.23242 11.1299 9.3418 11.1025L10.9004 10.501Z"></path></svg>
+                        Try asking AI
+                      </button>
+                    </p>
+                    <ul class="pss-results">
+                      <li data-text="license pricing pricing" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">License Pricing</span>
+                          <span class="pss-hit-path">Pricing</span>
+                        </a>
+                      </li><li data-text="enterprise pricing" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Enterprise</span>
+                          <span class="pss-hit-path">Pricing</span>
+                        </a>
+                      </li><li data-text="renewals &amp; upgrades pricing" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Renewals &amp; Upgrades</span>
+                          <span class="pss-hit-path">Pricing</span>
+                        </a>
+                      </li><li data-text="eula pricing" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">EULA</span>
+                          <span class="pss-hit-path">Pricing</span>
+                        </a>
+                      </li><li data-text="how to use license keys pricing" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">How to Use License Keys</span>
+                          <span class="pss-hit-path">Pricing</span>
+                        </a>
+                      </li><li data-text="overview features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Overview</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="create features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Create</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="convert features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Convert</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="edit features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Edit</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="organize features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Organize</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="secure features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Secure</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="others features" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Others</span>
+                          <span class="pss-hit-path">Features</span>
+                        </a>
+                      </li><li data-text="why ironpdf resources" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Why IronPDF</span>
+                          <span class="pss-hit-path">Resources</span>
+                        </a>
+                      </li><li data-text="competitor comparisons resources" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Competitor Comparisons</span>
+                          <span class="pss-hit-path">Resources</span>
+                        </a>
+                      </li><li data-text="performance benchmarks resources" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Performance Benchmarks</span>
+                          <span class="pss-hit-path">Resources</span>
+                        </a>
+                      </li><li data-text="migration guides resources" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Migration Guides</span>
+                          <span class="pss-hit-path">Resources</span>
+                        </a>
+                      </li><li data-text="case studies resources" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Case Studies</span>
+                          <span class="pss-hit-path">Resources</span>
+                        </a>
+                      </li><li data-text="blog resources" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Blog</span>
+                          <span class="pss-hit-path">Resources</span>
+                        </a>
+                      </li><li data-text="get started docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Get Started</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="ai agents docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">AI Agents</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="tutorials docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Tutorials</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="how-tos docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">How-Tos</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="code examples docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Code Examples</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="online demo docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Online Demo</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="troubleshooting docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Troubleshooting</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="api reference docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">API Reference</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li><li data-text="product changelog docs" hidden>
+                        <a class="pss-hit" href="#">
+                          <span class="pss-hit-label">Product Changelog</span>
+                          <span class="pss-hit-path">Docs</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="pss-pane pss-pane--ask" id="pssq-demo-3-pane-a" role="tabpanel" aria-labelledby="pssq-demo-3-tab-a">
+                <form class="pss-bar pss-ask-form" novalidate>
+                  <div class="pss-field">
+                    <div class="fld flex flex-col gap-xs w-full relative">
+                      <label class="text-label font-label text-text-heading leading-label sr-only" for="pssq-demo-3-ask">
+                        Ask AI about IronPDF
+                      </label>
+                      <div class="relative flex items-center">
+                        <svg class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox="0 0 15 14" fill="currentColor" aria-hidden="true" data-part="icon"><path d="M9.3418 2.35254L10.9004 1.75098L11.4746 0.219727C11.502 0.0830078 11.6387 0.000976562 11.7754 0.000976562C11.8848 0.000976562 12.0215 0.0830078 12.0488 0.219727L12.6504 1.75098L14.1816 2.35254C14.3184 2.37988 14.4004 2.5166 14.4004 2.62598C14.4004 2.7627 14.3184 2.89941 14.1816 2.92676L12.6504 3.50098L12.0488 5.05957C12.0215 5.16895 11.8848 5.25098 11.7754 5.25098C11.6387 5.25098 11.502 5.16895 11.4746 5.05957L10.9004 3.50098L9.3418 2.92676C9.23242 2.89941 9.15039 2.7627 9.15039 2.62598C9.15039 2.5166 9.23242 2.37988 9.3418 2.35254ZM6.00586 2.02441L7.42773 5.1416L10.5449 6.56348C10.709 6.64551 10.8184 6.80957 10.8184 6.97363C10.8184 7.1377 10.709 7.30176 10.5449 7.35645L7.42773 8.80566L6.00586 11.9229C5.92383 12.0869 5.75977 12.1963 5.5957 12.1963C5.43164 12.1963 5.26758 12.0869 5.21289 11.9229L3.76367 8.80566L0.646484 7.38379C0.482422 7.30176 0.400391 7.1377 0.400391 6.97363C0.400391 6.80957 0.482422 6.64551 0.646484 6.56348L3.76367 5.1416L5.21289 2.02441C5.26758 1.86035 5.43164 1.75098 5.5957 1.75098C5.75977 1.75098 5.92383 1.86035 6.00586 2.02441ZM10.9004 10.501L11.4746 8.96973C11.502 8.83301 11.6387 8.75098 11.7754 8.75098C11.8848 8.75098 12.0215 8.83301 12.0488 8.96973L12.6504 10.501L14.1816 11.1025C14.3184 11.1299 14.4004 11.2666 14.4004 11.376C14.4004 11.5127 14.3184 11.6494 14.1816 11.6768L12.6504 12.251L12.0488 13.8096C12.0215 13.9189 11.8848 14.001 11.7754 14.001C11.6387 14.001 11.502 13.9189 11.4746 13.8096L10.9004 12.251L9.3418 11.6768C9.23242 11.6494 9.15039 11.5127 9.15039 11.376C9.15039 11.2666 9.23242 11.1299 9.3418 11.1025L10.9004 10.501Z"></path></svg>
+                        <input id="pssq-demo-3-ask" type="text" autocomplete="off" class="h-[var(--size-input)] px-sm pl-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] pr-[calc(var(--spacing-sm)+16px+var(--spacing-xs))] [&amp;::-webkit-search-cancel-button]:appearance-none [&amp;::-webkit-search-cancel-button]:hidden w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" placeholder="Ask a question">
+                        <button type="button" class="absolute right-micro flex [&amp;[hidden]]:hidden items-center justify-center size-[32px] p-0 border-0 rounded-full bg-transparent text-text-heading cursor-pointer hover:bg-bg-section-alt outline-none focus-visible:shadow-focus-blue" aria-label="Clear question" aria-controls="pssq-demo-3-ask" data-input-clear data-part="clear" hidden>
+                          <svg class="size-[12px]" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"></path></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="submit" class="pss-ask-go" aria-label="Ask">
+                    <svg viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-105.4 105.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"></path></svg>
+                  </button>
+                </form>
+                <div class="pss-scroll">
+                  <div class="pss-empty pss-ask-empty">
+                    <p class="pss-label">Try asking</p>
+                    <ul class="pss-chips">
+                      <li><button type="button" class="pss-chip pss-ask-chip" data-q="How do I convert HTML to PDF?">How do I convert HTML to PDF?</button></li><li><button type="button" class="pss-chip pss-ask-chip" data-q="How do I add a watermark?">How do I add a watermark?</button></li><li><button type="button" class="pss-chip pss-ask-chip" data-q="Does it run on Linux?">Does it run on Linux?</button></li>
+                    </ul>
+                  </div>
+                  <div class="pss-answer" aria-live="polite">
+                    <p class="pss-answer-q" hidden></p>
+                    <p class="pss-answer-state" hidden></p>
+                    <p class="pss-answer-text" hidden></p>
+                    <div class="pss-sources" hidden>
+                      <p class="pss-label">Sources</p>
+                      <ul class="pss-sources-list"></ul>
+                    </div>
+                  </div>
+                  <p class="pss-note pss-ask-note">Answers are AI-generated and can be wrong. Check the sources before you rely on one.</p>
                 </div>
               </div>
             </div>
