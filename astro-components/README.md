@@ -971,9 +971,9 @@ second tier of sub-navigation chips:
   product="pdf" productName="PDF"
   items={[
     { label: 'Home', active: true },
-    { label: 'Licensing', href: '/licensing' },
+    { label: 'Pricing', href: '/pricing' },
     { label: 'Features' },
-    { label: 'Demos' },
+    { label: 'Resources' },
     { label: 'Docs' },
   ]}
 />
@@ -1039,6 +1039,11 @@ import ProductSearch from '@iron-software/astro-components/internal/ProductSearc
 
 Hiding TopNav below 769, so the phone bar is the only header, is the page's call,
 not this component's.
+
+The drawer's Start for Free is one link (`ctaHref` on ProductDrawer): no caret
+and no options. The desktop CTA's dropdown (Start Free Trial, NuGet, DLL,
+Windows Installer) stays on desktop; a menu rising out of the drawer's foot did
+not work on a phone (Ball, 2026-12-22).
 
 **Ask AI (opt-in, #24)** is a mode of the search sheet, not a surface of its own:
 `<ProductSearch slot="search" ask={{ endpoint: '/api/ask', examples: [...] }} />`.
@@ -1166,7 +1171,7 @@ by sweeping 1px at a time, and each correct only for `IRONPDF` and
 
 The 40px corporate utility strip that sits above `ProductMenu`, from Figma node
 `507:5349`. **With no props it is the whole approved nav** (`1871:9011`, Ball
-2026-12-07): Products, Enterprise, Licensing, About Us and Contact Us, each
+2026-12-07): Products, Enterprise, Buying, About Us and Contact Us, each
 opening its DS panel; the login icon; `EN` opening the language panel. The
 address and the right-hand Contact Us link are off. A page that fills a flyout
 slot replaces that one panel, and `basePath` says where the default panels

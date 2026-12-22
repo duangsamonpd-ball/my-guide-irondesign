@@ -1,7 +1,9 @@
 ---
 /**
- * NavLicensingPanel — TopNav's LICENSING flyout, from the DS Figma set
- * `Top nav flyout` Menu=Licensing (`1852:1169`), 994 x 451.
+ * NavLicensingPanel — TopNav's BUYING flyout (named LICENSING until Ball's
+ * 2026-12-22 rename; the file, the `licensing` ids and the content keys keep
+ * the old word), from the DS Figma set `Top nav flyout` Menu=Buying
+ * (`1852:1169`), 994 x 451.
  *
  * A shaded column and two plain ones. The shaded column holds one bordered
  * card: Iron Suite and Enterprise side by side on top, and Pricing by Product
@@ -44,7 +46,7 @@ interface Props {
 const { content = licensingContent, basePath = 'assets' } = Astro.props;
 ---
 
-<NavPanel label="Licensing" class="nvlp">
+<NavPanel label="Buying" class="nvlp">
   <div class="nvlp-row">
     <div class="nvlp-shade" data-part="column">
       <p class="nvp-h">{content.heading}</p>

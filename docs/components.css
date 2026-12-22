@@ -2374,35 +2374,16 @@ ${fontFaces}
     flex: none;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xs);
-    padding: var(--spacing-sm) var(--spacing-lg) var(--spacing-lg);
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-xl) var(--spacing-xl);
     background: var(--color-bg-nav);
     box-shadow: inset 0 var(--border-width-1) 0 var(--slate-200);
   }
-  .mdr-sf { position: relative; display: flex; }
-  .mdr-sf > a,
-  .mdr-sf > button { flex: 1 1 auto; justify-content: center; }
+  .mdr-cta,
   .mdr-demo { justify-content: center; }
-  .mdr-sf-menu {
-    position: absolute;
-    left: 0;
-    bottom: calc(100% + var(--spacing-xs));
-    min-width: 100%;
-    animation: mdr-up var(--duration-base) var(--ease-emphasized);
-  }
-  .mdr-sf-menu[hidden] { display: none; }
-  .mdr-sf-menu .mnp { min-width: 100%; }
-  @keyframes mdr-up {
-    from { opacity: 0; translate: 0 8px; }
-    to { opacity: 1; translate: 0 0; }
-  }
-  .mdr-sf-trigger [data-part='label'] + span { transition: transform var(--duration-slow) var(--ease-emphasized); }
-  .mdr-sf.is-open .mdr-sf-trigger [data-part='label'] + span { transform: rotate(180deg); }
   @media (prefers-reduced-motion: reduce) {
-    .mdr-group[open] .mdr-kids > li,
-    .mdr-sf-menu { animation: none; }
-    .mdr-chev,
-    .mdr-sf-trigger [data-part='label'] + span { transition-duration: 1ms; }
+    .mdr-group[open] .mdr-kids > li { animation: none; }
+    .mdr-chev { transition-duration: 1ms; }
   }
 
 /* ── ProductSearch ───────────────────────────────────────────────

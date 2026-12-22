@@ -2181,7 +2181,7 @@
           "name": "items",
           "type": "NavItem[]",
           "required": false,
-          "default": "[\n    { label: 'Products', flyout: 'products', flyoutBare: true },\n    { label: 'Enterprise', flyout: 'enterprise', flyoutBare: true },\n    { label: 'Licensing', flyout: 'licensing', flyoutBare: true },\n    { label: 'About Us', flyout: 'about', flyoutBare: true },\n    { label: 'Contact Us', flyout: 'contact', flyoutBare: true },\n  ]",
+          "default": "[\n    { label: 'Products', flyout: 'products', flyoutBare: true },\n    { label: 'Enterprise', flyout: 'enterprise', flyoutBare: true },\n    { label: 'Buying', flyout: 'licensing', flyoutBare: true },\n    { label: 'About Us', flyout: 'about', flyoutBare: true },\n    { label: 'Contact Us', flyout: 'contact', flyoutBare: true },\n  ]",
           "description": "The corporate menu, each `{ label, href?, caret?, flyout? }` — the caret is on by default, as Figma draws one on every item. `flyout` turns the item into a panel trigger fed by the slot of that name. Defaults to `1871:9011` (Ball, 2026-12-07): Products, Enterprise, Licensing, About Us and Contact Us, each opening its DS panel. Pass `[]` for no menu."
         },
         {
@@ -2896,18 +2896,18 @@
           "description": "Where Home goes. It carries aria-current=\"page\"."
         },
         {
-          "name": "cta",
-          "type": "MenuContent",
-          "required": false,
-          "default": "productMenuContent.cta",
-          "description": "Start for Free's options — the desktop CTA's content."
-        },
-        {
           "name": "ctaLabel",
           "type": "string",
           "required": false,
           "default": "'Start for Free'",
           "description": "The pill's label."
+        },
+        {
+          "name": "ctaHref",
+          "type": "string",
+          "required": false,
+          "default": "'#'",
+          "description": "Where the pill goes. One link, no options: the desktop's Start for Free dropdown stays on desktop."
         },
         {
           "name": "demo",

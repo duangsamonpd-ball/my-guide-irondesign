@@ -25,15 +25,17 @@
  * อย่างเดียว เหมือน desktop"), through the generated `ds-onemode` pin.
  *
  * Book a Live Demo is DS Button `outline`; the flow draws a black outline,
- * which no DS variant has. Start for Free is NugetButton, and its options are
- * the desktop CTA's own `MenuPanel` card, rising out of the pill.
+ * which no DS variant has. Start for Free is DS Button `primary` md, one link:
+ * no caret, no options, no NuGet mark (Ball, 2026-12-22: the desktop CTA's
+ * dropdown "ใน mobile การทำงานกับเมนูนี้ไม่ได้ เหมาะกับ desktop มากกว่า",
+ * then "ทำให้ style เหมือนกัน" with the site menu's foot). Until then it was
+ * NugetButton at 16 regular beside a 14 semibold Book a Live Demo, with the
+ * desktop's MenuPanel card rising out of it.
  */
-import NugetButton from '../components/NugetButton.astro';
 import Button from '../components/Button.astro';
-import MenuPanel from './MenuPanel.astro';
 import { icons } from '../icons';
 import { phoneIcons } from '../phone-icons';
-import { phoneGroups, productMenuContent, type PhoneGroup, type MenuContent } from '../nav-content';
+import { phoneGroups, type PhoneGroup } from '../nav-content';
 
 interface Props {
   /** The product's name after IRON, for the landmark's name ("IronPDF"). */
@@ -44,10 +46,10 @@ interface Props {
   platforms?: string[];
   /** Where Home goes. It carries aria-current="page". */
   homeHref?: string;
-  /** Start for Free's options — the desktop CTA's content. */
-  cta?: MenuContent;
   /** The pill's label. */
   ctaLabel?: string;
+  /** Where the pill goes. One link, no options: the desktop's Start for Free dropdown stays on desktop. */
+  ctaHref?: string;
   /** The second foot button. */
   demo?: { label: string; href?: string };
 }
@@ -57,13 +59,12 @@ const {
   groups = phoneGroups,
   platforms = ['.NET', 'Java', 'Node.js', 'Python'],
   homeHref = '#',
-  cta = productMenuContent.cta,
   ctaLabel = 'Start for Free',
+  ctaHref = '#',
   demo = { label: 'Book a Live Demo' },
 } = Astro.props;
 
 const name = `Iron${productName.charAt(0)}${productName.slice(1).toLowerCase()}`;
-const sfId = `pdrsf-${Math.random().toString(16).slice(2, 10)}`;
 ---
 
 <div class="mdr ds-onemode">
@@ -113,12 +114,7 @@ const sfId = `pdrsf-${Math.random().toString(16).slice(2, 10)}`;
   </nav>
 
   <div class="mdr-foot">
-    <div class="mdr-sf">
-      <NugetButton size="md" label={ctaLabel} class="mdr-sf-trigger" />
-      <div class="mdr-sf-menu" id={sfId} hidden>
-        <MenuPanel menu={cta} shape="card" label={ctaLabel} />
-      </div>
-    </div>
+    <Button variant="primary" size="md" href={ctaHref} class="mdr-cta" wrap>{ctaLabel}</Button>
     <Button variant="outline" size="md" href={demo.href ?? '#'} class="mdr-demo" wrap>{demo.label}</Button>
   </div>
 </div>
@@ -276,75 +272,23 @@ const sfId = `pdrsf-${Math.random().toString(16).slice(2, 10)}`;
     flex: none;
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-xs);
-    padding: var(--spacing-sm) var(--spacing-lg) var(--spacing-lg);
+    /* The site menu's foot rhythm (.psm-foot): 12 between, 24 at the sides
+       and below, so the two phone menus end the same way. */
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-xl) var(--spacing-xl);
     background: var(--color-bg-nav);
     box-shadow: inset 0 var(--border-width-1) 0 var(--slate-200);
   }
-  .mdr-sf { position: relative; display: flex; }
-  .mdr-sf > a,
-  .mdr-sf > button { flex: 1 1 auto; justify-content: center; }
+  .mdr-cta,
   .mdr-demo { justify-content: center; }
 
-  /* Start for Free's options rise out of the pill, above the foot: the desktop
-     CTA's card, at least as wide as the pill. */
-  .mdr-sf-menu {
-    position: absolute;
-    left: 0;
-    bottom: calc(100% + var(--spacing-xs));
-    min-width: 100%;
-    animation: mdr-up var(--duration-base) var(--ease-emphasized);
-  }
-  .mdr-sf-menu[hidden] { display: none; }
-  .mdr-sf-menu .mnp { min-width: 100%; }
-  @keyframes mdr-up {
-    from { opacity: 0; translate: 0 8px; }
-    to { opacity: 1; translate: 0 0; }
-  }
-  .mdr-sf-trigger [data-part='label'] + span { transition: transform var(--duration-slow) var(--ease-emphasized); }
-  .mdr-sf.is-open .mdr-sf-trigger [data-part='label'] + span { transform: rotate(180deg); }
-
   @media (prefers-reduced-motion: reduce) {
-    .mdr-group[open] .mdr-kids > li,
-    .mdr-sf-menu { animation: none; }
-    .mdr-chev,
-    .mdr-sf-trigger [data-part='label'] + span { transition-duration: 1ms; }
+    .mdr-group[open] .mdr-kids > li { animation: none; }
+    .mdr-chev { transition-duration: 1ms; }
   }
 </style>
 
 <script>
-  /* Start for Free's options: a disclosure (APG), the contract the desktop CTA
-     gets from FlyoutMenu — aria-expanded on the pill, Escape and a press
-     outside close it. Escape stops at the options, so the drawer stays open. */
-  function initDrawerCta() {
-    document.querySelectorAll<HTMLElement>('.mdr-sf:not([data-init])').forEach((sf) => {
-      sf.dataset.init = '1';
-      const t = sf.querySelector<HTMLElement>('.mdr-sf-trigger');
-      const m = sf.querySelector<HTMLElement>('.mdr-sf-menu');
-      if (!t || !m) return;
-      t.setAttribute('aria-expanded', 'false');
-      t.setAttribute('aria-controls', m.id);
-      const set = (open: boolean) => {
-        m.hidden = !open;
-        sf.classList.toggle('is-open', open);
-        t.setAttribute('aria-expanded', String(open));
-      };
-      t.addEventListener('click', (e) => {
-        e.preventDefault();
-        set(!sf.classList.contains('is-open'));
-      });
-      sf.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !m.hidden) {
-          e.stopPropagation();
-          set(false);
-          t.focus();
-        }
-      });
-      document.addEventListener('click', (e) => {
-        if (!sf.contains(e.target as Node)) set(false);
-      });
-    });
-  }
   /* The platform chips: one pressed at a time, and the product bar's runtime
      label ("for .NET") follows the choice. */
   function initPlatforms() {
@@ -363,12 +307,6 @@ const sfId = `pdrsf-${Math.random().toString(16).slice(2, 10)}`;
   /* On DOMContentLoaded, as initProductMenu: the docs' `?frame=` preview clones
      the region at that moment, and a clone keeps the init stamp but not the
      listeners, so binding any earlier leaves the preview dead. */
-  document.addEventListener('DOMContentLoaded', () => {
-    initDrawerCta();
-    initPlatforms();
-  });
-  document.addEventListener('astro:page-load', () => {
-    initDrawerCta();
-    initPlatforms();
-  });
+  document.addEventListener('DOMContentLoaded', initPlatforms);
+  document.addEventListener('astro:page-load', initPlatforms);
 </script>
