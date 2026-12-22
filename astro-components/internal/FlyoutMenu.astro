@@ -159,9 +159,9 @@ const panelId = `fm-${Math.random().toString(16).slice(2, 10)}`;
   {customTrigger ? <slot name="trigger" /> : (
   <button type="button" class="fm-trigger fm-btn" data-part="trigger" aria-expanded={open ? 'true' : 'false'} aria-controls={panelId} aria-label={icon ? label : undefined}>
     {icon
-      ? <svg class="fm-icon" data-part="label" viewBox={icon.viewBox} fill="currentColor" aria-hidden="true"><path d={icon.path} /></svg>
+      ? <svg overflow="visible" class="fm-icon" data-part="label" viewBox={icon.viewBox} fill="currentColor" aria-hidden="true"><path d={icon.path} /></svg>
       : <span data-part="label">{label}</span>}
-    <svg class:list={['fm-caret', { 'fm-caret--chevron': caret === 'chevron' }]} viewBox={caretIcon.viewBox} fill="currentColor" aria-hidden="true"><path d={caretIcon.path} /></svg>
+    <svg overflow="visible" class:list={['fm-caret', { 'fm-caret--chevron': caret === 'chevron' }]} viewBox={caretIcon.viewBox} fill="currentColor" aria-hidden="true"><path d={caretIcon.path} /></svg>
   </button>
   )}
 

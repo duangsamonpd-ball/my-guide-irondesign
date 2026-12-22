@@ -118,12 +118,12 @@ const faces = [
       <span><b>IRON</b>SOFTWARE</span>
     </a>
     <button type="button" class="psm-back" data-go="root" data-show="level">
-      <svg class="psm-chev psm-chev--back" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+      <svg overflow="visible" class="psm-chev psm-chev--back" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
       Menu
     </button>
     <h2 class="psm-title" data-show="level" aria-live="polite"></h2>
     <button type="button" class="psm-close" aria-label="Close menu" data-pm-close>
-      <svg viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
+      <svg overflow="visible" viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
     </button>
   </header>
 
@@ -131,7 +131,7 @@ const faces = [
     <div class="psm-level" data-level-id="root">
       {showReturn && (
         <button type="button" class="psm-return" data-pm-open="drawer">
-          <svg class="psm-chev psm-chev--back" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+          <svg overflow="visible" class="psm-chev psm-chev--back" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
           Back to <b>IRON<span>{productName}</span></b>
         </button>
       )}
@@ -140,7 +140,7 @@ const faces = [
           <li>
             <button type="button" class="psm-row" data-go={l.id}>
               {l.label}
-              <svg class="psm-chev psm-chev--fwd" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+              <svg overflow="visible" class="psm-chev psm-chev--fwd" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
             </button>
           </li>
         ))}
@@ -154,7 +154,7 @@ const faces = [
                 </svg>
                 {lang.label}
               </span>
-              <svg class="psm-chev psm-chev--down" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+              <svg overflow="visible" class="psm-chev psm-chev--down" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
             </summary>
             <ul class="psm-langs">
               {languages.map((l) => (
@@ -162,7 +162,7 @@ const faces = [
                   <a class="psm-link psm-lang-link" href={l.href ?? '#'} lang={l.lang} aria-current={l.current ? 'true' : undefined}>
                     {l.label}
                     {l.current && (
-                      <svg class="psm-tick" viewBox={icons.check.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.check.path} /></svg>
+                      <svg overflow="visible" class="psm-tick" viewBox={icons.check.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.check.path} /></svg>
                     )}
                   </a>
                 </li>
@@ -179,7 +179,7 @@ const faces = [
           <span class="psm-pname"><b>IRON</b><span class="psm-acc--primary">SUITE</span></span>
           <span class="psm-pdesc">{products.suite.desc}</span>
         </span>
-        <svg class="psm-chev psm-chev--fwd" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+        <svg overflow="visible" class="psm-chev psm-chev--fwd" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
       </a>
       {/* The desktop card's own line under the suite (NavProductsPanel). */}
       <a class="psm-link psm-link--cta" href={products.suite.cta.href ?? '#'}>{products.suite.cta.label}</a>
@@ -257,7 +257,7 @@ const faces = [
               themes and `outline` follows the theme (white pill in light, plum
               in dark), which the room's one-mode gate caught on 2026-12-22. */}
           <Button variant="ondark" size="md" href={enterprise.sales.cta.href ?? '#'}>
-            <svg class="psm-team-icon" viewBox={icons.comments.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.comments.path} /></svg>
+            <svg overflow="visible" class="psm-team-icon" viewBox={icons.comments.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.comments.path} /></svg>
             {enterprise.sales.cta.label}
           </Button>
         </div>
@@ -319,7 +319,7 @@ const faces = [
             <li>
               <a class:list={['psm-link', { 'psm-link--hot': c.hot }]} href={c.href ?? '#'}>
                 <span class="psm-ico" aria-hidden="true">
-                  <svg viewBox={icons[c.icon].viewBox} fill="currentColor"><path d={icons[c.icon].path} /></svg>
+                  <svg overflow="visible" viewBox={icons[c.icon].viewBox} fill="currentColor"><path d={icons[c.icon].path} /></svg>
                 </span>
                 {c.label}
               </a>

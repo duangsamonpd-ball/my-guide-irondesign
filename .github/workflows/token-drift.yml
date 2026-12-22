@@ -188,6 +188,15 @@ jobs:
       - name: Every CSS comment closes where it means to
         run: node scripts/check-css-comments.mjs
 
+      # Font Awesome 7 draws some glyphs past their viewBox and an inline <svg>
+      # clips to it: License Pricing's award lost its ribbon (2026-12-22). Every
+      # icon <svg> drawn from data must carry overflow="visible".
+      - name: Check the icon-overflow checker can fail
+        run: node scripts/check-icon-overflow.mjs --self-test
+
+      - name: No icon is cut off by its own viewBox
+        run: node scripts/check-icon-overflow.mjs
+
       # CI lists gates one by one, so a gate added to package.json alone ran only
       # on laptops — six did. This fails when `npm run check` and this file
       # disagree, which is the only way the list above stays complete.

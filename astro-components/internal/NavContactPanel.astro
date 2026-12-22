@@ -50,7 +50,7 @@ const { content = contactContent } = Astro.props;
           <li>
             <a class:list={['nvp-link nvcp-channel', { 'nvcp-hot': c.hot }]} href={c.href ?? '#'}>
               <span class={`nvcp-icon nvcp-tint--${c.tint}`} aria-hidden="true">
-                <svg viewBox={icons[c.icon].viewBox} fill="currentColor" class:list={['nvcp-glyph', { 'nvcp-glyph--brand': c.icon === 'whatsapp' }]}><path d={icons[c.icon].path} /></svg>
+                <svg overflow="visible" viewBox={icons[c.icon].viewBox} fill="currentColor" class:list={['nvcp-glyph', { 'nvcp-glyph--brand': c.icon === 'whatsapp' }]}><path d={icons[c.icon].path} /></svg>
               </span>
               {c.label}
             </a>
@@ -60,7 +60,7 @@ const { content = contactContent } = Astro.props;
     </div>
   </div>
   <p class="nvcp-address" data-part="column">
-    <svg class="nvcp-pin" viewBox={icons.locationDot.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.locationDot.path} /></svg>
+    <svg overflow="visible" class="nvcp-pin" viewBox={icons.locationDot.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.locationDot.path} /></svg>
     {content.address}
   </p>
 </NavPanel>

@@ -166,13 +166,13 @@ const INLINE_VIEWBOX = '2 2 16 16';
   {variant === 'filled' ? (
     <>
       <p class="notice-header">
-        <svg class="notice-icon" viewBox={icon.viewBox} fill="currentColor" aria-hidden="true"><path d={icon.path} /></svg>
+        <svg overflow="visible" class="notice-icon" viewBox={icon.viewBox} fill="currentColor" aria-hidden="true"><path d={icon.path} /></svg>
         <strong class="notice-title">{title}</strong>
       </p>
       <p class="notice-text">{text}</p>
     </>
   ) : (
-    <p class="notice-text"><svg class="notice-icon" viewBox={INLINE_VIEWBOX} fill="currentColor" aria-hidden="true"><path d={icon.path} /></svg> <strong>{title}:</strong> {text}</p>
+    <p class="notice-text"><svg overflow="visible" class="notice-icon" viewBox={INLINE_VIEWBOX} fill="currentColor" aria-hidden="true"><path d={icon.path} /></svg> <strong>{title}:</strong> {text}</p>
   )}
 </aside>
 

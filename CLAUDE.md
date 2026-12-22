@@ -266,6 +266,13 @@ the start.
   DECLARATION. Notice's `info` intent lost its fill and accent in both themes that
   way, with every gate green, until someone read the source.
   `check:css-comments` enforces it.
+- **An icon `<svg>` clips to its viewBox, and Font Awesome 7 draws past it.**
+  `awardSimple` runs from y −26 to 542 in a 0–512 box, so License Pricing
+  shipped without its ribbon and every gate was green; Figma draws the glyph
+  whole. Every `<svg>` whose `viewBox={…}` comes from data carries
+  `overflow="visible"` — `check:icon-overflow` enforces it and `--write` adds
+  it. Ask "is it cut" by painted pixels, not geometry bounds: two icons have
+  geometry past the box and paint nothing there.
 - **A diff against `HEAD` cannot see a fault that is already in `HEAD`.**
   `style-diff` answers "did this change", not "is this right" — an end-of-day
   review read "nothing renders differently" over that same broken Notice. When

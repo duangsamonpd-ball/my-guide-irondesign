@@ -60,7 +60,7 @@ const { content = licensingContent, basePath = 'assets' } = Astro.props;
           </li>
           <li>
             <a class="nvlp-prod" href={content.enterprise.href ?? '#'}>
-              <svg class="nvlp-glyph nvlp-ent" viewBox={icons.buildingsDuotone.viewBox} aria-hidden="true">
+              <svg overflow="visible" class="nvlp-glyph nvlp-ent" viewBox={icons.buildingsDuotone.viewBox} aria-hidden="true">
                 <path class="nvlp-ent-back" d={icons.buildingsDuotoneBack.path} />
                 <path d={icons.buildingsDuotone.path} />
               </svg>
@@ -71,7 +71,7 @@ const { content = licensingContent, basePath = 'assets' } = Astro.props;
         <div class="nvlp-pricing">
           <a class="nvlp-card-head" href={content.pricing.href ?? '#'}>
             {content.pricing.label}
-            <svg class="nvlp-arrow" viewBox={icons.arrowRight.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.arrowRight.path} /></svg>
+            <svg overflow="visible" class="nvlp-arrow" viewBox={icons.arrowRight.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.arrowRight.path} /></svg>
           </a>
           <ul class="nvlp-grid">
             {content.products.map((p) => (
@@ -88,7 +88,7 @@ const { content = licensingContent, basePath = 'assets' } = Astro.props;
       <p class="nvlp-help" data-part="help">
         <span>{content.help.prompt}</span>
         <TextLink href={content.help.link.href ?? '#'} size="sm">
-          <svg slot="icon" class="nvlp-help-icon" viewBox={icons.comments.viewBox} fill="currentColor"><path d={icons.comments.path} /></svg>
+          <svg overflow="visible" slot="icon" class="nvlp-help-icon" viewBox={icons.comments.viewBox} fill="currentColor"><path d={icons.comments.path} /></svg>
           {content.help.link.label}
         </TextLink>
       </p>

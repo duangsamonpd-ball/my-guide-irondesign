@@ -145,7 +145,7 @@ const titleIcon = isAction && title && icon ? icons[icon] : null;
       {title && (
         <span class:list={['tt-title', { 'has-icon': titleIcon }]}>
           {titleIcon && (
-            <span class="tt-title-icon"><svg viewBox={titleIcon.viewBox} fill="currentColor" aria-hidden="true"><path d={titleIcon.path}/></svg></span>
+            <span class="tt-title-icon"><svg overflow="visible" viewBox={titleIcon.viewBox} fill="currentColor" aria-hidden="true"><path d={titleIcon.path}/></svg></span>
           )}
           {title}
         </span>
@@ -157,7 +157,7 @@ const titleIcon = isAction && title && icon ? icons[icon] : null;
           {/* An icon, not a "→" character. Montserrat has no arrow glyph, so a
               bare one falls through the font stack to the system face and
               changes width — the same trap FormCard and Select hit. */}
-          <span class="tt-link-icon"><svg viewBox={icons.arrowRight.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.arrowRight.path}/></svg></span>
+          <span class="tt-link-icon"><svg overflow="visible" viewBox={icons.arrowRight.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.arrowRight.path}/></svg></span>
         </a>
       )}
     </span>

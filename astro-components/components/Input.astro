@@ -165,7 +165,7 @@ const describedBy = [descId, describedby].filter(Boolean).join(' ') || undefined
       is centred on its 16 slot, which puts it spacing-micro from the edge. */}
   <div class="relative flex items-center">
     {glyph && (
-      <svg class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox={glyph.viewBox} fill="currentColor" aria-hidden="true" data-part="icon"><path d={glyph.path} /></svg>
+      <svg overflow="visible" class="absolute left-sm size-[16px] text-text-muted pointer-events-none" viewBox={glyph.viewBox} fill="currentColor" aria-hidden="true" data-part="icon"><path d={glyph.path} /></svg>
     )}
     <input
       id={inputId}
@@ -196,12 +196,12 @@ const describedBy = [descId, describedby].filter(Boolean).join(' ') || undefined
         data-part="clear"
         hidden={!value || disabled}
       >
-        <svg class="size-[12px]" viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
+        <svg overflow="visible" class="size-[12px]" viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
       </button>
     )}
   </div>
   {error && errorMessage ? (
-    <span id={descId} class={fieldError}><svg class={fieldErrorIcon} viewBox={icons.circleExclamation.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.circleExclamation.path} /></svg>{errorMessage}</span>
+    <span id={descId} class={fieldError}><svg overflow="visible" class={fieldErrorIcon} viewBox={icons.circleExclamation.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.circleExclamation.path} /></svg>{errorMessage}</span>
   ) : hint ? (
     <span id={descId} class={fieldHint}>{hint}</span>
   ) : null}

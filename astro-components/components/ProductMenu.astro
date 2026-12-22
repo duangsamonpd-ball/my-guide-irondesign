@@ -313,7 +313,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
     {drawer && (
       <button type="button" class="pm-hash" aria-label="Iron Software menu" aria-haspopup={siteId ? 'dialog' : undefined} aria-expanded={siteId ? 'false' : undefined} aria-controls={siteId}>
         <Logo kind="mark" product="iron" size={24} label="" basePath={basePath} class="pm-hash-mark" />
-        <svg class="pm-hash-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>
+        <svg overflow="visible" class="pm-hash-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>
       </button>
     )}
     <a class="pm-brand" href={productHref}>
@@ -321,7 +321,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
       <span class="pm-name"><b>IRON</b><span class="pm-name-hl" style={`--pm-accent:${nameAccent}`}>{productName}</span></span>
       {runtime && <span class="pm-runtime">{runtime}</span>}
       {hasTrailingIcon && (
-        <svg class="pm-caret" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path}/></svg>
+        <svg overflow="visible" class="pm-caret" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path}/></svg>
       )}
     </a>
 
@@ -340,7 +340,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
               <a class:list={['pm-item', { 'is-active': it.active }]} href={it.href ?? '#'} aria-current={it.active ? 'page' : undefined}>
                 {it.label}
                 {(it.caret ?? !it.active) && (
-                  <svg class="pm-caret" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path}/></svg>
+                  <svg overflow="visible" class="pm-caret" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path}/></svg>
                 )}
               </a>
             )}
@@ -352,7 +352,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
         <div class="pm-utils">
           {showSearch && (
             <button class="pm-util" type="button" aria-label={searchLabel}>
-              <svg viewBox={icons.magnifyingGlass.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.magnifyingGlass.path}/></svg>
+              <svg overflow="visible" viewBox={icons.magnifyingGlass.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.magnifyingGlass.path}/></svg>
             </button>
           )}
           {showAskAi && (
@@ -404,7 +404,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
           in `.pm-center`, which the phone bar never shows. */}
       {drawer && showSearch && (
         <button class="pm-psearch" type="button" aria-label={searchLabel} aria-haspopup={searchId ? 'dialog' : undefined} aria-expanded={searchId ? 'false' : undefined} aria-controls={searchId}>
-          <svg viewBox={icons.magnifyingGlass.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.magnifyingGlass.path}/></svg>
+          <svg overflow="visible" viewBox={icons.magnifyingGlass.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.magnifyingGlass.path}/></svg>
         </button>
       )}
       {/* Ask AI (Ball-Designer `4778:2022`, #24): the same search sheet, opened
@@ -414,13 +414,13 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
           one that puts the button on the bar. */}
       {drawer && showSearch && searchId && (
         <button class="pm-pask" type="button" aria-label="Ask AI" aria-haspopup="dialog" aria-expanded="false" aria-controls={searchId}>
-          <svg viewBox={icons.sparkles.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.sparkles.path}/></svg>
+          <svg overflow="visible" viewBox={icons.sparkles.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.sparkles.path}/></svg>
         </button>
       )}
       {items.length > 0 && (
         <button type="button" class="pm-burger" aria-expanded="false" aria-controls={drawer ? drawerId : menuId} aria-label="Product menu">
-          <svg class="pm-burger-icon" viewBox={icons.bars.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.bars.path}/></svg>
-          {drawer && <svg class="pm-burger-icon pm-burger-x" viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path}/></svg>}
+          <svg overflow="visible" class="pm-burger-icon" viewBox={icons.bars.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.bars.path}/></svg>
+          {drawer && <svg overflow="visible" class="pm-burger-icon pm-burger-x" viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path}/></svg>}
         </button>
       )}
     </div>
@@ -450,7 +450,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
         {subLead && (
           <>
             <a class="pm-chip is-active" href={subLead.href ?? '#'} aria-current="page">
-              <svg viewBox={icons.graduationCap.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.graduationCap.path}/></svg>
+              <svg overflow="visible" viewBox={icons.graduationCap.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.graduationCap.path}/></svg>
             {subLead.label}
             </a>
             <span class="pm-div" aria-hidden="true"></span>
@@ -460,7 +460,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
           {subItems.map((s) => (
             <li>
               <a class="pm-chip" href={s.href ?? '#'}>
-                <svg viewBox={icons.graduationCap.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.graduationCap.path}/></svg>
+                <svg overflow="visible" viewBox={icons.graduationCap.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.graduationCap.path}/></svg>
                 {s.label}
               </a>
             </li>
@@ -473,7 +473,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
               {subItemsTrailing.map((s) => (
                 <li>
                   <a class="pm-chip" href={s.href ?? '#'}>
-                    <svg viewBox={icons.graduationCap.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.graduationCap.path}/></svg>
+                    <svg overflow="visible" viewBox={icons.graduationCap.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.graduationCap.path}/></svg>
                     {s.label}
                   </a>
                 </li>

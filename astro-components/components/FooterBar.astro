@@ -459,13 +459,13 @@ if (freeTools) {
           {item.caret && hasPanel ? (
             <button type="button" class="fb-menu-link fb-tools-trigger" aria-expanded={toolsOpen ? 'true' : 'false'} aria-controls={panelId}>
               {item.label}
-              <svg class="fb-caret" viewBox={CARET_VB} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+              <svg overflow="visible" class="fb-caret" viewBox={CARET_VB} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
             </button>
           ) : (
             <a class="fb-menu-link" href={item.href ?? '#'}>
               {item.label}
               {item.caret && (
-                <svg class="fb-caret" viewBox={CARET_VB} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+                <svg overflow="visible" class="fb-caret" viewBox={CARET_VB} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
               )}
             </a>
           )}
@@ -485,7 +485,7 @@ if (freeTools) {
               <div class="fb-tools-group" style={`--i:${gi}`}>
                 <p class="fb-tools-title">
                   {group.icon && (
-                    <svg class="fb-tools-title-icon" viewBox={icons[group.icon].viewBox} fill="currentColor" aria-hidden="true"><path d={icons[group.icon].path} /></svg>
+                    <svg overflow="visible" class="fb-tools-title-icon" viewBox={icons[group.icon].viewBox} fill="currentColor" aria-hidden="true"><path d={icons[group.icon].path} /></svg>
                   )}
                   {group.title}
                 </p>
@@ -501,7 +501,7 @@ if (freeTools) {
               </div>
             ))}
             <button type="button" class="fb-tools-close" style={`--i:${toolGroups.length}`} aria-label={closeToolsLabel}>
-              <svg viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
+              <svg overflow="visible" viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
             </button>
           </div>
         </div>

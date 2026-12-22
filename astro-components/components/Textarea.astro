@@ -133,7 +133,7 @@ const sizing = rows === undefined ? 'h-[98px]' : '';
     aria-describedby={descId}
   >{value}</textarea>
   {error && errorMessage ? (
-    <span id={descId} class={fieldError}><svg class={fieldErrorIcon} viewBox={icons.circleExclamation.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.circleExclamation.path} /></svg>{errorMessage}</span>
+    <span id={descId} class={fieldError}><svg overflow="visible" class={fieldErrorIcon} viewBox={icons.circleExclamation.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.circleExclamation.path} /></svg>{errorMessage}</span>
   ) : hint ? (
     <span id={descId} class={fieldHint}>{hint}</span>
   ) : null}

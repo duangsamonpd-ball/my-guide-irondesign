@@ -23,7 +23,7 @@ const glyph = row.icon !== 'nuget' && row.icon !== 'windows' ? icons[row.icon] :
 
 <a class:list={['mnp-row', { 'mnp-row--nested': nested }]} href={row.href ?? '#'} data-row>
   <span class="mnp-icon" aria-hidden="true">
-    {glyph && <svg viewBox={glyph.viewBox} fill="currentColor"><path d={glyph.path} /></svg>}
+    {glyph && <svg overflow="visible" viewBox={glyph.viewBox} fill="currentColor"><path d={glyph.path} /></svg>}
     {row.icon === 'nuget' && (
       <svg class="mnp-mark" viewBox="0 0 24 24" fill="currentColor">
         <path d="M5.39683 6.79363C6.16827 6.79363 6.79365 6.16826 6.79365 5.39682C6.79365 4.62538 6.16827 4 5.39683 4C4.62538 4 4 4.62538 4 5.39682C4 6.16826 4.62538 6.79363 5.39683 6.79363Z" />
@@ -39,7 +39,7 @@ const glyph = row.icon !== 'nuget' && row.icon !== 'windows' ? icons[row.icon] :
   <span class="mnp-label">{row.label}</span>
   {row.external && (
     <span class="mnp-ext" aria-hidden="true">
-      <svg viewBox={icons.squareArrowUpRight.viewBox} fill="currentColor"><path d={icons.squareArrowUpRight.path} /></svg>
+      <svg overflow="visible" viewBox={icons.squareArrowUpRight.viewBox} fill="currentColor"><path d={icons.squareArrowUpRight.path} /></svg>
     </span>
   )}
 </a>

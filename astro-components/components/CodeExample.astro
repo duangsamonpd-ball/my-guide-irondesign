@@ -187,12 +187,12 @@ const hasFooter = showFooter && installCommand !== '';
     <div class="cex-head" data-part="header">
       <div class="cex-titlegroup">
         <Heading class="cex-title" id={`${uid}-title`}>
-          <svg class="cex-logo" viewBox={icons.visualStudio.viewBox} aria-hidden="true"><path d={icons.visualStudio.path} fill="currentColor" /></svg>
+          <svg overflow="visible" class="cex-logo" viewBox={icons.visualStudio.viewBox} aria-hidden="true"><path d={icons.visualStudio.path} fill="currentColor" /></svg>
           {title}
         </Heading>
         {demoLabel && (
           <a class="cex-demo" href={demoHref} data-part="demo">
-            <svg class="cex-play" viewBox={icons.play.viewBox} aria-hidden="true"><path d={icons.play.path} fill="currentColor" fill-rule="evenodd" /></svg>
+            <svg overflow="visible" class="cex-play" viewBox={icons.play.viewBox} aria-hidden="true"><path d={icons.play.path} fill="currentColor" fill-rule="evenodd" /></svg>
             {demoLabel}
           </a>
         )}
@@ -200,7 +200,7 @@ const hasFooter = showFooter && installCommand !== '';
       {allLabel && (
         <a class="cex-all" href={allHref} data-part="all">
           {allLabel}
-          <svg class="cex-chevron" viewBox={icons.chevronRight.viewBox} aria-hidden="true"><path d={icons.chevronRight.path} fill="currentColor" /></svg>
+          <svg overflow="visible" class="cex-chevron" viewBox={icons.chevronRight.viewBox} aria-hidden="true"><path d={icons.chevronRight.path} fill="currentColor" /></svg>
         </a>
       )}
     </div>
@@ -223,12 +223,12 @@ const hasFooter = showFooter && installCommand !== '';
       </div>
       <div class="cex-actions">
         <button type="button" class="cex-icon-btn" data-cex-copy aria-label="Copy code">
-          <svg class="cex-icon-copy" viewBox={icons.copyCode.viewBox} width="23" height="24" aria-hidden="true"><path d={icons.copyCode.path} fill="currentColor" fill-rule="evenodd" /></svg>
-          <svg class="cex-icon-check" viewBox={icons.checkRegular.viewBox} width="24" height="24" aria-hidden="true"><path d={icons.checkRegular.path} fill="currentColor" /></svg>
+          <svg overflow="visible" class="cex-icon-copy" viewBox={icons.copyCode.viewBox} width="23" height="24" aria-hidden="true"><path d={icons.copyCode.path} fill="currentColor" fill-rule="evenodd" /></svg>
+          <svg overflow="visible" class="cex-icon-check" viewBox={icons.checkRegular.viewBox} width="24" height="24" aria-hidden="true"><path d={icons.checkRegular.path} fill="currentColor" /></svg>
         </button>
         <button type="button" class="cex-icon-btn" data-cex-full aria-label="Full screen" aria-haspopup="dialog">
-          <svg class="cex-icon-expand" viewBox={icons.expand.viewBox} width="24" height="24" aria-hidden="true"><path d={icons.expand.path} fill="currentColor" fill-rule="evenodd" /></svg>
-          <svg class="cex-icon-compress" viewBox={icons.compress.viewBox} width="24" height="24" aria-hidden="true"><path d={icons.compress.path} fill="currentColor" /></svg>
+          <svg overflow="visible" class="cex-icon-expand" viewBox={icons.expand.viewBox} width="24" height="24" aria-hidden="true"><path d={icons.expand.path} fill="currentColor" fill-rule="evenodd" /></svg>
+          <svg overflow="visible" class="cex-icon-compress" viewBox={icons.compress.viewBox} width="24" height="24" aria-hidden="true"><path d={icons.compress.path} fill="currentColor" /></svg>
         </button>
       </div>
     </div>
@@ -254,7 +254,7 @@ const hasFooter = showFooter && installCommand !== '';
         {downloads && (
           <span class="cex-badge">
             <span class="cex-badge-label">
-              <svg viewBox={icons.nugetBadge.viewBox} aria-hidden="true"><path d={icons.nugetBadge.path} fill="currentColor" fill-rule="evenodd" /></svg>
+              <svg overflow="visible" viewBox={icons.nugetBadge.viewBox} aria-hidden="true"><path d={icons.nugetBadge.path} fill="currentColor" fill-rule="evenodd" /></svg>
               Downloads
             </span>
             <span class="cex-badge-count">{downloads}</span>
@@ -266,7 +266,7 @@ const hasFooter = showFooter && installCommand !== '';
           the DS Tooltip at `left`: centred above, it hung 69px past the card. */}
       <Tooltip class="cex-tip" body={copyTip} placement="left" fit focusable={false}>
         <button type="button" class="cex-copy-install" data-cex-copy-install aria-label="Copy install command">
-          <svg class="cex-icon-copy" viewBox={icons.copyInstall.viewBox} aria-hidden="true"><path d={icons.copyInstall.path} fill="currentColor" fill-rule="evenodd" /></svg>
+          <svg overflow="visible" class="cex-icon-copy" viewBox={icons.copyInstall.viewBox} aria-hidden="true"><path d={icons.copyInstall.path} fill="currentColor" fill-rule="evenodd" /></svg>
           <svg class="cex-icon-check" viewBox="-96 -64 640 640" aria-hidden="true"><path d={icons.check.path} fill="currentColor" /></svg>
         </button>
       </Tooltip>

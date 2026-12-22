@@ -164,13 +164,13 @@ const slotted = await Promise.all(
                 <li>
                   <a href={link.href ?? '#'} class:list={['pfm-link', link.tone === 'primary' && 'pfm-link--primary']} data-part={link.tone === 'primary' ? 'tone-primary' : undefined}>
                     {link.icon && (
-                      <svg class="pfm-icon" viewBox={icons[GLYPH[link.icon]].viewBox} aria-hidden="true">
+                      <svg overflow="visible" class="pfm-icon" viewBox={icons[GLYPH[link.icon]].viewBox} aria-hidden="true">
                         <path d={icons[GLYPH[link.icon]].path} fill="currentColor" fill-rule="evenodd" />
                       </svg>
                     )}
                     <span>{link.label}</span>
                     {link.caret && (
-                      <svg class="pfm-caret" viewBox={caret.viewBox} aria-hidden="true">
+                      <svg overflow="visible" class="pfm-caret" viewBox={caret.viewBox} aria-hidden="true">
                         <path d={caret.path} fill="currentColor" />
                       </svg>
                     )}

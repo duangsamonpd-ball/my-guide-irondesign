@@ -256,7 +256,7 @@ const RADIUS = { sm: 'rounded-sm', md: 'rounded-md', lg: 'rounded-md' } as const
       {hasLabel && <span id={labelId} class={choiceLabel}>{hasSlot ? <slot /> : label}</span>}
       {hasLabel && description && <span id={descTextId} class={choiceDesc}>{description}</span>}
       {errId && (
-        <span id={errId} class={fieldError}><svg class={fieldErrorIcon} viewBox={icons.circleExclamation.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.circleExclamation.path} /></svg>{errorMessage}</span>
+        <span id={errId} class={fieldError}><svg overflow="visible" class={fieldErrorIcon} viewBox={icons.circleExclamation.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.circleExclamation.path} /></svg>{errorMessage}</span>
       )}
     </span>
   )}

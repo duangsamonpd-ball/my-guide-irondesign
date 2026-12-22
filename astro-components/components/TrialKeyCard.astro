@@ -76,7 +76,7 @@ const hintId = hint ? `${uid}-hint` : undefined;
 ---
 
 <form class:list={['bg-bg-base border border-border rounded-2xl py-[40px] px-[32px] flex flex-col items-center gap-[20px] max-w-[420px] text-center', className]} action={action} method={method} aria-labelledby={`${uid}-title`}>
-  <span class="size-[64px] rounded-full flex items-center justify-center text-secondary bg-[color-mix(in_srgb,var(--color-secondary)_10%,transparent)]"><svg class="size-[28px]" viewBox={icons[icon].viewBox} fill="currentColor" aria-hidden="true"><path d={icons[icon].path} /></svg></span>
+  <span class="size-[64px] rounded-full flex items-center justify-center text-secondary bg-[color-mix(in_srgb,var(--color-secondary)_10%,transparent)]"><svg overflow="visible" class="size-[28px]" viewBox={icons[icon].viewBox} fill="currentColor" aria-hidden="true"><path d={icons[icon].path} /></svg></span>
   {/* The spaces are `{' '}` expressions, not literal text. Under a dynamic <Tag>
       Astro drops a whitespace-only text node that sits between an expression and
       an element, so `{headingPrefix} <b>` rendered as "Get your free30-day Trial
@@ -104,7 +104,7 @@ const hintId = hint ? `${uid}-hint` : undefined;
     />
     {hint && <span class="text-caption leading-caption text-text-support" id={hintId}>{hint}</span>}
   </div>
-  <button type="submit" class="w-full h-[var(--size-btn-lg)] border-0 rounded-full bg-primary text-primary-on font-sans text-btn-lg font-btn-lg leading-btn-lg cursor-pointer inline-flex items-center justify-center gap-[8px] transition-[background-color] duration-[var(--duration-fast)] hover:bg-primary-hover">{submitLabel} {submitIcon && <svg class="size-[14px]" viewBox={icons[submitIcon].viewBox} fill="currentColor" aria-hidden="true"><path d={icons[submitIcon].path} /></svg>}</button>
+  <button type="submit" class="w-full h-[var(--size-btn-lg)] border-0 rounded-full bg-primary text-primary-on font-sans text-btn-lg font-btn-lg leading-btn-lg cursor-pointer inline-flex items-center justify-center gap-[8px] transition-[background-color] duration-[var(--duration-fast)] hover:bg-primary-hover">{submitLabel} {submitIcon && <svg overflow="visible" class="size-[14px]" viewBox={icons[submitIcon].viewBox} fill="currentColor" aria-hidden="true"><path d={icons[submitIcon].path} /></svg>}</button>
   {footerNotes.length > 0 && (
     <ul class="flex items-center justify-center gap-[12px] text-caption-sm font-caption-sm leading-caption-sm tracking-caption-sm text-text-support flex-wrap m-0 list-none p-0">
       {footerNotes.map((note, i) => (

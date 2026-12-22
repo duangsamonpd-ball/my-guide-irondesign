@@ -63,7 +63,7 @@ const iconKey = hasFile ? 'check' : error ? 'warning' : 'upload';
 <label class:list={['dropzone', { error, 'has-file': hasFile, 'is-disabled': disabled }, className]}>
   <input type="file" name={name} accept={accept} disabled={disabled} class="dropzone-input" />
   <div class="dropzone-left">
-    <span class="dropzone-icon"><svg viewBox={icons[iconKey].viewBox} fill="currentColor" aria-hidden="true"><path d={icons[iconKey].path} /></svg></span>
+    <span class="dropzone-icon"><svg overflow="visible" viewBox={icons[iconKey].viewBox} fill="currentColor" aria-hidden="true"><path d={icons[iconKey].path} /></svg></span>
     <div class="dropzone-text">
       {hasFile ? (
         <div class="title">{fileName}</div>
@@ -79,7 +79,7 @@ const iconKey = hasFile ? 'check' : error ? 'warning' : 'upload';
       {hasFile && fileSize ? (
         <span class="size-label">{fileSize}</span>
       ) : (
-        <span class="link">{linkText}<svg class="link-arrow" viewBox={sharedIcons.arrowRight.viewBox} fill="currentColor" aria-hidden="true"><path d={sharedIcons.arrowRight.path} /></svg></span>
+        <span class="link">{linkText}<svg overflow="visible" class="link-arrow" viewBox={sharedIcons.arrowRight.viewBox} fill="currentColor" aria-hidden="true"><path d={sharedIcons.arrowRight.path} /></svg></span>
       )}
     </div>
   </div>

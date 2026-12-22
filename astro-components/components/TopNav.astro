@@ -391,7 +391,7 @@ const siteContact: ContactContent | undefined = chatHref
               ) : (
                 <a class="tn-item" href={it.href ?? '#'}>
                   {it.label}
-                  {(it.caret ?? true) && <svg class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
+                  {(it.caret ?? true) && <svg overflow="visible" class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
                 </a>
               )}
             </li>
@@ -412,7 +412,7 @@ const siteContact: ContactContent | undefined = chatHref
             <li class="tn-menu-extra">
               <a class="tn-item" href={contact.href ?? '#'}>
                 {contact.label}
-                {(contact.caret ?? true) && <svg class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
+                {(contact.caret ?? true) && <svg overflow="visible" class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
               </a>
             </li>
           )}
@@ -439,7 +439,7 @@ const siteContact: ContactContent | undefined = chatHref
       {contact && (
         <a class="tn-item" href={contact.href ?? '#'}>
           {contact.label}
-          {(contact.caret ?? true) && <svg class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
+          {(contact.caret ?? true) && <svg overflow="visible" class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
         </a>
       )}
 
@@ -470,7 +470,7 @@ const siteContact: ContactContent | undefined = chatHref
           ) : (
             <a class="tn-item" href={language.href ?? '#'}>
               {language.label}
-              {(language.caret ?? true) && <svg class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
+              {(language.caret ?? true) && <svg overflow="visible" class="tn-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>}
             </a>
           )}
         </span>
@@ -485,7 +485,7 @@ const siteContact: ContactContent | undefined = chatHref
           them past their own text instead of overflowing). */}
       {items.length > 0 && (
         <button type="button" class="tn-burger" aria-expanded="false" aria-controls={menuId} aria-label="Corporate menu" data-site={siteId}>
-          <svg class="tn-burger-icon" viewBox={icons.bars.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.bars.path}/></svg>
+          <svg overflow="visible" class="tn-burger-icon" viewBox={icons.bars.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.bars.path}/></svg>
         </button>
       )}
     </div>

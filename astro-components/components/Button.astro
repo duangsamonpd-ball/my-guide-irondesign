@@ -289,6 +289,6 @@ const Tag = href ? 'a' : 'button';
   aria-disabled={href && disabled ? 'true' : undefined}
 >
   <slot />
-  {arrow && <svg class={ARROW} viewBox={icons.arrowRight.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.arrowRight.path} /></svg>}
+  {arrow && <svg overflow="visible" class={ARROW} viewBox={icons.arrowRight.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.arrowRight.path} /></svg>}
 </Tag>
 

@@ -91,18 +91,18 @@ const askId = `${inputId}-ask`;
   <header class="pss-head">
     <h2 class="pss-title" data-title-search={`Search ${name}`} data-title-ask={`Ask AI about ${name}`}>{startAsk ? `Ask AI about ${name}` : `Search ${name}`}</h2>
     <button type="button" class="pss-close" aria-label="Close search" data-pm-close>
-      <svg viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
+      <svg overflow="visible" viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
     </button>
   </header>
 
   {askOn && (
     <div class="pss-tabs" role="tablist" aria-label="Search or ask">
       <button type="button" role="tab" class="pss-tab" id={tabSearch} aria-controls={paneSearch} aria-selected={startAsk ? 'false' : 'true'} tabindex={startAsk ? '-1' : undefined} data-mode="search">
-        <svg viewBox={icons.magnifyingGlass.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.magnifyingGlass.path} /></svg>
+        <svg overflow="visible" viewBox={icons.magnifyingGlass.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.magnifyingGlass.path} /></svg>
         Search
       </button>
       <button type="button" role="tab" class="pss-tab" id={tabAsk} aria-controls={paneAsk} aria-selected={startAsk ? 'true' : 'false'} tabindex={startAsk ? undefined : '-1'} data-mode="ask">
-        <svg viewBox={icons.sparkles.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.sparkles.path} /></svg>
+        <svg overflow="visible" viewBox={icons.sparkles.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.sparkles.path} /></svg>
         Ask AI
       </button>
     </div>
@@ -135,7 +135,7 @@ const askId = `${inputId}-ask`;
         <p class="pss-none pss-try" hidden>
           Didn’t find what you were looking for?
           <button type="button" class="pss-try-btn">
-            <svg viewBox={icons.sparkles.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.sparkles.path} /></svg>
+            <svg overflow="visible" viewBox={icons.sparkles.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.sparkles.path} /></svg>
             Try asking AI
           </button>
         </p>
@@ -161,7 +161,7 @@ const askId = `${inputId}-ask`;
           <Input id={askId} type="text" label={`Ask AI about ${name}`} hideLabel icon="sparkles" clearable clearLabel="Clear question" placeholder="Ask a question" autocomplete="off" />
         </div>
         <button type="submit" class="pss-ask-go" aria-label="Ask">
-          <svg viewBox={icons.arrowRight.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.arrowRight.path} /></svg>
+          <svg overflow="visible" viewBox={icons.arrowRight.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.arrowRight.path} /></svg>
         </button>
       </form>
       <div class="pss-scroll">

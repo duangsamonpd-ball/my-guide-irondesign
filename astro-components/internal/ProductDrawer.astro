@@ -72,7 +72,7 @@ const name = `Iron${productName.charAt(0)}${productName.slice(1).toLowerCase()}`
     <div class="mdr-plats" role="group" aria-label="Platform">
       {platforms.map((p, i) => (
         <button type="button" class="mdr-plat" aria-pressed={i === 0 ? 'true' : 'false'} data-plat={p}>
-          <svg class="mdr-plat-tick" viewBox={icons.check.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.check.path} /></svg>
+          <svg overflow="visible" class="mdr-plat-tick" viewBox={icons.check.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.check.path} /></svg>
           {p}
         </button>
       ))}
@@ -95,12 +95,12 @@ const name = `Iron${productName.charAt(0)}${productName.slice(1).toLowerCase()}`
                   <svg class="mdr-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true" set:html={phoneIcons[g.icon]} />
                 ) : (
                   <span class="mdr-ico" aria-hidden="true">
-                    <svg class="mdr-fa" viewBox={icons.bookOpenCover.viewBox} fill="currentColor"><path d={icons.bookOpenCover.path} /></svg>
+                    <svg overflow="visible" class="mdr-fa" viewBox={icons.bookOpenCover.viewBox} fill="currentColor"><path d={icons.bookOpenCover.path} /></svg>
                   </span>
                 )}
                 {g.label}
               </span>
-              <svg class="mdr-chev" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+              <svg overflow="visible" class="mdr-chev" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
             </summary>
             <ul class:list={['mdr-kids', { 'mdr-kids--2': g.cols === 2 }]}>
               {g.rows.map((row) => (
