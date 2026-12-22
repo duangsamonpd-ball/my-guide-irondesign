@@ -2595,6 +2595,7 @@ ${fontFaces}
     letter-spacing: 0.02em;
   }
   .psm-brand b { font-weight: var(--fw-btn-lg); }
+  .psm-brand:hover span { color: var(--color-primary); }
   .psm-mark { width: 20px; height: 17px; }
   .psm-back {
     justify-self: start;
@@ -2775,16 +2776,23 @@ ${fontFaces}
     color: var(--neutral-300);
   }
   .psm-cta-link { font-weight: var(--fw-btn-lg); color: var(--color-text-on-dark-heading); }
-  .psm-team {
+  .psm-link--cta { min-height: 44px; font-weight: var(--fw-btn-lg); color: var(--iron-pink-400); }
+  .psm-label--link { display: block; text-decoration: none; }
+  .psm-label--link:hover { color: var(--color-text-on-dark-heading); }
+  .psm-help { padding-top: var(--spacing-xs); }
+  .psm-address { font-style: normal; }
+  .psm-donate {
     display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
-    margin: var(--spacing-sm) var(--spacing-xl) 0;
-    padding: var(--spacing-md);
-    border: var(--border-width-1) solid var(--neutral-700);
-    border-radius: var(--rounded-xl);
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin: 0;
+    padding: var(--spacing-md) var(--spacing-xl) 0;
+    font-size: var(--font-size-xs);
+    font-weight: var(--fw-label);
+    color: var(--color-text-on-dark-heading);
   }
-  .psm-team-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-xs) var(--spacing-md); }
+  .psm-donate img { width: 66px; height: 28px; flex-shrink: 0; }
+  .psm-team-body { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-lg); padding: var(--spacing-sm) var(--spacing-xl) var(--spacing-xs); }
   .psm-faces { display: flex; list-style: none; margin: 0; padding: 0; }
   .psm-face {
     position: relative;
@@ -2795,11 +2803,13 @@ ${fontFaces}
     overflow: hidden;
     background: linear-gradient(to bottom, var(--iron-blue-200), var(--slate-200));
   }
-  .psm-face + .psm-face { margin-left: calc(-1 * var(--spacing-micro)); }
-  .psm-face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: var(--border-width-1) solid var(--color-text-on-dark-heading); }
+  .psm-face + .psm-face { margin-left: -6px; }
+  .psm-face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: var(--border-width-2) solid var(--neutral-900); }
   .psm-face-img { position: absolute; max-width: none; object-fit: cover; }
-  .psm-team-status { font-size: var(--font-size-sm); font-weight: var(--fw-btn-lg); color: var(--color-accent-2); }
-  .psm-team-btn { width: 100%; justify-content: center; }
+  .psm-team-msg { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-micro); margin: 0; text-align: center; }
+  .psm-team-title { font-size: var(--font-size-base); font-weight: var(--fw-btn-lg); line-height: var(--leading-7); color: var(--color-text-on-dark-heading); }
+  .psm-team-sub { font-size: var(--font-size-nav-sub); font-weight: var(--fw-nav-sub); line-height: var(--line-height-nav-sub); color: var(--color-text-on-dark-body); }
+  .psm-team-icon { width: 14px; height: 14px; flex-shrink: 0; }
   .psm-row:hover,
   .psm-link:hover,
   .psm-prod:hover,

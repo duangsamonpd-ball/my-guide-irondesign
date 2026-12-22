@@ -898,7 +898,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
               <style>@font-face{font-family:'Nav Lang JP';font-weight:600;font-display:swap;src:url('assets/nav-lang-jp-600.woff2') format('woff2')}@font-face{font-family:'Nav Lang KR';font-weight:600;font-display:swap;src:url('assets/nav-lang-kr-600.woff2') format('woff2')}@font-face{font-family:'Nav Lang SC';font-weight:600;font-display:swap;src:url('assets/nav-lang-sc-600.woff2') format('woff2')}@font-face{font-family:'Nav Lang TC';font-weight:600;font-display:swap;src:url('assets/nav-lang-tc-600.woff2') format('woff2')}</style>
               <div class="psm" data-level="root">
                 <header class="psm-head">
-                  <a class="psm-brand" href="#" data-show="root">
+                  <a class="psm-brand" href="/" aria-label="Iron Software home" data-show="root">
                     <svg class="psm-mark" viewBox="0 0 16.0002 13.3333" fill="currentColor" aria-hidden="true">
                       <path d="M6.60254 7.74121L5.10417 13.3333H2.41781L3.22152 10.3335L0 10.3338L0.695313 7.7391L6.60254 7.74121Z"></path>
                       <path d="M14.0353 10.3328H10.8177L10.0169 13.3333H7.33089L8.82927 7.74121L14.7303 7.73812L14.0353 10.3328Z"></path>
@@ -1022,6 +1022,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                       </span>
                       <svg class="psm-chev psm-chev--fwd" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
                     </a>
+                    <a class="psm-link psm-link--cta" href="#">Save 70% with Iron Suite</a>
                     <section class="psm-group" aria-label="Document Editing">
                       <p class="psm-label">Document Editing</p>
                       <ul class="psm-list">
@@ -1088,6 +1089,10 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         </li>
                       </ul>
                     </section>
+                    <p class="psm-donate">
+                      Every Iron Suite Donates
+                      <img src="assets/nav-one-percent.png" alt="1% for the Planet" width="66" height="28" loading="lazy">
+                    </p>
                     <section class="psm-group" aria-label="Free Tools">
                       <p class="psm-label">Free Tools</p>
                       <ul class="psm-list">
@@ -1107,7 +1112,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         </li>
                         <li>
                           <a class="psm-prod" href="#">
-                            <span class="psm-pname"><b>IRON</b><span class="psm-acc--accent-1">SECUREDOC</span></span>
+                            <span class="psm-pname"><b>IRON</b><b class="psm-acc--accent-1">SECURE</b><span class="psm-acc--accent-1">DOC</span></span>
                             <span class="psm-pdesc">PDF Security &amp; Compliance</span>
                           </a>
                         </li>
@@ -1119,8 +1124,9 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         <li><a class="psm-link" href="#">Licensing Options</a></li><li><a class="psm-link" href="#">Purchasing Guide</a></li><li><a class="psm-link" href="#">Trust Center</a></li><li><a class="psm-link" href="#">Privacy Info</a></li>
                       </ul>
                     </section>
-                    <section class="psm-team" aria-label="Contact Sales">
-                      <div class="psm-team-row">
+                    <section class="psm-group psm-team" aria-label="Contact Sales">
+                      <p class="psm-label">Contact Sales</p>
+                      <div class="psm-team-body">
                         <ul class="psm-faces" aria-label="Our sales team">
                           <li class="psm-face">
                             <img class="psm-face-img" src="assets/nav-sales-face-1.png" alt="" style="left:-18.37px; top:-12.65px; width:75.83px; height:75.83px; rotate:-4.22deg" loading="lazy">
@@ -1132,11 +1138,15 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                             <img class="psm-face-img" src="assets/nav-sales-face-4.png" alt="" style="left:-19px; top:-10px; width:88px; height:84px" loading="lazy">
                           </li>
                         </ul>
-                        <span class="psm-team-status">Online 24/5</span>
+                        <p class="psm-team-msg">
+                          <span class="psm-team-title">Talk to our experts</span>
+                          <span class="psm-team-sub">Online 24/5</span>
+                        </p>
+                        <a href="#" class="cursor-pointer inline-flex items-center justify-center font-sans no-underline border-solid outline-none rounded-full transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none whitespace-nowrap h-[var(--size-btn-md)] border-[length:var(--border-width-2)] px-[calc(var(--spacing-xl)-var(--border-width-2))] gap-xs text-btn font-btn leading-btn tracking-[0] bg-[var(--ondark-tint)] text-primary-on border-[var(--ondark-border)] backdrop-blur-xs hover:bg-[var(--ondark-tint-hover)] hover:border-[var(--ondark-border-hover)] focus-visible:bg-[var(--ondark-tint-hover)] focus-visible:border-[var(--ondark-border-hover)] focus-visible:shadow-[var(--focus-ring-blue)]">
+                          <svg class="psm-team-icon" viewBox="0 0 576 512" fill="currentColor" aria-hidden="true"><path d="M384 144c0 97.2-86 176-192 176-26.7 0-52.1-5-75.2-14L35.2 349.2c-9.3 4.9-20.7 3.2-28.2-4.2s-9.2-18.9-4.2-28.2l35.6-67.2C14.3 220.2 0 183.6 0 144 0 46.8 86-32 192-32S384 46.8 384 144zm0 368c-94.1 0-172.4-62.1-188.8-144 120-1.5 224.3-86.9 235.8-202.7 83.3 19.2 145 88.3 145 170.7 0 39.6-14.3 76.2-38.4 105.6l35.6 67.2c4.9 9.3 3.2 20.7-4.2 28.2s-18.9 9.2-28.2 4.2L459.2 498c-23.1 9-48.5 14-75.2 14z"></path></svg>
+                          Contact Sales
+                        </a>
                       </div>
-                      <a href="#" class="cursor-pointer inline-flex items-center justify-center font-sans no-underline border-solid outline-none rounded-full transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none whitespace-nowrap h-[var(--size-btn-md)] border-[length:var(--border-width-2)] px-[calc(var(--spacing-xl)-var(--border-width-2))] gap-xs text-btn font-btn leading-btn tracking-[0] bg-button-secondary text-primary-on border-transparent hover:bg-button-secondary-hover focus-visible:shadow-[var(--focus-ring-blue)] psm-team-btn">
-                        Contact Sales
-                      </a>
                     </section>
                     <div class="psm-cta">
                       <span>Building for Enterprise?</span>
@@ -1151,10 +1161,11 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                       </ul>
                     </section>
                     <section class="psm-group" aria-label="Pricing by Product">
-                      <p class="psm-label">Pricing by Product</p>
+                      <a class="psm-label psm-label--link" href="#">Pricing by Product</a>
                       <ul class="psm-list psm-list--2">
                         <li><a class="psm-link" href="#">IronPDF</a></li><li><a class="psm-link" href="#">IronWord</a></li><li><a class="psm-link" href="#">IronXL</a></li><li><a class="psm-link" href="#">IronPPT</a></li><li><a class="psm-link" href="#">IronOCR</a></li><li><a class="psm-link" href="#">IronBarcode</a></li><li><a class="psm-link" href="#">IronQR</a></li><li><a class="psm-link" href="#">IronZIP</a></li><li><a class="psm-link" href="#">IronPrint</a></li><li><a class="psm-link" href="#">IronWebScraper</a></li>
                       </ul>
+                      <p class="psm-text psm-help">Need help choosing a license? <a class="psm-cta-link" href="#">Contact Sales</a></p>
                     </section>
                     <section class="psm-group" aria-label="Buying From US">
                       <p class="psm-label">Buying From US</p>
@@ -1218,8 +1229,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         <li><a class="psm-link" href="#">Sales</a></li><li><a class="psm-link" href="#">Support</a></li><li><a class="psm-link" href="#">Partnerships</a></li><li><a class="psm-link" href="#">Corporate</a></li>
                       </ul>
                     </section>
-                    <section class="psm-group" aria-label="Get in Touch">
-                      <p class="psm-label">Get in Touch</p>
+                    <section class="psm-group" aria-label="Contact Us">
                       <ul class="psm-list">
                         <li>
                           <a class="psm-link" href="tel:+13125003060">
@@ -1252,10 +1262,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         </li>
                       </ul>
                     </section>
-                    <section class="psm-group" aria-label="Office">
-                      <p class="psm-label">Office</p>
-                      <p class="psm-text">205 N. Michigan Ave. Chicago, IL 60611, USA</p>
-                    </section>
+                    <address class="psm-text psm-address">205 N. Michigan Ave. Chicago, IL 60611, USA</address>
                   </div>
                   <div class="psm-level" data-level-id="hub" data-title="Customer Hub Login" hidden>
                     <section class="psm-group" aria-label="Customer HUB">
@@ -2102,7 +2109,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
               <style>@font-face{font-family:'Nav Lang JP';font-weight:600;font-display:swap;src:url('assets/nav-lang-jp-600.woff2') format('woff2')}@font-face{font-family:'Nav Lang KR';font-weight:600;font-display:swap;src:url('assets/nav-lang-kr-600.woff2') format('woff2')}@font-face{font-family:'Nav Lang SC';font-weight:600;font-display:swap;src:url('assets/nav-lang-sc-600.woff2') format('woff2')}@font-face{font-family:'Nav Lang TC';font-weight:600;font-display:swap;src:url('assets/nav-lang-tc-600.woff2') format('woff2')}</style>
               <div class="psm" data-level="root">
                 <header class="psm-head">
-                  <a class="psm-brand" href="#" data-show="root">
+                  <a class="psm-brand" href="/" aria-label="Iron Software home" data-show="root">
                     <svg class="psm-mark" viewBox="0 0 16.0002 13.3333" fill="currentColor" aria-hidden="true">
                       <path d="M6.60254 7.74121L5.10417 13.3333H2.41781L3.22152 10.3335L0 10.3338L0.695313 7.7391L6.60254 7.74121Z"></path>
                       <path d="M14.0353 10.3328H10.8177L10.0169 13.3333H7.33089L8.82927 7.74121L14.7303 7.73812L14.0353 10.3328Z"></path>
@@ -2226,6 +2233,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                       </span>
                       <svg class="psm-chev psm-chev--fwd" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
                     </a>
+                    <a class="psm-link psm-link--cta" href="#">Save 70% with Iron Suite</a>
                     <section class="psm-group" aria-label="Document Editing">
                       <p class="psm-label">Document Editing</p>
                       <ul class="psm-list">
@@ -2292,6 +2300,10 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         </li>
                       </ul>
                     </section>
+                    <p class="psm-donate">
+                      Every Iron Suite Donates
+                      <img src="assets/nav-one-percent.png" alt="1% for the Planet" width="66" height="28" loading="lazy">
+                    </p>
                     <section class="psm-group" aria-label="Free Tools">
                       <p class="psm-label">Free Tools</p>
                       <ul class="psm-list">
@@ -2311,7 +2323,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         </li>
                         <li>
                           <a class="psm-prod" href="#">
-                            <span class="psm-pname"><b>IRON</b><span class="psm-acc--accent-1">SECUREDOC</span></span>
+                            <span class="psm-pname"><b>IRON</b><b class="psm-acc--accent-1">SECURE</b><span class="psm-acc--accent-1">DOC</span></span>
                             <span class="psm-pdesc">PDF Security &amp; Compliance</span>
                           </a>
                         </li>
@@ -2323,8 +2335,9 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         <li><a class="psm-link" href="#">Licensing Options</a></li><li><a class="psm-link" href="#">Purchasing Guide</a></li><li><a class="psm-link" href="#">Trust Center</a></li><li><a class="psm-link" href="#">Privacy Info</a></li>
                       </ul>
                     </section>
-                    <section class="psm-team" aria-label="Contact Sales">
-                      <div class="psm-team-row">
+                    <section class="psm-group psm-team" aria-label="Contact Sales">
+                      <p class="psm-label">Contact Sales</p>
+                      <div class="psm-team-body">
                         <ul class="psm-faces" aria-label="Our sales team">
                           <li class="psm-face">
                             <img class="psm-face-img" src="assets/nav-sales-face-1.png" alt="" style="left:-18.37px; top:-12.65px; width:75.83px; height:75.83px; rotate:-4.22deg" loading="lazy">
@@ -2336,11 +2349,15 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                             <img class="psm-face-img" src="assets/nav-sales-face-4.png" alt="" style="left:-19px; top:-10px; width:88px; height:84px" loading="lazy">
                           </li>
                         </ul>
-                        <span class="psm-team-status">Online 24/5</span>
+                        <p class="psm-team-msg">
+                          <span class="psm-team-title">Talk to our experts</span>
+                          <span class="psm-team-sub">Online 24/5</span>
+                        </p>
+                        <a href="#" class="cursor-pointer inline-flex items-center justify-center font-sans no-underline border-solid outline-none rounded-full transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none whitespace-nowrap h-[var(--size-btn-md)] border-[length:var(--border-width-2)] px-[calc(var(--spacing-xl)-var(--border-width-2))] gap-xs text-btn font-btn leading-btn tracking-[0] bg-[var(--ondark-tint)] text-primary-on border-[var(--ondark-border)] backdrop-blur-xs hover:bg-[var(--ondark-tint-hover)] hover:border-[var(--ondark-border-hover)] focus-visible:bg-[var(--ondark-tint-hover)] focus-visible:border-[var(--ondark-border-hover)] focus-visible:shadow-[var(--focus-ring-blue)]">
+                          <svg class="psm-team-icon" viewBox="0 0 576 512" fill="currentColor" aria-hidden="true"><path d="M384 144c0 97.2-86 176-192 176-26.7 0-52.1-5-75.2-14L35.2 349.2c-9.3 4.9-20.7 3.2-28.2-4.2s-9.2-18.9-4.2-28.2l35.6-67.2C14.3 220.2 0 183.6 0 144 0 46.8 86-32 192-32S384 46.8 384 144zm0 368c-94.1 0-172.4-62.1-188.8-144 120-1.5 224.3-86.9 235.8-202.7 83.3 19.2 145 88.3 145 170.7 0 39.6-14.3 76.2-38.4 105.6l35.6 67.2c4.9 9.3 3.2 20.7-4.2 28.2s-18.9 9.2-28.2 4.2L459.2 498c-23.1 9-48.5 14-75.2 14z"></path></svg>
+                          Contact Sales
+                        </a>
                       </div>
-                      <a href="#" class="cursor-pointer inline-flex items-center justify-center font-sans no-underline border-solid outline-none rounded-full transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none whitespace-nowrap h-[var(--size-btn-md)] border-[length:var(--border-width-2)] px-[calc(var(--spacing-xl)-var(--border-width-2))] gap-xs text-btn font-btn leading-btn tracking-[0] bg-button-secondary text-primary-on border-transparent hover:bg-button-secondary-hover focus-visible:shadow-[var(--focus-ring-blue)] psm-team-btn">
-                        Contact Sales
-                      </a>
                     </section>
                     <div class="psm-cta">
                       <span>Building for Enterprise?</span>
@@ -2355,10 +2372,11 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                       </ul>
                     </section>
                     <section class="psm-group" aria-label="Pricing by Product">
-                      <p class="psm-label">Pricing by Product</p>
+                      <a class="psm-label psm-label--link" href="#">Pricing by Product</a>
                       <ul class="psm-list psm-list--2">
                         <li><a class="psm-link" href="#">IronPDF</a></li><li><a class="psm-link" href="#">IronWord</a></li><li><a class="psm-link" href="#">IronXL</a></li><li><a class="psm-link" href="#">IronPPT</a></li><li><a class="psm-link" href="#">IronOCR</a></li><li><a class="psm-link" href="#">IronBarcode</a></li><li><a class="psm-link" href="#">IronQR</a></li><li><a class="psm-link" href="#">IronZIP</a></li><li><a class="psm-link" href="#">IronPrint</a></li><li><a class="psm-link" href="#">IronWebScraper</a></li>
                       </ul>
+                      <p class="psm-text psm-help">Need help choosing a license? <a class="psm-cta-link" href="#">Contact Sales</a></p>
                     </section>
                     <section class="psm-group" aria-label="Buying From US">
                       <p class="psm-label">Buying From US</p>
@@ -2422,8 +2440,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         <li><a class="psm-link" href="#">Sales</a></li><li><a class="psm-link" href="#">Support</a></li><li><a class="psm-link" href="#">Partnerships</a></li><li><a class="psm-link" href="#">Corporate</a></li>
                       </ul>
                     </section>
-                    <section class="psm-group" aria-label="Get in Touch">
-                      <p class="psm-label">Get in Touch</p>
+                    <section class="psm-group" aria-label="Contact Us">
                       <ul class="psm-list">
                         <li>
                           <a class="psm-link" href="tel:+13125003060">
@@ -2456,10 +2473,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         </li>
                       </ul>
                     </section>
-                    <section class="psm-group" aria-label="Office">
-                      <p class="psm-label">Office</p>
-                      <p class="psm-text">205 N. Michigan Ave. Chicago, IL 60611, USA</p>
-                    </section>
+                    <address class="psm-text psm-address">205 N. Michigan Ave. Chicago, IL 60611, USA</address>
                   </div>
                   <div class="psm-level" data-level-id="hub" data-title="Customer Hub Login" hidden>
                     <section class="psm-group" aria-label="Customer HUB">
@@ -3300,7 +3314,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
               <style>@font-face{font-family:'Nav Lang JP';font-weight:600;font-display:swap;src:url('assets/nav-lang-jp-600.woff2') format('woff2')}@font-face{font-family:'Nav Lang KR';font-weight:600;font-display:swap;src:url('assets/nav-lang-kr-600.woff2') format('woff2')}@font-face{font-family:'Nav Lang SC';font-weight:600;font-display:swap;src:url('assets/nav-lang-sc-600.woff2') format('woff2')}@font-face{font-family:'Nav Lang TC';font-weight:600;font-display:swap;src:url('assets/nav-lang-tc-600.woff2') format('woff2')}</style>
               <div class="psm" data-level="root">
                 <header class="psm-head">
-                  <a class="psm-brand" href="#" data-show="root">
+                  <a class="psm-brand" href="/" aria-label="Iron Software home" data-show="root">
                     <svg class="psm-mark" viewBox="0 0 16.0002 13.3333" fill="currentColor" aria-hidden="true">
                       <path d="M6.60254 7.74121L5.10417 13.3333H2.41781L3.22152 10.3335L0 10.3338L0.695313 7.7391L6.60254 7.74121Z"></path>
                       <path d="M14.0353 10.3328H10.8177L10.0169 13.3333H7.33089L8.82927 7.74121L14.7303 7.73812L14.0353 10.3328Z"></path>
@@ -3424,6 +3438,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                       </span>
                       <svg class="psm-chev psm-chev--fwd" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.49609 11.8789L1.24609 6.62891C0.917969 6.27344 0.917969 5.72656 1.24609 5.37109C1.60156 5.04297 2.14844 5.04297 2.50391 5.37109L7.125 10.0195L11.7461 5.37109C12.1016 5.04297 12.6484 5.04297 13.0039 5.37109C13.332 5.72656 13.332 6.27344 13.0039 6.62891L7.75391 11.8789C7.39844 12.207 6.85156 12.207 6.49609 11.8789Z"></path></svg>
                     </a>
+                    <a class="psm-link psm-link--cta" href="#">Save 70% with Iron Suite</a>
                     <section class="psm-group" aria-label="Document Editing">
                       <p class="psm-label">Document Editing</p>
                       <ul class="psm-list">
@@ -3490,6 +3505,10 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         </li>
                       </ul>
                     </section>
+                    <p class="psm-donate">
+                      Every Iron Suite Donates
+                      <img src="assets/nav-one-percent.png" alt="1% for the Planet" width="66" height="28" loading="lazy">
+                    </p>
                     <section class="psm-group" aria-label="Free Tools">
                       <p class="psm-label">Free Tools</p>
                       <ul class="psm-list">
@@ -3509,7 +3528,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         </li>
                         <li>
                           <a class="psm-prod" href="#">
-                            <span class="psm-pname"><b>IRON</b><span class="psm-acc--accent-1">SECUREDOC</span></span>
+                            <span class="psm-pname"><b>IRON</b><b class="psm-acc--accent-1">SECURE</b><span class="psm-acc--accent-1">DOC</span></span>
                             <span class="psm-pdesc">PDF Security &amp; Compliance</span>
                           </a>
                         </li>
@@ -3521,8 +3540,9 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         <li><a class="psm-link" href="#">Licensing Options</a></li><li><a class="psm-link" href="#">Purchasing Guide</a></li><li><a class="psm-link" href="#">Trust Center</a></li><li><a class="psm-link" href="#">Privacy Info</a></li>
                       </ul>
                     </section>
-                    <section class="psm-team" aria-label="Contact Sales">
-                      <div class="psm-team-row">
+                    <section class="psm-group psm-team" aria-label="Contact Sales">
+                      <p class="psm-label">Contact Sales</p>
+                      <div class="psm-team-body">
                         <ul class="psm-faces" aria-label="Our sales team">
                           <li class="psm-face">
                             <img class="psm-face-img" src="assets/nav-sales-face-1.png" alt="" style="left:-18.37px; top:-12.65px; width:75.83px; height:75.83px; rotate:-4.22deg" loading="lazy">
@@ -3534,11 +3554,15 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                             <img class="psm-face-img" src="assets/nav-sales-face-4.png" alt="" style="left:-19px; top:-10px; width:88px; height:84px" loading="lazy">
                           </li>
                         </ul>
-                        <span class="psm-team-status">Online 24/5</span>
+                        <p class="psm-team-msg">
+                          <span class="psm-team-title">Talk to our experts</span>
+                          <span class="psm-team-sub">Online 24/5</span>
+                        </p>
+                        <a href="#" class="cursor-pointer inline-flex items-center justify-center font-sans no-underline border-solid outline-none rounded-full transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none whitespace-nowrap h-[var(--size-btn-md)] border-[length:var(--border-width-2)] px-[calc(var(--spacing-xl)-var(--border-width-2))] gap-xs text-btn font-btn leading-btn tracking-[0] bg-[var(--ondark-tint)] text-primary-on border-[var(--ondark-border)] backdrop-blur-xs hover:bg-[var(--ondark-tint-hover)] hover:border-[var(--ondark-border-hover)] focus-visible:bg-[var(--ondark-tint-hover)] focus-visible:border-[var(--ondark-border-hover)] focus-visible:shadow-[var(--focus-ring-blue)]">
+                          <svg class="psm-team-icon" viewBox="0 0 576 512" fill="currentColor" aria-hidden="true"><path d="M384 144c0 97.2-86 176-192 176-26.7 0-52.1-5-75.2-14L35.2 349.2c-9.3 4.9-20.7 3.2-28.2-4.2s-9.2-18.9-4.2-28.2l35.6-67.2C14.3 220.2 0 183.6 0 144 0 46.8 86-32 192-32S384 46.8 384 144zm0 368c-94.1 0-172.4-62.1-188.8-144 120-1.5 224.3-86.9 235.8-202.7 83.3 19.2 145 88.3 145 170.7 0 39.6-14.3 76.2-38.4 105.6l35.6 67.2c4.9 9.3 3.2 20.7-4.2 28.2s-18.9 9.2-28.2 4.2L459.2 498c-23.1 9-48.5 14-75.2 14z"></path></svg>
+                          Contact Sales
+                        </a>
                       </div>
-                      <a href="#" class="cursor-pointer inline-flex items-center justify-center font-sans no-underline border-solid outline-none rounded-full transition-[background-color,color,border-color,box-shadow] duration-[var(--duration-fast)] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:pointer-events-none whitespace-nowrap h-[var(--size-btn-md)] border-[length:var(--border-width-2)] px-[calc(var(--spacing-xl)-var(--border-width-2))] gap-xs text-btn font-btn leading-btn tracking-[0] bg-button-secondary text-primary-on border-transparent hover:bg-button-secondary-hover focus-visible:shadow-[var(--focus-ring-blue)] psm-team-btn">
-                        Contact Sales
-                      </a>
                     </section>
                     <div class="psm-cta">
                       <span>Building for Enterprise?</span>
@@ -3553,10 +3577,11 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                       </ul>
                     </section>
                     <section class="psm-group" aria-label="Pricing by Product">
-                      <p class="psm-label">Pricing by Product</p>
+                      <a class="psm-label psm-label--link" href="#">Pricing by Product</a>
                       <ul class="psm-list psm-list--2">
                         <li><a class="psm-link" href="#">IronPDF</a></li><li><a class="psm-link" href="#">IronWord</a></li><li><a class="psm-link" href="#">IronXL</a></li><li><a class="psm-link" href="#">IronPPT</a></li><li><a class="psm-link" href="#">IronOCR</a></li><li><a class="psm-link" href="#">IronBarcode</a></li><li><a class="psm-link" href="#">IronQR</a></li><li><a class="psm-link" href="#">IronZIP</a></li><li><a class="psm-link" href="#">IronPrint</a></li><li><a class="psm-link" href="#">IronWebScraper</a></li>
                       </ul>
+                      <p class="psm-text psm-help">Need help choosing a license? <a class="psm-cta-link" href="#">Contact Sales</a></p>
                     </section>
                     <section class="psm-group" aria-label="Buying From US">
                       <p class="psm-label">Buying From US</p>
@@ -3620,8 +3645,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         <li><a class="psm-link" href="#">Sales</a></li><li><a class="psm-link" href="#">Support</a></li><li><a class="psm-link" href="#">Partnerships</a></li><li><a class="psm-link" href="#">Corporate</a></li>
                       </ul>
                     </section>
-                    <section class="psm-group" aria-label="Get in Touch">
-                      <p class="psm-label">Get in Touch</p>
+                    <section class="psm-group" aria-label="Contact Us">
                       <ul class="psm-list">
                         <li>
                           <a class="psm-link" href="tel:+13125003060">
@@ -3654,10 +3678,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
                         </li>
                       </ul>
                     </section>
-                    <section class="psm-group" aria-label="Office">
-                      <p class="psm-label">Office</p>
-                      <p class="psm-text">205 N. Michigan Ave. Chicago, IL 60611, USA</p>
-                    </section>
+                    <address class="psm-text psm-address">205 N. Michigan Ave. Chicago, IL 60611, USA</address>
                   </div>
                   <div class="psm-level" data-level-id="hub" data-title="Customer Hub Login" hidden>
                     <section class="psm-group" aria-label="Customer HUB">
