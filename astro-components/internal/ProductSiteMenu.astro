@@ -24,9 +24,23 @@
  *
  * Colours are fixed primitives, not semantic tokens, because this surface is
  * dark in BOTH themes, as the strip it replaces is: canvas --neutral-900, rules
- * --neutral-800, rows --color-text-on-dark-body, group labels --neutral-400.
- * Pink is --iron-pink-400 (5.0:1 on neutral-900); the brand #E01A59 is 4.46:1
- * there and fails AA. The other three accents clear AA on neutral-900 as they are.
+ * --neutral-800, rows --color-text-on-dark-body, group labels --slate-400.
+ * Pink is --iron-pink-400 everywhere on this sheet — text, chevrons, the
+ * current product's bar, the Suite card's border (Ball, 2026-12-23: on a dark
+ * ground the 400, one pink per surface). It is 5.53:1 on neutral-900 and 4.67:1
+ * on the current row's neutral-800. The brand #E01A59 is 3.81:1 on neutral-900
+ * and fails the 4.5 text bar (the 4.46 once written here was against pure
+ * black); mixing it in for the non-text parts put two pinks side by side. The
+ * other three accents clear AA on neutral-900 as they are.
+ *
+ * Every text is a DS type ROLE (Ball, 2026-12-23: "จับคู่ font ให้ตรงกับ DS"),
+ * all four of its tokens — size, line-height, weight, tracking — matching the
+ * Figma text style of the same name: root rows overline, titles and bold links
+ * label-strong, links and body caption, product blurbs caption-sm, group heads
+ * nav-label, language rows nav-sub. Until then most rows set a size and a
+ * weight and nothing else, so line-height was the browser's `normal` and the
+ * tracking ad hoc (0.04em, 0.08em). The wordmarks (IRONSOFTWARE, IRON + product)
+ * keep their own lockup.
  */
 import Button from '../components/Button.astro';
 import { icons } from '../icons';
@@ -396,15 +410,19 @@ const faces = [
     border: 0;
     background: none;
     font: inherit;
-    font-size: var(--font-size-sm);
-    font-weight: var(--fw-body);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+    font-weight: var(--fw-caption);
+    letter-spacing: normal;
     color: var(--color-text-on-dark-heading);
     cursor: pointer;
   }
   .psm-title {
     margin: 0;
-    font-size: var(--font-size-sm);
-    font-weight: var(--fw-btn-lg);
+    font-size: var(--font-size-label-strong);
+    line-height: var(--line-height-label-strong);
+    font-weight: var(--fw-label-strong);
+    letter-spacing: var(--letter-spacing-label-strong);
     color: var(--color-text-on-dark-heading);
     text-align: center;
     white-space: nowrap;
@@ -456,8 +474,10 @@ const faces = [
     border: 0;
     background: var(--neutral-800);
     font: inherit;
-    font-size: var(--font-size-sm);
-    font-weight: var(--fw-body);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+    font-weight: var(--fw-caption);
+    letter-spacing: normal;
     color: var(--color-text-on-dark-body);
     text-align: left;
     cursor: pointer;
@@ -479,9 +499,10 @@ const faces = [
     background: none;
     box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--neutral-800);
     font: inherit;
-    font-size: var(--font-size-sm);
-    font-weight: var(--fw-btn-lg);
-    letter-spacing: 0.04em;
+    font-size: var(--font-size-overline);
+    line-height: var(--line-height-overline);
+    font-weight: var(--fw-overline);
+    letter-spacing: var(--letter-spacing-overline);
     text-transform: uppercase;
     color: var(--color-text-on-dark-body);
     text-align: left;
@@ -489,13 +510,25 @@ const faces = [
     list-style: none;
   }
   .psm-row::-webkit-details-marker { display: none; }
-  .psm-row--lang { text-transform: none; letter-spacing: 0; }
+  .psm-row--lang {
+    text-transform: none;
+    font-size: var(--font-size-label-strong);
+    line-height: var(--line-height-label-strong);
+    font-weight: var(--fw-label-strong);
+    letter-spacing: var(--letter-spacing-label-strong);
+  }
   .psm-lang-label { display: flex; align-items: center; gap: var(--spacing-sm); }
   .psm-globe { width: 18px; height: 18px; }
   .psm-langs { list-style: none; margin: 0; padding: var(--spacing-micro) 0 var(--spacing-sm); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* --fw-nav-sub, as NavLanguagePanel: its CJK subsets are 600 only, so a
      lighter Latin row beside them looked like two weights. */
-  .psm-lang-link { justify-content: space-between; font-weight: var(--fw-nav-sub); }
+  .psm-lang-link {
+    justify-content: space-between;
+    font-size: var(--font-size-nav-sub);
+    line-height: var(--line-height-nav-sub);
+    font-weight: var(--fw-nav-sub);
+    letter-spacing: normal;
+  }
   .psm-tick { width: 14px; height: 14px; color: var(--color-accent-2); }
   .psm-lang-link:lang(ja) { font-family: 'Montserrat', 'Nav Lang JP', sans-serif; }
   .psm-lang-link:lang(ko) { font-family: 'Montserrat', 'Nav Lang KR', sans-serif; }
@@ -504,14 +537,19 @@ const faces = [
 
   /* Inside a level: group labels, links 48, product rows 56+. */
   .psm-group { padding-bottom: var(--spacing-xs); }
+  /* `Typography/UI/nav-label`, as NavPanel's group heads on desktop (Ball,
+     2026-12-23: the DS's own style, in slate/400). It was 12 at the button
+     weight with 0.08em (0.96px) tracking and no line-height of its own — twice
+     the label's 0.4px. Slate-400 is 6.82:1 on neutral-900. */
   .psm-label {
     margin: 0;
     padding: var(--spacing-lg) var(--spacing-xl) var(--spacing-micro);
-    font-size: var(--font-size-xs);
-    font-weight: var(--fw-btn-lg);
-    letter-spacing: 0.08em;
+    font-size: var(--font-size-nav-label);
+    font-weight: var(--fw-nav-label);
+    line-height: var(--line-height-nav-label);
+    letter-spacing: var(--letter-spacing-nav-label);
     text-transform: uppercase;
-    color: var(--neutral-400);
+    color: var(--slate-400);
   }
   .psm-link {
     display: flex;
@@ -519,15 +557,25 @@ const faces = [
     gap: var(--spacing-xs);
     min-height: 48px;
     padding: 0 var(--spacing-xl);
-    font-size: var(--font-size-sm);
-    font-weight: var(--fw-body);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+    font-weight: var(--fw-caption);
+    letter-spacing: normal;
     color: var(--color-text-on-dark-body);
     text-decoration: none;
   }
   .psm-link--hot { color: var(--iron-pink-400); }
   .psm-ico { display: inline-flex; width: 20px; justify-content: center; }
   .psm-ico svg { width: 16px; height: 16px; }
-  .psm-text { margin: 0; padding: var(--spacing-xs) var(--spacing-xl); font-size: var(--font-size-sm); line-height: 1.5; color: var(--neutral-300); }
+  .psm-text {
+    margin: 0;
+    padding: var(--spacing-xs) var(--spacing-xl);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+    font-weight: var(--fw-caption);
+    letter-spacing: normal;
+    color: var(--neutral-300);
+  }
 
   .psm-prod {
     display: flex;
@@ -545,7 +593,13 @@ const faces = [
   .psm-pname { font-size: var(--font-size-base); letter-spacing: 0.02em; color: var(--color-text-on-dark-heading); }
   .psm-pname b { font-weight: var(--fw-btn-lg); }
   .psm-pname span { font-weight: var(--fw-body); }
-  .psm-pdesc { font-size: var(--font-size-xs); line-height: 1.4; color: var(--neutral-300); }
+  .psm-pdesc {
+    font-size: var(--font-size-caption-sm);
+    line-height: var(--line-height-caption-sm);
+    font-weight: var(--fw-caption-sm);
+    letter-spacing: var(--letter-spacing-caption-sm);
+    color: var(--neutral-300);
+  }
   .psm-acc--primary { color: var(--iron-pink-400); }
   .psm-acc--accent-1 { color: var(--color-accent-1); }
   .psm-acc--accent-2 { color: var(--color-accent-2); }
@@ -575,14 +629,30 @@ const faces = [
     padding: var(--spacing-md);
     border: var(--border-width-1) solid var(--neutral-700);
     border-radius: var(--rounded-xl);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+    font-weight: var(--fw-caption);
+    letter-spacing: normal;
     color: var(--neutral-300);
   }
-  .psm-cta-link { font-weight: var(--fw-btn-lg); color: var(--color-text-on-dark-heading); }
+  .psm-cta-link {
+    font-size: var(--font-size-label-strong);
+    line-height: var(--line-height-label-strong);
+    font-weight: var(--fw-label-strong);
+    letter-spacing: var(--letter-spacing-label-strong);
+    color: var(--color-text-on-dark-heading);
+  }
 
   /* The desktop menu's lines the sheet used to leave out (Ball, 2026-12-22:
      "content ทุกอย่าง อิงจากเมนูใหม่"). */
-  .psm-link--cta { min-height: 44px; font-weight: var(--fw-btn-lg); color: var(--iron-pink-400); }
+  .psm-link--cta {
+    min-height: 44px;
+    font-size: var(--font-size-label-strong);
+    line-height: var(--line-height-label-strong);
+    font-weight: var(--fw-label-strong);
+    letter-spacing: var(--letter-spacing-label-strong);
+    color: var(--iron-pink-400);
+  }
   .psm-label--link { display: block; text-decoration: none; }
   .psm-label--link:hover { color: var(--color-text-on-dark-heading); }
   .psm-help { padding-top: var(--spacing-xs); }
@@ -593,8 +663,10 @@ const faces = [
     gap: var(--spacing-sm);
     margin: 0;
     padding: var(--spacing-md) var(--spacing-xl) 0;
-    font-size: var(--font-size-xs);
-    font-weight: var(--fw-label);
+    font-size: var(--font-size-caption-sm);
+    line-height: var(--line-height-caption-sm);
+    font-weight: var(--fw-caption-sm);
+    letter-spacing: var(--letter-spacing-caption-sm);
     color: var(--color-text-on-dark-heading);
   }
   .psm-donate img { width: 66px; height: 28px; flex-shrink: 0; }
