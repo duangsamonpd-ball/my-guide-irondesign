@@ -79,6 +79,22 @@
  * A level counts as a panel reached, by its title, so the "every width
  * reaches every panel" rule below holds across the change of shell.
  *
+ * And, since 2026-12-24, DOCSBAR's two sheets, at every width up to 768 (a
+ * phone bar). Its docs demo draws them inside a phone frame (`contained`);
+ * here that region is rendered as a page uses it, the sheets fixed to the
+ * viewport, and each sheet is asked:
+ *
+ *   DOCS COVER     it runs from the bar's bottom edge to the viewport's, full
+ *                  width (planted: shrunk to 100px)
+ *   DOCS OVERLAP   two text runs in it paint over each other (planted: the
+ *                  current row pulled up over the one above)
+ *   DOCS EXPANDED  its button says true and the other false, while open
+ *   DOCS ONE       opening the other sheet closes this one
+ *   DOCS LOCK      the page behind does not scroll while open, and does after
+ *   DOCS FOCUS     Escape closes it and hands focus to its button
+ *   DOCS CURRENT   the Docs sheet opens with the current page on screen
+ *   H-SCROLL       the document is wider than the viewport
+ *
  * Run:        node scripts/check-open-panels.mjs [--widths 768,900]
  * Self-test:  node scripts/check-open-panels.mjs --self-test
  */
@@ -412,8 +428,82 @@ const SHEET = (phase) => {
 
 const UNPLANT = () => document.querySelectorAll('[data-planted]').forEach((e) => e.remove());
 
+/* ── DocsBar ─────────────────────────────────────────────────────────────── */
+const DKB_PAGE = 'component-docsbar.html';
+const DKB_FIXTURE = '/__open-panels-docsbar.html';
+function buildDocsFixture() {
+  const src = readFileSync(join(DOCS, DKB_PAGE), 'utf8');
+  const head = src.slice(0, src.indexOf('</head>')).replace(/<script src="preview-frame\.js"><\/script>/, '');
+  const open = '<!-- demo:preview -->', close = '<!-- /demo:preview -->';
+  const a = src.indexOf(open), b = src.indexOf(close);
+  if (a < 0 || b < a) throw new Error(`docs/${DKB_PAGE} has no ${open} region`);
+  /* As a page uses it: not contained, so the sheets are fixed to the viewport,
+     and the phone frame is the page, so nothing clips them. */
+  const region = src.slice(a + open.length, b);
+  if (!region.includes(' dkb--contained')) throw new Error(`docs/${DKB_PAGE} ${open} holds no contained DocsBar — the fixture could not un-contain it`);
+  const scripts = [...new Set(src.match(/<script type="module">[\s\S]*?<\/script>/g) ?? [])];
+  if (!scripts.some((s) => s.includes('data-dkb'))) throw new Error(`docs/${DKB_PAGE} carries no DocsBar script — the sheets could not open`);
+  const unframe = '<style>.dkbp-phones{display:block!important;padding:0!important}.dkbp-phone{width:auto!important;height:auto!important;overflow:visible!important;border-radius:0!important;box-shadow:none!important}.dkbp-article{overflow:visible!important}</style>';
+  return useLocalFonts(`${head}${unframe}</head><body style="margin:0"><div style="height:200px"></div>${region.replace(' dkb--contained', '')}<div style="height:1600px"></div>${scripts.join('')}</body></html>`);
+}
+
+/* Runs in the page. `which` is the sheet that should be open, or null. */
+const DOCSBAR = (which) => {
+  const out = [];
+  const vw = document.documentElement.clientWidth;
+  if (document.documentElement.scrollWidth > vw + 0.5) out.push(`H-SCROLL document ${document.documentElement.scrollWidth} wide in a ${vw} viewport`);
+  const root = document.querySelector('[data-dkb]');
+  const bar = root.querySelector('.dkb-bar').getBoundingClientRect();
+  const sheets = Object.fromEntries([...root.querySelectorAll('[data-dkb-sheet]')].map((s) => [s.dataset.dkbSheet, s]));
+  const btns = Object.fromEntries([...root.querySelectorAll('[data-dkb-open]')].map((b) => [b.dataset.dkbOpen, b]));
+  const locked = document.documentElement.style.overflow === 'hidden';
+  for (const [name, sheet] of Object.entries(sheets)) {
+    const open = !sheet.hidden;
+    const exp = btns[name].getAttribute('aria-expanded');
+    if (name !== which) {
+      if (open) out.push(`DOCS ONE the ${name} sheet is open while ${which ?? 'nothing'} should be`);
+      if (exp !== 'false') out.push(`DOCS EXPANDED the ${name} button says ${exp} with its sheet closed`);
+      continue;
+    }
+    if (!open) { out.push(`DOCS the ${name} button opened nothing`); continue; }
+    if (exp !== 'true') out.push(`DOCS EXPANDED the ${name} button says ${exp} with its sheet open`);
+    const S = sheet.getBoundingClientRect();
+    if (Math.abs(S.top - bar.bottom) > 0.5 || Math.abs(S.bottom - innerHeight) > 0.5 || Math.abs(S.left) > 0.5 || Math.abs(S.width - vw) > 0.5)
+      out.push(`DOCS COVER the ${name} sheet is ${Math.round(S.left)},${Math.round(S.top)} ${Math.round(S.width)}×${Math.round(S.height)}; the bar ends at ${Math.round(bar.bottom)} in a ${vw}×${innerHeight} viewport`);
+    if (name === 'nav') {
+      const cur = sheet.querySelector('[aria-current="page"]');
+      const r = cur?.getBoundingClientRect();
+      if (!cur) out.push('DOCS CURRENT no page is marked current');
+      else if (r.top < S.top - 0.5 || r.bottom > S.bottom + 0.5) out.push(`DOCS CURRENT "${cur.textContent.trim()}" is off screen (${Math.round(r.top)}–${Math.round(r.bottom)} in a sheet ${Math.round(S.top)}–${Math.round(S.bottom)})`);
+    }
+    /* Text runs, each trimmed to the sheet (it scrolls), must not overlap. */
+    const runs = [];
+    const w = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) {
+      if (!n.nodeValue.trim() || n.parentElement.closest('.dkb-sr, [hidden]') || !n.parentElement.checkVisibility()) continue;
+      const range = document.createRange(); range.selectNodeContents(n);
+      for (const q of range.getClientRects()) {
+        const t = Math.max(q.top, S.top), btm = Math.min(q.bottom, S.bottom);
+        if (btm - t > 0.5 && q.width > 0.5) runs.push({ l: q.left, r: q.right, t, b: btm, what: n.nodeValue.trim().slice(0, 24) });
+      }
+    }
+    for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++) {
+      const a = runs[i], c = runs[j];
+      const x = Math.min(a.r, c.r) - Math.max(a.l, c.l), y = Math.min(a.b, c.b) - Math.max(a.t, c.t);
+      if (x > 1 && y > 1) { out.push(`DOCS OVERLAP "${a.what}" over "${c.what}" by ${Math.round(x)}×${Math.round(y)}`); i = runs.length; break; }
+    }
+  }
+  if (which && !locked) out.push('DOCS LOCK the page behind still scrolls');
+  if (!which && locked) out.push('DOCS LOCK the page is still locked after closing');
+  return out;
+};
+const DOCS_PLANTS = [
+  ['cover', 'DOCS COVER', '.dkb-sheet { height: 100px !important; bottom: auto !important }'],
+  ['overlap', 'DOCS OVERLAP', '.dkb-sheet [aria-current="page"] { margin-top: -30px !important }'],
+];
+
 const { chromium } = await import('playwright-core');
-const { server, origin } = await serveStatic({ roots: [DOCS], fixtures: { [FIXTURE]: buildFixture } });
+const { server, origin } = await serveStatic({ roots: [DOCS], fixtures: { [FIXTURE]: buildFixture, [DKB_FIXTURE]: buildDocsFixture } });
 const browser = await chromium.launch({ channel: 'chrome' });
 let failed = false, armedLoads = 0, panelsMeasured = 0, pmWidths = 0;
 const report = [];
@@ -565,6 +655,57 @@ for (const width of WIDTHS) {
   report.push({ width, faults, labels: labels.map((l) => l.toLowerCase()), tag });
 }
 
+/* DocsBar: a phone bar, so only the widths a phone has. */
+let docsArmed = 0;
+const DKB_WIDTHS = WIDTHS.filter((w) => w <= 768);
+for (const width of DKB_WIDTHS) {
+  const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+  const escaped = await installOfflineGuard(context, origin);
+  const page = await context.newPage();
+  await page.goto(`${origin}${DKB_FIXTURE}`, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(150);
+  /* The bar sits 200 down the page; scrolled 120, it is at 80, so COVER asks
+     the bar's edge rather than a constant 0 or 52. */
+  await page.evaluate(() => scrollTo(0, 120));
+  const faults = [];
+  for (const f of await page.evaluate(DOCSBAR, null)) faults.push(`at rest: ${f}`);
+  await page.click('[data-dkb-open="nav"]'); await page.waitForTimeout(200);
+  const navFaults = await page.evaluate(DOCSBAR, 'nav');
+  for (const f of navFaults) faults.push(`Docs: ${f}`);
+  /* ARMED on the open Docs sheet: each planted fault seen, then gone. */
+  const rows = [];
+  for (const [kind, tag, css] of DOCS_PLANTS) {
+    await page.evaluate(plantStyle, css);
+    const seen = (await page.evaluate(DOCSBAR, 'nav')).some((f) => f.includes(tag));
+    await page.evaluate(UNPLANT);
+    const gone = (await page.evaluate(DOCSBAR, 'nav')).length === navFaults.length;
+    rows.push([kind, seen && gone]);
+  }
+  if (rows.every(([, ok]) => ok)) docsArmed++;
+  else faults.push(`UNARMED docs bar: ${rows.filter(([, ok]) => !ok).map(([k]) => k).join(', ')} not seen when planted`);
+  await page.click('[data-dkb-open="toc"]'); await page.waitForTimeout(200);
+  for (const f of await page.evaluate(DOCSBAR, 'toc')) faults.push(`On This Page: ${f}`);
+  /* Focus INTO the sheet first: the click left it on the button, where a
+     focus-return that does nothing would still pass (it did, 2026-12-24). */
+  const inside = await page.evaluate(() => { const l = document.querySelector('[data-dkb-sheet="toc"] a'); l?.focus(); return document.activeElement === l && !!l; });
+  if (!inside) faults.push('On This Page: no link in the sheet to focus — DOCS FOCUS could not be asked');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  for (const f of await page.evaluate(DOCSBAR, null)) faults.push(`after Escape: ${f}`);
+  const focus = await page.evaluate(() => document.activeElement?.dataset.dkbOpen ?? document.activeElement?.tagName.toLowerCase());
+  if (focus !== 'toc') faults.push(`after Escape: DOCS FOCUS focus is on ${focus}, not the On This Page button`);
+  if (escaped.length) faults.push(`network: ${escaped.join(', ')}`);
+  await context.close();
+  const tag = `${String(width).padStart(5)}  docs bar  2 sheets`;
+  if (faults.length) {
+    failed = true;
+    console.log(`  ${C.r}✖${C.x} ${tag}`);
+    for (const f of faults.slice(0, SHOW)) console.log(`      ${C.r}${f}${C.x}`);
+  } else console.log(`  ${C.g}✔${C.x} ${tag} ${C.dim}armed${C.x}`);
+  panelsMeasured += 2;
+}
+if (!DKB_WIDTHS.length) console.log(`  ${C.dim}docs bar: no width at or under 768 asked${C.x}`);
+
 await browser.close();
 server.close();
 
@@ -589,9 +730,9 @@ else console.log(`  ${C.dim}scrim over the product bar asked at ${pmWidths} of $
 if (SELF_TEST) {
   /* The self-test asks one thing: did every load arm. Whatever the panels
      measured is the gate's business, not the instrument's. */
-  const ok = armedLoads === WIDTHS.length && pmWidths > 0;
-  console.log(ok ? `\n${C.g}✔  armed at ${armedLoads}/${WIDTHS.length} widths — each planted fault was seen and then gone${C.x}\n`
-    : `\n${C.r}✖  armed at only ${armedLoads}/${WIDTHS.length} widths${C.x}\n`);
+  const ok = armedLoads === WIDTHS.length && pmWidths > 0 && docsArmed === DKB_WIDTHS.length && DKB_WIDTHS.length > 0;
+  console.log(ok ? `\n${C.g}✔  armed at ${armedLoads}/${WIDTHS.length} widths, the docs bar at ${docsArmed}/${DKB_WIDTHS.length} — each planted fault was seen and then gone${C.x}\n`
+    : `\n${C.r}✖  armed at only ${armedLoads}/${WIDTHS.length} widths, the docs bar at ${docsArmed}/${DKB_WIDTHS.length}${C.x}\n`);
   process.exit(ok ? 0 : 1);
 }
 console.log(failed

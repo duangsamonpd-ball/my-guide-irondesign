@@ -10,7 +10,7 @@
  * claim one selector, or if any selector starts with a bare tag — Astro
  * scoping makes both harmless in the component and neither is harmless here.
  *
- * 28 components with a <style> block.
+ * 29 components with a <style> block.
  */
 
 /* ── CodeExample ─────────────────────────────────────────────────
@@ -278,6 +278,198 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+/* ── DocsBar ─────────────────────────────────────────────────────
+   astro-components/components/DocsBar.astro */
+  .dkb {
+    --dkb-top: 0px;
+    position: relative;
+    font-family: var(--font-sans);
+    color: var(--color-text-heading);
+  }
+  .dkb-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    min-height: 52px;
+    box-sizing: border-box;
+    padding: 0 var(--spacing-xs);
+    background: var(--iron-blue-50);
+    box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--color-border);
+  }
+  .dkb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: 44px;
+    padding: 0 var(--spacing-xs);
+    border: 0;
+    border-radius: var(--rounded-lg);
+    background: none;
+    font: inherit;
+    font-size: var(--font-size-btn-lg);
+    line-height: var(--line-height-btn-lg);
+    font-weight: var(--fw-btn-lg);
+    letter-spacing: var(--letter-spacing-btn-lg);
+    cursor: pointer;
+  }
+  .dkb-btn:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+  .dkb-btn--docs { gap: var(--spacing-sm); color: var(--color-text-heading); }
+  .dkb-btn--toc { color: var(--iron-blue-700); }
+  .dkb-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--rounded-sm);
+    background: var(--iron-blue-500);
+    color: var(--color-text-on-primary);
+  }
+  .dkb-box-chev { width: 12px; height: 12px; transition: rotate var(--duration-slow) var(--ease-emphasized); }
+  .dkb-btn--docs[aria-expanded='true'] .dkb-box-chev { rotate: 180deg; }
+  .dkb-toc-chev { width: 14px; height: 14px; transition: rotate var(--duration-slow) var(--ease-emphasized); }
+  .dkb-btn--toc[aria-expanded='true'] .dkb-toc-chev { rotate: 90deg; }
+  .dkb-sheet {
+    position: fixed;
+    inset: var(--dkb-top) 0 0 0;
+    z-index: 40;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-bg-base);
+  }
+  .dkb-sheet[hidden] { display: none; }
+  .dkb.dkb--contained { position: static; }
+  .dkb--contained .dkb-sheet { position: absolute; }
+  :where(.dkb) ul { list-style: none; margin: 0; padding: 0; }
+  .dkb-secs { padding: var(--spacing-xs) 0 0; }
+  .dkb-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 var(--spacing-lg);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    font-weight: var(--fw-label);
+    letter-spacing: var(--letter-spacing-label);
+    color: var(--iron-blue-700);
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+  }
+  .dkb-row::-webkit-details-marker { display: none; }
+  .dkb-row:focus-visible,
+  .dkb-page:focus-visible,
+  .dkb-step:focus-visible,
+  .dkb-cat-head:focus-visible,
+  .dkb-grp-head:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+  .dkb-row-label { flex: 1 1 auto; min-width: 0; }
+  .dkb-ico { width: 16px; height: 16px; flex-shrink: 0; }
+  .dkb-caret { width: 11px; height: 7px; flex-shrink: 0; transition: rotate var(--duration-slow) var(--ease-emphasized); }
+  .dkb-ext { width: 14px; height: 14px; flex-shrink: 0; }
+  .dkb-sec[open] > .dkb-row { font-weight: var(--fw-label-strong); box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--color-border); }
+  .dkb-sec[open] > .dkb-row .dkb-caret { rotate: 180deg; }
+  .dkb-foot { margin-top: var(--spacing-xs); background: var(--color-bg-section); box-shadow: inset 0 var(--border-width-1) 0 var(--color-border); }
+  .dkb-pages {
+    padding: var(--spacing-xs) 0 var(--spacing-sm);
+    background: var(--color-bg-section);
+    box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--color-border);
+  }
+  .dkb-page,
+  .dkb-grp-head,
+  .dkb-cat-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: var(--spacing-micro) var(--spacing-lg) var(--spacing-micro) 52px;
+    font-size: var(--font-size-label-strong);
+    line-height: var(--line-height-label-strong);
+    font-weight: var(--fw-label-strong);
+    letter-spacing: var(--letter-spacing-label-strong);
+    text-decoration: none;
+  }
+  .dkb-page { color: var(--color-text-muted); }
+  .dkb-page:hover { color: var(--color-text-heading); }
+  .dkb-grp-head,
+  .dkb-cat-head { justify-content: space-between; color: var(--color-text-heading); cursor: pointer; list-style: none; }
+  .dkb-grp-head::-webkit-details-marker,
+  .dkb-cat-head::-webkit-details-marker { display: none; }
+  .dkb-cat-head {
+    padding-top: var(--spacing-sm);
+    font-size: var(--font-size-nav-label);
+    line-height: var(--line-height-nav-label);
+    font-weight: var(--fw-nav-label);
+    letter-spacing: var(--letter-spacing-nav-label);
+    text-transform: uppercase;
+    color: var(--iron-blue-700);
+  }
+  .dkb-chev { width: 12px; height: 12px; flex-shrink: 0; rotate: -90deg; transition: rotate var(--duration-slow) var(--ease-emphasized); }
+  .dkb-grp[open] > summary .dkb-chev,
+  .dkb-cat[open] > summary .dkb-chev { rotate: 0deg; }
+  .dkb-rule {
+    margin: 0 var(--spacing-lg) var(--spacing-xs) 52px;
+    box-shadow: inset var(--border-width-2) 0 0 var(--color-border);
+  }
+  .dkb-page--ruled { padding-left: var(--spacing-md); padding-right: 0; }
+  .dkb-page[aria-current],
+  .dkb-step[aria-current] {
+    color: var(--color-text-heading);
+    box-shadow: inset var(--border-width-2) 0 0 var(--iron-pink-500);
+  }
+  .dkb-toc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-sm) var(--spacing-xs) var(--spacing-xs) var(--spacing-lg);
+  }
+  .dkb-toc-title {
+    margin: 0;
+    font-size: var(--font-size-body-title);
+    line-height: var(--line-height-body-title);
+    font-weight: var(--fw-body-title);
+    letter-spacing: var(--letter-spacing-body-title);
+  }
+  .dkb-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--rounded-lg);
+    background: none;
+    font: inherit;
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+  .dkb-close svg { width: 16px; height: 16px; }
+  .dkb-close:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+  .dkb-steps { margin-left: var(--spacing-lg); }
+  .dkb-step {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: var(--spacing-micro) 0 var(--spacing-micro) var(--spacing-md);
+    font-size: var(--font-size-label-strong);
+    line-height: var(--line-height-label-strong);
+    font-weight: var(--fw-label-strong);
+    letter-spacing: var(--letter-spacing-label-strong);
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+  .dkb-step:hover { color: var(--color-text-heading); }
+  .dkb-step--h3 { padding-left: calc(2 * var(--spacing-md)); }
+  .dkb-sub[hidden] { display: none; }
+  .dkb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) {
+    .dkb-box-chev, .dkb-toc-chev, .dkb-caret, .dkb-chev { transition-duration: 1ms; }
   }
 
 /* ── FileUpload ──────────────────────────────────────────────────

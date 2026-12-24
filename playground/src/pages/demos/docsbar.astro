@@ -1,0 +1,85 @@
+---
+/**
+ * Demo source for docs/component-docsbar.html.
+ *
+ * Each demo is a 375 x 640 phone with the bar on top and an article under it
+ * that scrolls inside the phone, so the sheets are `contained`: they fill the
+ * phone below the bar, not the docs page's viewport. The article is the live
+ * ironpdf.com/get-started/windows/ page's opening, its headings and ids kept,
+ * read 2026-12-24.
+ */
+import { DocsBar } from '@iron-software/astro-components';
+
+/* The second phone's sheet, and the first's button: the static demos have no article. */
+const toc = [
+  {
+    label: 'Important Notes about Windows Server',
+    id: 'dkbp-notes',
+    children: [
+      { label: 'If your version of Windows is not supported, consider using IronPDF in Engine Mode', id: 'dkbp-engine' },
+      { label: 'Windows Server Standard & DataCenter', id: 'dkbp-editions' },
+    ],
+  },
+  { label: 'Windows Specific Install', id: 'dkbp-install' },
+  { label: 'Hardware Specification', id: 'dkbp-hardware' },
+];
+---
+
+<html lang="en">
+  <body>
+    <style is:global>
+      /* demo-css — the CSS this page's demos need. build:demos writes it into
+         docs/component-docsbar.html; the sweeps measure these demos with it, so a frame,
+         a stage or a card goes HERE, never in the docs page's own <style>. */
+      .dkbp-phones { display:flex; flex-wrap:wrap; gap:32px; justify-content:center; padding:32px; }
+      .dkbp-phone { position:relative; display:flex; flex-direction:column; flex:none; width:min(375px, 100%); height:640px; overflow:hidden; border-radius:16px; background:var(--color-bg-base); box-shadow:0 0 0 1px var(--slate-200), var(--shadow-card-hover); }
+      @media (max-width:438px){ .dkbp-phones { padding:32px 0; } .dkbp-phone { border-radius:0; } }
+      .dkbp-article { flex:1 1 auto; min-height:0; overflow-y:auto; padding:var(--spacing-lg) var(--spacing-md) var(--spacing-3xl); font-family:var(--font-sans); color:var(--color-text-body); }
+      .dkbp-article h1 { margin:0 0 var(--spacing-sm); font-size:var(--font-size-h3); line-height:var(--line-height-h3); font-weight:800; color:var(--color-text-heading); }
+      .dkbp-article h2 { margin:var(--spacing-xl) 0 var(--spacing-xs); font-size:var(--font-size-h4); line-height:var(--line-height-h4); font-weight:700; color:var(--color-text-heading); }
+      .dkbp-article h3 { margin:var(--spacing-lg) 0 var(--spacing-xs); font-size:var(--font-size-body-title); line-height:var(--line-height-body-title); font-weight:700; color:var(--color-text-heading); }
+      .dkbp-article p { margin:0 0 var(--spacing-sm); font-size:var(--font-size-body); line-height:var(--line-height-body); }
+    </style>
+
+    <div data-demo="preview" class="frame-scroll">
+      <div class="dkbp-phones">
+        <div class="dkbp-phone" id="dkbp-live">
+          <DocsBar contained current="/get-started/windows/" article="#dkbp-live .dkbp-article" />
+          <article class="dkbp-article">
+            <h1>Using IronPDF for .NET on Windows</h1>
+            <p>IronPDF supports Windows 10, 11, and Windows Server for .NET 10, 9, 8, 7, 6, 5, .NET Core, .NET Standard, and .NET Framework.</p>
+            <h2 id="important-notes-about-windows-server">Important Notes about Windows Server</h2>
+            <p>We support Windows Server 2022 and 2016 both in Desktop Experience and Core variants, while only supporting 2019 and 2012 in the Desktop Experience version.</p>
+            <p>IronPDF version 2023.3.2 - 2024.2.2 are not compatible with Windows Server 2012.</p>
+            <h3 id="if-your-version-of-windows-is-not-supported-consider-using-ironpdf-in-engine-mode">If your version of Windows is not supported, consider using IronPDF in Engine Mode</h3>
+            <p>This will allow you to use older versions of Windows such as Windows Server 2012.</p>
+            <p>When using the Engine configuration, we recommend installing IronPdf.Slim instead of the full IronPdf package from NuGet, as the Engine manages all the extra bulk included in the Native package.</p>
+            <h3 id="windows-server-standard--datacenter">Windows Server Standard &amp; DataCenter</h3>
+            <p>Windows Server DataCenter contains all the components of Windows Server Standard, along with additional storage enhancements.</p>
+            <h2 id="windows-specific-install">Windows Specific Install</h2>
+            <p>The main IronPDF NuGet package depends on IronPdf.Native.Chrome.Windows, which contains the Chrome binary for both x86 and x64 architectures.</p>
+            <p>If targeting a specific runtime, you can delete the /runtimes folder not in use (either x86 or x64).</p>
+            <p>For offline usage, you can download the DLL and add a reference to your project.</p>
+            <h2 id="hardware-specification">Hardware Specification</h2>
+            <p>IronPDF uses Chromium to render HTML to PDF. The Chromium engine renders PDFs with pixel-perfect accuracy akin to Chrome's print feature. The hardware specifications are primarily for running the Chromium engine, which takes most of the computing power.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div data-demo="sheets" class="frame-scroll">
+      <div class="dkbp-phones">
+        <div class="dkbp-phone">
+          <DocsBar contained open="nav" current="/get-started/windows/" toc={toc} />
+        </div>
+        <div class="dkbp-phone">
+          <DocsBar
+            contained
+            open="toc"
+            toc={toc}
+          />
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

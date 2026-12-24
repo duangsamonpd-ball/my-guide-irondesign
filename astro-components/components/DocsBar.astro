@@ -1,0 +1,510 @@
+---
+/**
+ * DocsBar — the phone docs bar: "Docs" on the left opens the documentation's
+ * sections, "On This Page" on the right opens the article's headings. It sits
+ * under ProductMenu's bar on a docs page.
+ *
+ * Figma: board "Docs menu · phone · as ironpdf.com/get-started/windows/"
+ * (2092:1073), Ball, 2026-12-24. Its sources, in the order they win:
+ *   1. Ball's rulings on that board — the sections are the DS's own Docs list
+ *      ("ยึดตามของเรา"); pages under a group sit on a left rule, the current
+ *      one in heading colour with the pink bar ON the rule and its siblings
+ *      muted (from the docs-sidebar pattern he sent); On This Page uses the
+ *      same rows ("ขนาดของ On this page น่าจะเข้ากับเมนูด้านซ้าย").
+ *   2. The live site, ironpdf.com/get-started/windows/ and /how-to/signing/
+ *      at 390, read 2026-12-24 — the bar (chevron box + Docs, On This Page ›),
+ *      both sheets full height under the bar and scrolling inside, the section
+ *      holding the current page open on it, and On This Page's behaviour: the
+ *      H2s listed, the one in view marked with its H3s open under it, nothing
+ *      marked above the first H2, and a tap jumps to the heading and closes.
+ *   3. Ball's flow, 2087:1896, for the three screens.
+ *
+ * What it does NOT copy from the site: the site's #2A95D5 rows and links are
+ * 3.3:1 on white; here they are --iron-blue-700, 6.42:1 on white, 6.13 on the
+ * pages' slate-50. The site marks the current page by pink text alone; here
+ * it is heading colour + a 2px pink-500 bar + aria-current. The site's tiny
+ * +/− boxes are a chevron at the head's end.
+ *
+ * ONE MODE (`ds-onemode`), as ProductMenu's bar and drawer above it.
+ *
+ * Two disclosures, not dialogs: each button says aria-expanded and controls
+ * its sheet; one sheet at a time; Escape closes and hands focus back; the page
+ * behind does not scroll while a sheet is open. The sheets are `position:
+ * fixed` from the bar's bottom edge to the viewport's, so the bar stays where
+ * it is and still reads which sheet is open.
+ *
+ * On This Page reads the article: every `h2[id]` and `h3[id]` inside `article`
+ * (a selector, `main` by default), unless `toc` is passed.
+ */
+import { icons, type IconName } from '../icons';
+import { docsNav, type DocsNav, type DocsPage } from '../docs-nav';
+
+export interface TocItem {
+  label: string;
+  /** The heading's id, without the #. */
+  id: string;
+  /** The H3s under an H2. */
+  children?: { label: string; id: string }[];
+}
+
+interface Props {
+  /** The sections and their pages. Defaults to IronPDF's (`docsNav`). */
+  nav?: DocsNav;
+  /** The href of the page being read. Marks it aria-current and opens every section and group on the way to it. */
+  current?: string;
+  /** The left button's label. */
+  label?: string;
+  /** The right button's label. */
+  tocLabel?: string;
+  /** On This Page's items. Omit it and they are read from the headings in `article` when the page loads. */
+  toc?: TocItem[];
+  /** Where the headings live, as a CSS selector. */
+  article?: string;
+  /** The sheets fill the nearest positioned ancestor below the bar, not the viewport, and the page is not scroll-locked: for a phone frame in a docs demo. */
+  contained?: boolean;
+  /** Render with this sheet already open. */
+  open?: 'nav' | 'toc';
+  class?: string;
+}
+
+const {
+  nav = docsNav,
+  current,
+  label = 'Docs',
+  tocLabel = 'On This Page',
+  toc,
+  article = 'main',
+  contained = false,
+  open,
+  class: className,
+} = Astro.props;
+
+const uid = `dkbar-${Math.random().toString(16).slice(2, 10).padEnd(8, "0")}`;
+const holds = (n: DocsPage): boolean => (n.href !== undefined && n.href === current) || (n.children ?? []).some(holds);
+const isCategory = (n: DocsPage) => (n.children ?? []).some((c) => c.children?.length);
+const ico = (name: IconName) => icons[name];
+---
+
+<div class:list={['dkb', 'ds-onemode', { 'dkb--contained': contained }, className]} data-dkb data-article={article}>
+  <div class="dkb-bar">
+    <button type="button" class="dkb-btn dkb-btn--docs" aria-expanded={open === 'nav' ? 'true' : 'false'} aria-controls={`${uid}-nav`} data-dkb-open="nav">
+      <span class="dkb-box" aria-hidden="true">
+        <svg overflow="visible" class="dkb-box-chev" viewBox={icons.chevronDown.viewBox} fill="currentColor"><path d={icons.chevronDown.path} /></svg>
+      </span>
+      {label}
+    </button>
+    <button type="button" class="dkb-btn dkb-btn--toc" aria-expanded={open === 'toc' ? 'true' : 'false'} aria-controls={`${uid}-toc`} data-dkb-open="toc">
+      {tocLabel}
+      <svg overflow="visible" class="dkb-toc-chev" viewBox={icons.chevronRight.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronRight.path} /></svg>
+    </button>
+  </div>
+
+  <nav class="dkb-sheet" id={`${uid}-nav`} aria-label={label} hidden={open !== 'nav'} data-dkb-sheet="nav">
+    <ul class="dkb-secs">
+      {nav.sections.map((s) => (
+        <li>
+          {s.pages?.length ? (
+            <details class="dkb-sec" name={`${uid}-sec`} open={s.pages.some(holds)}>
+              <summary class="dkb-row">
+                <svg overflow="visible" class="dkb-ico" viewBox={ico(s.icon).viewBox} fill="currentColor" aria-hidden="true"><path d={ico(s.icon).path} /></svg>
+                <span class="dkb-row-label">{s.label}</span>
+                <svg overflow="visible" class="dkb-caret" viewBox={icons.caretDownSolid.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDownSolid.path} /></svg>
+              </summary>
+              <div class="dkb-pages">
+                {s.pages.map(function node(n: DocsPage): any {
+                  if (!n.children?.length) {
+                    return <a class="dkb-page" href={n.href ?? '#'} aria-current={n.href === current ? 'page' : undefined}>{n.label}</a>;
+                  }
+                  if (isCategory(n)) {
+                    return (
+                      <details class="dkb-cat" open={holds(n)}>
+                        <summary class="dkb-cat-head">
+                          <span>{n.label}</span>
+                          <svg overflow="visible" class="dkb-chev" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+                        </summary>
+                        <div class="dkb-cat-body">{n.children.map(node)}</div>
+                      </details>
+                    );
+                  }
+                  return (
+                    <details class="dkb-grp" open={holds(n)}>
+                      <summary class="dkb-grp-head">
+                        <span>{n.label}</span>
+                        <svg overflow="visible" class="dkb-chev" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path} /></svg>
+                      </summary>
+                      <ul class="dkb-rule">
+                        {n.children.map((c) => (
+                          <li><a class="dkb-page dkb-page--ruled" href={c.href ?? '#'} aria-current={c.href === current ? 'page' : undefined}>{c.label}</a></li>
+                        ))}
+                      </ul>
+                    </details>
+                  );
+                })}
+              </div>
+            </details>
+          ) : (
+            <a class="dkb-row" href={s.href ?? '#'} {...(s.external ? { target: '_blank', rel: 'noopener' } : {})}>
+              <svg overflow="visible" class="dkb-ico" viewBox={ico(s.icon).viewBox} fill="currentColor" aria-hidden="true"><path d={ico(s.icon).path} /></svg>
+              <span class="dkb-row-label">{s.label}</span>
+              {s.external && (
+                <svg overflow="visible" class="dkb-ext" viewBox={icons.squareArrowUpRight.viewBox} fill="currentColor" aria-label="opens in a new tab" role="img"><path d={icons.squareArrowUpRight.path} /></svg>
+              )}
+            </a>
+          )}
+        </li>
+      ))}
+      {nav.foot && (
+        <li class="dkb-foot">
+          <a class="dkb-row" href={nav.foot.href ?? '#'}>
+            <svg overflow="visible" class="dkb-ico" viewBox={ico(nav.foot.icon).viewBox} fill="currentColor" aria-hidden="true"><path d={ico(nav.foot.icon).path} /></svg>
+            <span class="dkb-row-label">{nav.foot.label}</span>
+          </a>
+        </li>
+      )}
+    </ul>
+  </nav>
+
+  <div class="dkb-sheet dkb-sheet--toc" id={`${uid}-toc`} hidden={open !== 'toc'} data-dkb-sheet="toc">
+    <div class="dkb-toc-head">
+      <p class="dkb-toc-title" id={`${uid}-toc-title`}>On this page</p>
+      <button type="button" class="dkb-close" data-dkb-close>
+        <svg overflow="visible" viewBox={icons.xmark.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.xmark.path} /></svg>
+        <span class="dkb-sr">Close</span>
+      </button>
+    </div>
+    <nav aria-labelledby={`${uid}-toc-title`}>
+      <ul class="dkb-rule dkb-steps" data-dkb-steps data-static={toc ? '' : undefined}>
+        {toc?.map((h) => (
+          <li>
+            <a class="dkb-step" href={`#${h.id}`} data-id={h.id}>{h.label}</a>
+            {h.children?.length ? (
+              <ul class="dkb-sub" hidden>
+                {h.children.map((c) => <li><a class="dkb-step dkb-step--h3" href={`#${c.id}`} data-id={c.id}>{c.label}</a></li>)}
+              </ul>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<style is:global>
+  /* GLOBAL, prefixed `dkb-`, as ProductDrawer: the docs pages flatten every
+     block unscoped, and the sheets' rows are built by the script too. */
+  .dkb {
+    /* The sheets' top edge, the bar's bottom: set by the script on open. */
+    --dkb-top: 0px;
+    position: relative;
+    font-family: var(--font-sans);
+    color: var(--color-text-heading);
+  }
+
+  /* THE BAR — 52 tall, iron-blue-50, a rule under it (the site's light blue). */
+  .dkb-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    min-height: 52px;
+    box-sizing: border-box;
+    padding: 0 var(--spacing-xs);
+    background: var(--iron-blue-50);
+    box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--color-border);
+  }
+  .dkb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: 44px;
+    padding: 0 var(--spacing-xs);
+    border: 0;
+    border-radius: var(--rounded-lg);
+    background: none;
+    font: inherit;
+    font-size: var(--font-size-btn-lg);
+    line-height: var(--line-height-btn-lg);
+    font-weight: var(--fw-btn-lg);
+    letter-spacing: var(--letter-spacing-btn-lg);
+    cursor: pointer;
+  }
+  .dkb-btn:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+  .dkb-btn--docs { gap: var(--spacing-sm); color: var(--color-text-heading); }
+  .dkb-btn--toc { color: var(--iron-blue-700); }
+  /* The chevron box: an icon, so it needs 3:1 — iron-blue-500 has 3.25 on the
+     bar. The chevron in it is white. */
+  .dkb-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--rounded-sm);
+    background: var(--iron-blue-500);
+    color: var(--color-text-on-primary);
+  }
+  .dkb-box-chev { width: 12px; height: 12px; transition: rotate var(--duration-slow) var(--ease-emphasized); }
+  .dkb-btn--docs[aria-expanded='true'] .dkb-box-chev { rotate: 180deg; }
+  .dkb-toc-chev { width: 14px; height: 14px; transition: rotate var(--duration-slow) var(--ease-emphasized); }
+  .dkb-btn--toc[aria-expanded='true'] .dkb-toc-chev { rotate: 90deg; }
+
+  /* THE SHEETS — from the bar's bottom edge to the viewport's, scrolling inside.
+     `--dkb-top` is the bar's bottom (declared on `.dkb`). */
+  .dkb-sheet {
+    position: fixed;
+    inset: var(--dkb-top) 0 0 0;
+    z-index: 40;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-bg-base);
+  }
+  .dkb-sheet[hidden] { display: none; }
+  /* Contained: the sheet's box is the nearest positioned ancestor (a phone
+     frame in a demo), so `.dkb` itself must not be one. */
+  .dkb.dkb--contained { position: static; }
+  .dkb--contained .dkb-sheet { position: absolute; }
+  :where(.dkb) ul { list-style: none; margin: 0; padding: 0; }
+
+  /* SECTIONS — 44 rows, 16 icon, label 14/20 500, blue-700. */
+  .dkb-secs { padding: var(--spacing-xs) 0 0; }
+  .dkb-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 0 var(--spacing-lg);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    font-weight: var(--fw-label);
+    letter-spacing: var(--letter-spacing-label);
+    color: var(--iron-blue-700);
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+  }
+  .dkb-row::-webkit-details-marker { display: none; }
+  .dkb-row:focus-visible,
+  .dkb-page:focus-visible,
+  .dkb-step:focus-visible,
+  .dkb-cat-head:focus-visible,
+  .dkb-grp-head:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+  .dkb-row-label { flex: 1 1 auto; min-width: 0; }
+  .dkb-ico { width: 16px; height: 16px; flex-shrink: 0; }
+  .dkb-caret { width: 11px; height: 7px; flex-shrink: 0; transition: rotate var(--duration-slow) var(--ease-emphasized); }
+  .dkb-ext { width: 14px; height: 14px; flex-shrink: 0; }
+  .dkb-sec[open] > .dkb-row { font-weight: var(--fw-label-strong); box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--color-border); }
+  .dkb-sec[open] > .dkb-row .dkb-caret { rotate: 180deg; }
+  .dkb-foot { margin-top: var(--spacing-xs); background: var(--color-bg-section); box-shadow: inset 0 var(--border-width-1) 0 var(--color-border); }
+
+  /* AN OPEN SECTION'S PAGES — on slate-50, every head and page at the label's
+     inset (24 + 16 icon + 12 = 52), so depth reads by style, not by indent:
+     a category in caps (nav-label, blue-700), a group in heading colour, its
+     pages on a 2px rule. */
+  .dkb-pages {
+    padding: var(--spacing-xs) 0 var(--spacing-sm);
+    background: var(--color-bg-section);
+    box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--color-border);
+  }
+  .dkb-page,
+  .dkb-grp-head,
+  .dkb-cat-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: var(--spacing-micro) var(--spacing-lg) var(--spacing-micro) 52px;
+    font-size: var(--font-size-label-strong);
+    line-height: var(--line-height-label-strong);
+    font-weight: var(--fw-label-strong);
+    letter-spacing: var(--letter-spacing-label-strong);
+    text-decoration: none;
+  }
+  .dkb-page { color: var(--color-text-muted); }
+  .dkb-page:hover { color: var(--color-text-heading); }
+  .dkb-grp-head,
+  .dkb-cat-head { justify-content: space-between; color: var(--color-text-heading); cursor: pointer; list-style: none; }
+  .dkb-grp-head::-webkit-details-marker,
+  .dkb-cat-head::-webkit-details-marker { display: none; }
+  .dkb-cat-head {
+    padding-top: var(--spacing-sm);
+    font-size: var(--font-size-nav-label);
+    line-height: var(--line-height-nav-label);
+    font-weight: var(--fw-nav-label);
+    letter-spacing: var(--letter-spacing-nav-label);
+    text-transform: uppercase;
+    color: var(--iron-blue-700);
+  }
+  .dkb-chev { width: 12px; height: 12px; flex-shrink: 0; rotate: -90deg; transition: rotate var(--duration-slow) var(--ease-emphasized); }
+  .dkb-grp[open] > summary .dkb-chev,
+  .dkb-cat[open] > summary .dkb-chev { rotate: 0deg; }
+
+  /* THE RULE — a group's pages, and On This Page's steps. The current one is
+     heading colour with a 2px pink-500 bar laid ON the rule. */
+  .dkb-rule {
+    margin: 0 var(--spacing-lg) var(--spacing-xs) 52px;
+    box-shadow: inset var(--border-width-2) 0 0 var(--color-border);
+  }
+  .dkb-page--ruled { padding-left: var(--spacing-md); padding-right: 0; }
+  .dkb-page[aria-current],
+  .dkb-step[aria-current] {
+    color: var(--color-text-heading);
+    box-shadow: inset var(--border-width-2) 0 0 var(--iron-pink-500);
+  }
+
+  /* ON THIS PAGE — the same rows as the menu's pages. */
+  .dkb-toc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-sm) var(--spacing-xs) var(--spacing-xs) var(--spacing-lg);
+  }
+  .dkb-toc-title {
+    margin: 0;
+    font-size: var(--font-size-body-title);
+    line-height: var(--line-height-body-title);
+    font-weight: var(--fw-body-title);
+    letter-spacing: var(--letter-spacing-body-title);
+  }
+  .dkb-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--rounded-lg);
+    background: none;
+    font: inherit;
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+  .dkb-close svg { width: 16px; height: 16px; }
+  .dkb-close:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+  .dkb-steps { margin-left: var(--spacing-lg); }
+  .dkb-step {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: var(--spacing-micro) 0 var(--spacing-micro) var(--spacing-md);
+    font-size: var(--font-size-label-strong);
+    line-height: var(--line-height-label-strong);
+    font-weight: var(--fw-label-strong);
+    letter-spacing: var(--letter-spacing-label-strong);
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+  .dkb-step:hover { color: var(--color-text-heading); }
+  .dkb-step--h3 { padding-left: calc(2 * var(--spacing-md)); }
+  .dkb-sub[hidden] { display: none; }
+
+  .dkb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dkb-box-chev, .dkb-toc-chev, .dkb-caret, .dkb-chev { transition-duration: 1ms; }
+  }
+</style>
+
+<script>
+  function initDocsBar() {
+    document.querySelectorAll<HTMLElement>('[data-dkb]:not([data-init])').forEach((root) => {
+      root.dataset.init = '1';
+      const bar = root.querySelector<HTMLElement>('.dkb-bar')!;
+      const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-dkb-open]')];
+      const sheets = Object.fromEntries([...root.querySelectorAll<HTMLElement>('[data-dkb-sheet]')].map((s) => [s.dataset.dkbSheet!, s]));
+      const steps = root.querySelector<HTMLUListElement>('[data-dkb-steps]')!;
+      let opener: HTMLButtonElement | null = null;
+
+      /* On This Page from the article's headings, unless the page passed them. */
+      const scope = document.querySelector(root.dataset.article || 'main');
+      if (scope && !steps.hasAttribute('data-static')) {
+        let h2li: HTMLLIElement | null = null;
+        scope.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((h) => {
+          if (root.contains(h)) return;
+          const a = document.createElement('a');
+          a.className = h.tagName === 'H3' ? 'dkb-step dkb-step--h3' : 'dkb-step';
+          a.href = `#${h.id}`;
+          a.dataset.id = h.id;
+          a.textContent = h.textContent?.trim() ?? '';
+          const li = document.createElement('li');
+          li.append(a);
+          if (h.tagName === 'H2' || !h2li) {
+            steps.append(li);
+            if (h.tagName === 'H2') h2li = li;
+          } else {
+            let sub = h2li.querySelector<HTMLUListElement>(':scope > .dkb-sub');
+            if (!sub) { sub = document.createElement('ul'); sub.className = 'dkb-sub'; sub.hidden = true; h2li.append(sub); }
+            sub.append(li);
+          }
+        });
+      }
+      const links = [...steps.querySelectorAll<HTMLAnchorElement>('.dkb-step')];
+      const heads = links.map((a) => document.getElementById(a.dataset.id!)).filter(Boolean) as HTMLElement[];
+      if (!links.length) btns.find((b) => b.dataset.dkbOpen === 'toc')?.setAttribute('hidden', '');
+
+      /* The section in view: the H2 of the last heading whose top has passed
+         the bar's bottom. That H2 is marked and its H3s open under it, as the
+         site and the board (2092:1376) do; above the first H2 nothing is. */
+      const spy = () => {
+        const line = bar.getBoundingClientRect().bottom + 8;
+        let at: string | null = null;
+        for (const h of heads) if (h.getBoundingClientRect().top <= line) at = h.id;
+        const item = at ? steps.querySelector(`[data-id="${CSS.escape(at)}"]`)?.closest('[data-dkb-steps] > li') : null;
+        steps.querySelectorAll<HTMLLIElement>(':scope > li').forEach((li) => {
+          const on = li === item;
+          const a = li.querySelector<HTMLAnchorElement>(':scope > .dkb-step')!;
+          if (on) a.setAttribute('aria-current', 'location');
+          else a.removeAttribute('aria-current');
+          const sub = li.querySelector<HTMLUListElement>(':scope > .dkb-sub');
+          if (sub) sub.hidden = !on;
+        });
+      };
+
+      const contained = root.classList.contains('dkb--contained');
+      /* The sheet's top is the bar's bottom, in the sheet's own containing
+         block: the viewport when fixed (offsetParent null), else its box. */
+      const place = (sheet: HTMLElement) => {
+        const base = (sheet.offsetParent as HTMLElement | null)?.getBoundingClientRect().top ?? 0;
+        root.style.setProperty('--dkb-top', `${Math.max(0, Math.round(bar.getBoundingClientRect().bottom - base))}px`);
+      };
+      const lock = (on: boolean) => { if (!contained) document.documentElement.style.overflow = on ? 'hidden' : ''; };
+      const close = (focus: boolean) => {
+        for (const s of Object.values(sheets)) s.hidden = true;
+        for (const b of btns) b.setAttribute('aria-expanded', 'false');
+        lock(false);
+        if (focus && opener) opener.focus();
+        opener = null;
+      };
+      const open = (name: string, btn: HTMLButtonElement) => {
+        const was = btn.getAttribute('aria-expanded') === 'true';
+        close(false);
+        if (was) return;
+        if (name === 'toc') spy();
+        sheets[name].hidden = false;
+        place(sheets[name]);
+        btn.setAttribute('aria-expanded', 'true');
+        lock(true);
+        opener = btn;
+        if (name === 'nav') sheets.nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' });
+      };
+      btns.forEach((b) => b.addEventListener('click', () => open(b.dataset.dkbOpen!, b)));
+      root.querySelector('[data-dkb-close]')?.addEventListener('click', () => close(true));
+      /* A tap on a step jumps to its heading (the browser does that) and closes. */
+      steps.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) close(false); });
+      root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && opener) { e.stopPropagation(); close(true); } });
+      addEventListener('resize', () => { const s = Object.values(sheets).find((x) => !x.hidden); if (s) place(s); });
+      /* Captured on the document, so a scroll inside a frame counts too. */
+      document.addEventListener('scroll', spy, { capture: true, passive: true });
+      /* Rendered open (`open`): place it, and the Escape/close wiring has its opener. */
+      const pre = btns.find((b) => b.getAttribute('aria-expanded') === 'true');
+      if (pre) { opener = pre; place(sheets[pre.dataset.dkbOpen!]); lock(true); }
+      spy();
+    });
+  }
+  /* On DOMContentLoaded, as ProductDrawer: the docs' `?frame=` preview clones
+     the region at that moment. */
+  document.addEventListener('DOMContentLoaded', initDocsBar);
+  document.addEventListener('astro:page-load', initDocsBar);
+</script>

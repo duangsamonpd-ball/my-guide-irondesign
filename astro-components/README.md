@@ -37,8 +37,8 @@ this package right now, and they do not have the same requirements:
 
 | | Styled by | You need |
 |---|---|---|
-| **Converted** (16 of 28) | Tailwind utility classes | Tailwind, or the pre-compiled stylesheet |
-| **Not yet converted** (12 of 28) | their own scoped `<style>` | the tokens, nothing else |
+| **Converted** (16 of 29) | Tailwind utility classes | Tailwind, or the pre-compiled stylesheet |
+| **Not yet converted** (13 of 29) | their own scoped `<style>` | the tokens, nothing else |
 
 Every converted component's section below carries a **Needs Tailwind** note, and
 `npm run check:exports` fails if one is missing or stale — the list above is not
@@ -864,6 +864,44 @@ Props: `title` (default `'HTML to PDF'`), `examples` (`{ label, lang, code }[]`,
 
 The code is highlighted at build time by Shiki, through Astro's own `Code` component, with a theme whose colours are the `--color-text-code-*` tokens. Figma's `Code lines` slot is `examples` here. Nine lines show (252px) and the rest scroll, both ways; a long line never wraps. Line numbers are a CSS counter, so they are never copied. Copy code copies the open tab, Copy install command drops a leading `PM >` prompt, and both announce "Copied". The tab bar's two icons behave as ironpdf.com's do: green on hover, and copy turns into a green check for two seconds. Full screen lifts the tab bar and code into a modal `<dialog>` over a dimmed page, at most 1180 wide and 32 in from the viewport, with every line showing; Esc, the dimmed page or the same button close it, and focus returns to the button. The code scrolls with the site's own scrollbar: 8 wide and a dark track, with a thumb that rests dim and lights while the code is hovered or focused. It is never hidden, because with nine lines showing it is the only sign that more code follows.
 
+### `DocsBar.astro`
+
+The phone docs bar, under `ProductMenu` on a documentation page: **Docs** on the
+left opens the documentation's sections, **On This Page** on the right opens the
+article's headings. Each opens a sheet from the bar's bottom edge to the
+viewport's that scrolls inside; one at a time, Escape closes and hands focus back,
+and the page behind does not scroll while one is open. Figma: board
+[`2092:1073`](https://www.figma.com/design/Yjom8rPbyL5U1wtwOLkgtU/?node-id=2092-1073)
+(Ball, 2026-12-24), after ironpdf.com/get-started/windows/ at 390.
+
+```astro
+---
+import { DocsBar } from '@iron-software/astro-components';
+---
+<DocsBar current="/get-started/windows/" article="article" />
+<article>
+  <h2 id="notes">Important Notes</h2>
+  …
+</article>
+```
+
+- **The sections are the DS's own Docs list** — `productMenuContent.docs` in
+  `nav-content.ts`, the product bar's Docs dropdown — and their pages are
+  `docsNav` in `docs-nav.ts`, read off the live site's Docs menu. Pass `nav` for
+  another product.
+- **`current`** is the page's href. It marks that page `aria-current="page"` and
+  opens its section and group, so the menu opens where the reader is.
+- **On This Page reads the article** — every `h2[id]` and `h3[id]` in `article`
+  (`main` by default) — unless `toc` is passed. As the page scrolls, the H2 in
+  view is marked and its H3s open under it; above the first H2 nothing is marked.
+  A tap jumps to the heading and closes the sheet. With no headings the button
+  is hidden.
+
+Props: `nav`, `current`, `label` (`'Docs'`), `tocLabel` (`'On This Page'`),
+`contained` (the sheets fill the nearest positioned ancestor and the page is not
+locked: a phone frame in a demo), `open` (`'nav'` or `'toc'`, rendered open),
+`toc`, `article` (`'main'`), `class`.
+
 ### `Logo.astro`
 
 > **Needs Tailwind.** This component has no `<style>` of its own — every value
@@ -1426,7 +1464,7 @@ survives a third option; `filled={true}` does not.
 ### Defaults and required props
 
 - **Give every prop a default that has an obvious "plain" value**, in the
-  destructure rather than the interface. Only 11 of 28 components take a required
+  destructure rather than the interface. Only 11 of 29 components take a required
   prop at all, and each one is genuinely un-defaultable content: `Notice.title`,
   `Select.options`, `Radio.name`/`value`, `TextLink.href`, `Footer.products`,
   `Tooltip.body`, `VideoThumbnail.label`, `PasswordChecklist.for`, `Breadcrumb.items`, and the card components' labels.
@@ -1535,11 +1573,11 @@ There's no permanent Astro app in this repo to preview against. Before committin
 
 For a refactor that is meant to change nothing — the `icons.ts` extraction was one — save the rendered HTML **before** the change and diff it after. Two ids regenerate on every build and will always differ: `Select`'s `randomUUID()` and `Checkbox`'s `Math.random()` fallback. Normalise those two, and the rest of the document should match byte for byte.
 
-## 28 components ported
+## 29 components ported
 
 Button, NugetButton, TextLink, Prose, Input, PasswordChecklist, Textarea, FileUpload, Select, Checkbox,
 Radio, Badge, Notice, Table, Tooltip, FlyoutMenu, Product Footer, FooterBar, FormCard,
-TrialKeyCard, VideoThumbnail, Logo, TopNav, ProductMenu, SiteHeader, Breadcrumb, ProductFooterMenu, CodeExample and NugetDownload are all available. `TopNav` + `ProductMenu` inside `SiteHeader` are the full
+TrialKeyCard, VideoThumbnail, Logo, TopNav, ProductMenu, SiteHeader, Breadcrumb, ProductFooterMenu, CodeExample, NugetDownload and DocsBar are all available. `TopNav` + `ProductMenu` inside `SiteHeader` are the full
 two-bar site header, and `Footer` + `FooterBar` the full two-band site footer. If
 the design system docs (`docs/component-*.html`) gain a new
 variant or pattern, check it here too — the docs' own Code-tab samples have
