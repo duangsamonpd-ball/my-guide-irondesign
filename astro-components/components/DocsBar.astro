@@ -494,6 +494,12 @@ const ico = (name: IconName) => icons[name];
       /* A tap on a step jumps to its heading (the browser does that) and closes. */
       steps.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) close(false); });
       root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && opener) { e.stopPropagation(); close(true); } });
+      /* A press anywhere outside the bar and its sheets closes them, in the
+         CAPTURE phase, so it runs before the thing pressed: the product bar's
+         burger then opens its drawer over a page this has already unlocked,
+         and its own lock is the last word. Without this the drawer opened on
+         top of an open Docs sheet (page room, 2026-12-24). */
+      document.addEventListener('pointerdown', (e) => { if (opener && !root.contains(e.target as Node)) close(false); }, { capture: true });
       addEventListener('resize', () => { const s = Object.values(sheets).find((x) => !x.hidden); if (s) place(s); });
       /* Captured on the document, so a scroll inside a frame counts too. */
       document.addEventListener('scroll', spy, { capture: true, passive: true });

@@ -92,6 +92,8 @@
  *   DOCS ONE       opening the other sheet closes this one
  *   DOCS LOCK      the page behind does not scroll while open, and does after
  *   DOCS FOCUS     Escape closes it and hands focus to its button
+ *   DOCS OUTSIDE   a press outside the bar closes it, so the product bar's
+ *                  drawer never opens over it
  *   DOCS CURRENT   the Docs sheet opens with the current page on screen
  *   H-SCROLL       the document is wider than the viewport
  *
@@ -686,6 +688,11 @@ for (const width of DKB_WIDTHS) {
   else faults.push(`UNARMED docs bar: ${rows.filter(([, ok]) => !ok).map(([k]) => k).join(', ')} not seen when planted`);
   await page.click('[data-dkb-open="toc"]'); await page.waitForTimeout(200);
   for (const f of await page.evaluate(DOCSBAR, 'toc')) faults.push(`On This Page: ${f}`);
+  /* A press outside closes it (the page above the bar: the fixture's first
+     200px, 80 of them on screen), so a product-bar layer never opens over it. */
+  await page.mouse.click(4, 8); await page.waitForTimeout(150);
+  if (await page.evaluate(() => !document.querySelector('[data-dkb-sheet="toc"]').hidden)) faults.push('On This Page: DOCS OUTSIDE a press outside the bar left the sheet open');
+  await page.click('[data-dkb-open="toc"]'); await page.waitForTimeout(200);
   /* Focus INTO the sheet first: the click left it on the button, where a
      focus-return that does nothing would still pass (it did, 2026-12-24). */
   const inside = await page.evaluate(() => { const l = document.querySelector('[data-dkb-sheet="toc"] a'); l?.focus(); return document.activeElement === l && !!l; });
