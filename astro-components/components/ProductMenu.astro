@@ -646,9 +646,9 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
      live on `.pm-bar` as a border-bottom, and moved here when `.pm-bar` was
      capped — a divider between two full-bleed bands cannot stop at 1440. */
   .pm-sub { display: flex; align-items: center; justify-content: center; padding: var(--spacing-sm) var(--spacing-xl); background: var(--color-bg-nav-alt); box-shadow: inset 0 var(--border-width-1) 0 var(--slate-200), inset 0 calc(-1 * var(--border-width-1)) 0 var(--slate-300); }
-  .pm-sub-inner { display: flex; align-items: center; gap: var(--spacing-md); min-width: 0; }
-  .pm-chips { display: flex; align-items: center; gap: var(--spacing-xs); list-style: none; margin: 0; padding: 0; }
-  .pm-chips-2 { display: flex; align-items: center; gap: var(--spacing-md); }
+  .pm-sub-inner { display: flex; align-items: center; gap: var(--spacing-xs); min-width: 0; }
+  .pm-chips { display: flex; align-items: center; gap: 0; list-style: none; margin: 0; padding: 0; }
+  .pm-chips-2 { display: flex; align-items: center; gap: var(--spacing-xs); }
   /* ALL FOUR variants of 507:5503 are 125x41 — Default, Hover, Active and
      Activehover — so the box does not grow when the border appears, and the
      node's text sits at x=16 y=12 in a chip that is 12 + 17 + 12. A reserved
@@ -762,7 +762,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
      they hide something that would still have fitted rather than letting it
      escape, and pulling a breakpoint 39 and 47 pixels is a visible change to
      make on purpose. Measured here so the next person does not re-derive them.
-     The sub tier has its own number, 1045.98 — see the rule above it. */
+     The sub tier has its own number, 981.98 — see the rule below. */
   @media (max-width: 1184px) {
     .pm:not(.pm--fit) .pm-runtime { display: none; }
     .pm:not(.pm--fit) .pm-item { padding: 0 var(--spacing-sm); }
@@ -774,17 +774,19 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
     .pm:not(.pm--fit) .pm-brand, .pm:not(.pm--fit) .pm-right { flex: 1 0 auto; }
   }
 
-  /* 1046 is the sub tier's own number and has nothing to do with the bar's.
-     MEASURED 2026-09-15 with `npm run overflow -- --pages productmenu --widths
-     1043,…,1052`: .pm-chips-2 leaves .pm-sub-inner by 2.94px at 1043–1045 and
-     is inside it from 1046. It moved from 1043 because the chip label follows
-     `Typography/UI/nav-sub`, and that style went 500 → 600 — a heavier face
-     over eight labels is 2.94px of row. The row now needs ~1045.60, so the
-     scroller starts at 1045.98, 0.38px before it is needed.
+  /* 982 is the sub tier's own number and has nothing to do with the bar's.
+     RE-MEASURED 2026-12-24, when 799:846's gaps went to Figma's (Ball): 8
+     either side of each divider (`spacing-xs`, was 16) and 0 between chips
+     (`spacing-0`, was 8: a chip's own 16 padding is the space). The row is
+     933.94 at 1440 on the docs page (997.94 before, 64 less), + 48 padding =
+     981.94. `npm run overflow -- --pages productmenu --widths 960,…,1046`
+     with the scroller switched off: .pm-chips-2 leaves .pm-sub-inner at 981
+     and is inside it from 982. So the scroller starts at 981.98.
+     History: 1043, then 1046 on 2026-09-15 when nav-sub went 500 → 600.
 
      A type token is a layout input here: re-run the sweep at this edge whenever
      --fw-nav-sub, --font-size-nav-sub or the chip padding moves. */
-  @media (max-width: 1045.98px) { .pm-sub-inner { overflow-x: auto; scrollbar-width: none; } .pm-sub-inner::-webkit-scrollbar { display: none; } }
+  @media (max-width: 981.98px) { .pm-sub-inner { overflow-x: auto; scrollbar-width: none; } .pm-sub-inner::-webkit-scrollbar { display: none; } }
 
   /* 769 is where the centre group stops fitting inline. Below it the same <ul>
      becomes a panel under the bar rather than disappearing. `.pm-bar` is the
