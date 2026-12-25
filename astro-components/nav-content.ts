@@ -364,6 +364,22 @@ export const productMenuContent = {
   },
 } satisfies Record<string, MenuContent>;
 
+/** A row of ProductMenu's platform switcher (Figma `platform drop`, 2108:3049). */
+export interface PlatformLink extends NavLink {
+  /** Which mark: `platform-<icon>.svg` on hover and `platform-<icon>-fade.svg` at rest, in `docs/assets/`. */
+  icon: 'dotnet' | 'java' | 'python' | 'nodejs';
+  /** The platform this page is about: the switcher's own label. The first row when none is. */
+  active?: boolean;
+}
+
+/** The four platforms, in the frame's order. Spread one to add `href` or `active`. */
+export const productPlatforms: PlatformLink[] = [
+  { label: '.NET', icon: 'dotnet' },
+  { label: 'Java', icon: 'java' },
+  { label: 'Python', icon: 'python' },
+  { label: 'Node.js', icon: 'nodejs' },
+];
+
 /* ── Phone menus (ProductMenu `drawer` / `site` / `search`) ──────────────────
    Below 769 the product bar's burger opens a drawer, its # tab a site menu and
    its glass a search sheet. Moved in 2026-12-04 from the stakeholder-approved

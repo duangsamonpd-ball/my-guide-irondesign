@@ -115,6 +115,27 @@
  * to spend it. It did, on 2026-09-03: `Typography/UI/nav-sub` is 14/20, the
  * component takes `--line-height-nav-sub` now, and 12 + 20 + 12 is 44 exactly
  * with no remainder to explain.
+ *
+ * @figma-size platforms
+ *   node   2108:3049
+ *   frame  platform drop
+ *   page   component-productmenu.html
+ *   region platforms
+ *   select .pm-plats
+ *   at     1440
+ *   height 200
+ *   why    12 + four rows of 44 + 12, the 1px border inside it
+ *
+ * @figma-size platform-row
+ *   node   2108:3051
+ *   frame  Drop-platform-test
+ *   page   component-productmenu.html
+ *   region platforms
+ *   select .pm-plat
+ *   at     1440
+ *   height 44
+ *   why    12 + the 20 nav-sub line + 12
+ *   count  4
  */
 
 // chevron-down and graduation-cap each repeat several times below — see ../icons.
@@ -125,7 +146,7 @@ import NugetButton from './NugetButton.astro';
 import Button from './Button.astro';
 import FlyoutMenu from '../internal/FlyoutMenu.astro';
 import Logo from './Logo.astro';
-import { productAccent, accentColor, type ProductAccent } from '../nav-content';
+import { productAccent, accentColor, type ProductAccent, type PlatformLink } from '../nav-content';
 
 interface MenuItem {
   label: string;
@@ -163,6 +184,17 @@ interface Props {
   accent?: ProductAccent;
   /** The runtime label after the wordmark; pass `""` to hide it, since leaving it out falls back to "for .NET". */
   runtime?: string;
+  /**
+   * Turns the runtime label into the platform switcher, `for [.NET v]`: each `{ label, icon, href?, active? }` is one row of its dropdown.
+   * The `active` one (or the first) is the trigger's own label, so `runtime`
+   * is then only what the phone drawer's bar shows, where the drawer's chips
+   * choose. `productPlatforms` in `nav-content.ts` is the four the site has.
+   * `hasTrailingIcon` does not apply: the chevron belongs to the trigger.
+   * Figma `platform drop`, 2108:3049.
+   */
+  platforms?: PlatformLink[];
+  /** Renders the platform dropdown open on first paint — for docs and tests, never a live nav. */
+  platformsOpen?: boolean;
   /** Where the product lockup links to. */
   productHref?: string;
   /**
@@ -264,7 +296,9 @@ const {
   product = 'pdf',
   productName = 'PDF',
   accent,
-  runtime = 'for .NET',
+  platforms = [],
+  platformsOpen = false,
+  runtime = platforms.length ? `for ${(platforms.find((p) => p.active) ?? platforms[0]).label}` : 'for .NET',
   productHref = '/',
   hasTrailingIcon = true,
   items = [],
@@ -292,6 +326,7 @@ const {
 const markSrc = `${basePath}/mark-${product}.svg`;
 const nameAccent = accentColor(accent ?? productAccent(product) ?? productAccent(productName) ?? 'primary');
 const hasSub = variant === 'submenu';
+const platform = platforms.find((p) => p.active) ?? platforms[0];
 
 /* Same id scheme as TopNav's corporate menu and FooterBar's tools panel: the
    trigger has to point at the panel with aria-controls, and a page may carry
@@ -305,7 +340,7 @@ const siteId = drawer && site ? `pmsite-${uid}` : undefined;
 const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
 ---
 
-<nav class:list={['pm', { 'pm--submenu': hasSub, 'pm--drawer': drawer }, className]} aria-label="Product">
+<nav class:list={['pm', { 'pm--submenu': hasSub, 'pm--drawer': drawer, 'pm--platforms': platform }, className]} aria-label="Product">
   <div class="pm-bar">
     {/* The phone bar's # tab, Figma mesMlipWEsPONvRRRHtVQP 13:2687
         `Variant=Product`: on a phone the corporate strip folds into this tab,
@@ -316,6 +351,38 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
         <svg overflow="visible" class="pm-hash-caret" viewBox={icons.caretDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.caretDown.path}/></svg>
       </button>
     )}
+    {/* THE PLATFORM SWITCHER. A button cannot live inside a link, so with
+        `platforms` the brand column is a box holding the link and the switcher
+        side by side; without it, it is the link, as it always was. */}
+    {platform ? (
+      <div class="pm-brand">
+        <a class="pm-brand-link" href={productHref}>
+          <img class="pm-mark" src={markSrc} alt="" width="40" height="40" />
+          <span class="pm-name"><b>IRON</b><span class="pm-name-hl" style={`--pm-accent:${nameAccent}`}>{productName}</span></span>
+          {runtime && <span class="pm-runtime">{runtime}</span>}
+        </a>
+        <span class="pm-for" aria-hidden="true">for</span>
+        <FlyoutMenu class="pm-switch" label={platform.label} align="start" openOnHover bare open={platformsOpen}>
+          <button slot="trigger" type="button" class="fm-trigger pm-switch-btn" data-part="trigger" aria-expanded={platformsOpen ? 'true' : 'false'} aria-label={`${platform.label}, choose a platform`}>
+            {platform.label}
+            <svg overflow="visible" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path}/></svg>
+          </button>
+          <ul class="pm-plats ds-onemode">
+            {platforms.map((p) => (
+              <li>
+                <a class="pm-plat" href={p.href ?? '#'} aria-current={p === platform ? 'true' : undefined}>
+                  <span class="pm-plat-icon" aria-hidden="true">
+                    <img src={`${basePath}/platform-${p.icon}-fade.svg`} alt="" width="16" height="16" />
+                    <img src={`${basePath}/platform-${p.icon}.svg`} alt="" width="16" height="16" />
+                  </span>
+                  {p.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </FlyoutMenu>
+      </div>
+    ) : (
     <a class="pm-brand" href={productHref}>
       <img class="pm-mark" src={markSrc} alt="" width="40" height="40" />
       <span class="pm-name"><b>IRON</b><span class="pm-name-hl" style={`--pm-accent:${nameAccent}`}>{productName}</span></span>
@@ -324,6 +391,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
         <svg overflow="visible" class="pm-caret" viewBox={icons.chevronDown.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.chevronDown.path}/></svg>
       )}
     </a>
+    )}
 
     <div class="pm-center" id={menuId}>
       <ul class="pm-menu">
@@ -569,6 +637,8 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
   .pm-name b { font-weight: var(--fw-btn-lg); }
   .pm-name-hl { --pm-accent: var(--color-primary); font-weight: var(--fw-body); color: var(--pm-accent); text-transform: uppercase; }
   .pm-runtime { font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: var(--fw-caption); letter-spacing: normal; color: var(--color-text-on-light-heading); white-space: nowrap; }
+  .pm-brand-link { display: flex; align-items: center; gap: inherit; text-decoration: none; color: inherit; }
+  .pm-for { font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: var(--fw-caption); white-space: nowrap; }
   .pm-caret { width: 14px; height: 14px; flex-shrink: 0; }
   /* The MENU caret only. `507:5519` is a `size-[16px]` box holding a 14px glyph,
      and `icons.chevronDown` is drawn on a 16 viewBox with the same slack around
@@ -1148,6 +1218,89 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
     .pm .pm-dd[data-part='flyout'] [data-part='panel'],
     .pm .pm-dd .mnp,
     .pm .pm-cta-fm [data-part='label'] + span { transition-duration: 1ms; }
+  }
+</style>
+
+<style is:global>
+  /* ── The platform switcher (Figma `platform drop`, 2108:3049) ───────────────
+     Global because FlyoutMenu's markup is its own, and qualified by `.pm` like
+     the dropdowns above. The sheet is a detached card under the word that opens
+     it, as ironpdf.com's is, so FlyoutMenu's own lift-and-scale is its movement.
+
+     Off the node: 12 padding, `rounded-lg`, a 1px `border/default` INSIDE the
+     200 (so the border takes its pixel from the padding), `shadow/float`; rows
+     44 = 12 + a 20 line + 12, a 16 icon, 8 gap, `nav-sub` 14/20/600. The icon is
+     muted at rest and in the platform's own colours on hover, which is how the
+     frame draws its Python row and what the live site does.
+
+     TWO FILLS ARE RAW ON THE NODE and take their nearest token here: the hovered
+     row #F1F9FB → `surface/section-alt` #F2F9FE, the labels #181818 → #171717. */
+  .pm .pm-switch[data-part='flyout'] { display: inline-flex; }
+  /* The box starts where "for" ends, and its 4 of padding is the word space, so
+     the open tint never paints over the word. */
+  .pm .pm-switch { margin-left: calc(-1 * var(--spacing-xs)); }
+  .pm .pm-switch-btn {
+    display: inline-flex; align-items: center; gap: var(--spacing-micro);
+    padding: var(--spacing-micro);
+    border: 0; border-radius: var(--rounded-md); background: transparent;
+    font-family: inherit; font-size: var(--font-size-caption); line-height: var(--line-height-caption); font-weight: var(--fw-caption);
+    color: var(--color-text-on-light-heading); white-space: nowrap; cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-default);
+  }
+  .pm .pm-switch-btn:hover,
+  .pm .pm-switch-btn[aria-expanded='true'] { background: var(--iron-blue-50); }
+  .pm .pm-switch-btn:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: 2px; }
+  .pm .pm-switch-btn svg { width: 14px; height: 14px; flex-shrink: 0; transition: transform var(--duration-slow) var(--ease-emphasized); }
+  .pm .pm-switch-btn[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .pm .pm-switch > [data-part='panel'] { top: calc(100% + var(--spacing-xs)); z-index: 30; }
+
+  .pm .pm-plats {
+    list-style: none; margin: 0; padding: calc(var(--spacing-sm) - var(--border-width-1));
+    box-sizing: border-box; min-width: 166px;
+    background: var(--color-bg-nav);
+    border: var(--border-width-1) solid var(--color-border);
+    border-radius: var(--rounded-lg);
+    box-shadow: var(--shadow-float);
+  }
+  .pm .pm-plat {
+    display: flex; align-items: center; gap: var(--spacing-xs);
+    padding: var(--spacing-sm); border-radius: var(--rounded-lg);
+    font-size: var(--font-size-nav-sub); font-weight: var(--fw-nav-sub); line-height: var(--line-height-nav-sub);
+    color: var(--color-text-on-light-heading); text-decoration: none; white-space: nowrap;
+    transition: background-color var(--duration-fast) var(--ease-default), color var(--duration-fast) var(--ease-default);
+  }
+  .pm .pm-plat:hover,
+  .pm .pm-plat:focus-visible { background: var(--color-bg-section-alt); color: var(--color-text-link-menu-alt-hover); }
+  .pm .pm-plat:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
+  .pm .pm-plat-icon { display: grid; width: 16px; height: 16px; flex-shrink: 0; }
+  .pm .pm-plat-icon img { grid-area: 1 / 1; width: 16px; height: 16px; transition: opacity var(--duration-fast) var(--ease-default); }
+  .pm .pm-plat-icon img + img,
+  .pm .pm-plat:is(:hover, :focus-visible) .pm-plat-icon img { opacity: 0; }
+  .pm .pm-plat:is(:hover, :focus-visible) .pm-plat-icon img + img { opacity: 1; }
+
+  /* WHAT GIVES WAY WHEN THE BAR IS NARROW. The switcher is a control, so it
+     outlives the label it replaced: the first drop takes only the word "for",
+     and the third takes the 40px mark, which the phone drawer's bar never drew
+     either. The static label shows only in that phone bar, where the drawer's
+     chips do the choosing (Ball, 2026-12-03: no chevron there). */
+  .pm.pm--platforms .pm-runtime { display: none; }
+  .pm.pm-drop-runtime .pm-for { display: none; }
+  .pm.pm-drop-runtime .pm-switch { margin-left: calc(-1 * var(--spacing-micro)); }
+  .pm.pm-drop-label.pm--platforms .pm-mark { display: none; }
+  @media (max-width: 1184px) {
+    .pm:not(.pm--fit) .pm-for { display: none; }
+    .pm:not(.pm--fit) .pm-switch { margin-left: calc(-1 * var(--spacing-micro)); }
+  }
+  @media (max-width: 433.98px) {
+    .pm.pm--platforms:not(.pm--fit) .pm-mark { display: none; }
+  }
+  @media (max-width: 768px) {
+    .pm.pm--drawer .pm-for,
+    .pm.pm--drawer .pm-switch[data-part='flyout'] { display: none; }
+    .pm.pm--platforms.pm--drawer:not(.pm-drop-runtime) .pm-runtime { display: inline; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pm .pm-switch-btn, .pm .pm-switch-btn svg, .pm .pm-plat, .pm .pm-plat-icon img { transition-duration: 1ms; }
   }
 </style>
 

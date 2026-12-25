@@ -1030,11 +1030,28 @@ second tier of sub-navigation chips:
 ```
 
 Props: `variant` (`default` | `submenu`), `product`, `productName`, `accent` (the product half's colour; left out, the product's own from `productAccents`), `runtime`
-(default `"for .NET"` — pass `""` to hide), `productHref`, `hasTrailingIcon`,
+(default `"for .NET"` — pass `""` to hide), `platforms`, `platformsOpen`, `productHref`, `hasTrailingIcon`,
 `items` (`{ label, href?, active?, caret?, flyout?, flyoutOpen? }[]`), `subLead`, `subItems`,
 `showMenuItems2`, `subItemsTrailing`, `cta` (`nuget` | `button`), `ctaLabel`,
 `ctaHref`, `ctaFlyout`, `ctaFlyoutOpen`, `drawer`, `site`, `search`, `drawerLabel`, `showSearch`, `showAskAi`,
 `searchLabel`, `askAiLabel`, `basePath` (default `assets`), `class`.
+
+**Platform switcher.** `platforms` turns the runtime label into a dropdown,
+`for [.NET ⌄]` (Figma `platform drop`, `2108:3049`): each row is `{ label, icon, href?, active? }`,
+and the `active` one is the button's own label. `productPlatforms` in
+`nav-content.ts` is the four the site has:
+
+```astro
+---
+import { productPlatforms } from '@iron-software/astro-components/nav-content';
+const paths = { dotnet: '/', java: '/java/', python: '/python/', nodejs: '/nodejs/' };
+---
+<ProductMenu items={items} platforms={productPlatforms.map((p) => ({ ...p, href: paths[p.icon], active: p.icon === 'java' }))} />
+```
+
+It reads eight files from `basePath`: `platform-<icon>.svg` (hover) and
+`platform-<icon>-fade.svg` (rest). `hasTrailingIcon` does not apply with it, and in
+the phone drawer's bar the plain label shows, because the drawer's chips choose.
 
 **Dropdowns.** An item's `flyout` names a slot and turns the item into a
 dropdown trigger, the same contract as TopNav's `items[].flyout`; `ctaFlyout`

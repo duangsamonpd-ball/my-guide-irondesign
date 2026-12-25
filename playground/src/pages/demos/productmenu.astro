@@ -12,7 +12,7 @@ import MenuPanel from '@iron-software/astro-components/internal/MenuPanel.astro'
 import ProductDrawer from '@iron-software/astro-components/internal/ProductDrawer.astro';
 import ProductSiteMenu from '@iron-software/astro-components/internal/ProductSiteMenu.astro';
 import ProductSearch from '@iron-software/astro-components/internal/ProductSearch.astro';
-import { productMenuContent as menus } from '@iron-software/astro-components/nav-content';
+import { productMenuContent as menus, productPlatforms } from '@iron-software/astro-components/nav-content';
 
 const items = [
   { label: 'Home', href: '#', active: true },
@@ -47,6 +47,7 @@ const dropItems = (open: Drop | null) => [
          a stage or a card goes HERE, never in the docs page's own <style>. */
       /* The dropdown demos: an open sheet is `position: absolute` and adds no height,
          and `.frame-scroll` would cut it to the bar. 72 of bar + the sheet + 32 of shadow. */
+      .pmd-stage--platforms { min-height: 320px; }
       .pmd-stage--pricing { min-height: 420px; }
       .pmd-stage--features { min-height: 456px; }
       .pmd-stage--resources { min-height: 380px; }
@@ -87,6 +88,12 @@ const dropItems = (open: Drop | null) => [
         showMenuItems2
         subItemsTrailing={[sub]}
       />
+    </div>
+
+    <div data-demo="platforms" class="frame-scroll">
+      <div class="pmd-stage pmd-stage--platforms">
+        <ProductMenu items={items} platforms={productPlatforms} platformsOpen />
+      </div>
     </div>
 
     {drops.map((open) => (

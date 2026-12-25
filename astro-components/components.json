@@ -1476,7 +1476,9 @@
         "790:4779",
         "799:846",
         "799:847",
-        "507:5503"
+        "507:5503",
+        "2108:3049",
+        "2108:3051"
       ],
       "props": [
         {
@@ -1511,8 +1513,22 @@
           "name": "runtime",
           "type": "string",
           "required": false,
-          "default": "'for .NET'",
+          "default": "platforms.length ? `for ${(platforms.find((p) => p.active) ?? platforms[0]).label}` : 'for .NET'",
           "description": "The runtime label after the wordmark; pass `\"\"` to hide it, since leaving it out falls back to \"for .NET\"."
+        },
+        {
+          "name": "platforms",
+          "type": "PlatformLink[]",
+          "required": false,
+          "default": "[]",
+          "description": "Turns the runtime label into the platform switcher, `for [.NET v]`: each `{ label, icon, href?, active? }` is one row of its dropdown. The `active` one (or the first) is the trigger's own label, so `runtime` is then only what the phone drawer's bar shows, where the drawer's chips choose. `productPlatforms` in `nav-content.ts` is the four the site has. `hasTrailingIcon` does not apply: the chevron belongs to the trigger. Figma `platform drop`, 2108:3049."
+        },
+        {
+          "name": "platformsOpen",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "description": "Renders the platform dropdown open on first paint — for docs and tests, never a live nav."
         },
         {
           "name": "productHref",
