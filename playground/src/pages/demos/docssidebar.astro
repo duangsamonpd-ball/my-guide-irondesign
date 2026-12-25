@@ -23,7 +23,7 @@ import { DocsSidebar } from '@iron-software/astro-components';
       .dksp-title { font-weight:700; color:var(--color-text-heading); }
       .dksp-phone { display:none; }
       .dksp-row { display:flex; flex-wrap:wrap; gap:var(--spacing-xl); justify-content:center; padding:var(--spacing-xl); }
-      .dksp-row .dksp-stage { width:300px; }
+      .dksp-row .dksp-stage { display:grid; width:300px; }
       @media (max-width:768px){
         .dksp-stage, .dksp-row .dksp-stage { width:auto; height:auto; }
         .dksp-row { padding:0; }
@@ -52,10 +52,12 @@ import { DocsSidebar } from '@iron-software/astro-components';
       <div class="dksp-row">
         <div class="dksp-stage">
           <DocsSidebar current="/docs/" label="Documentation, the landing page" />
-          <p class="dksp-phone">The sidebar steps out at 768 and below. Open this page on a wider screen to see the three menus.</p>
+          <p class="dksp-phone">The sidebar steps out at 768 and below. Open this page on a wider screen to see the five menus.</p>
         </div>
         <div class="dksp-stage"><DocsSidebar current="/tutorials/html-to-pdf/" label="Documentation, a tutorial" /></div>
         <div class="dksp-stage"><DocsSidebar current="/how-to/signing/" label="Documentation, a how-to" /></div>
+        <div class="dksp-stage"><DocsSidebar current="/examples/using-html-to-create-a-pdf/" label="Documentation, a code example" /></div>
+        <div class="dksp-stage"><DocsSidebar current="/product-updates/changelog/" label="Documentation, product updates" /></div>
       </div>
     </div>
 

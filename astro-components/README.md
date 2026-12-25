@@ -926,8 +926,9 @@ import { DocsSidebar } from '@iron-software/astro-components';
 - **`current` picks the menu.** It shows the section holding that page, not the
   whole tree, and marks the page `aria-current="page"`. In a long area the list
   opens scrolled to it. A section can be split under more than one header with
-  `sidebar` in `docs-nav.ts`, as Get Started is; `sections` replaces the menu for
-  an area the tree has no pages for.
+  `sidebar` in `docs-nav.ts`, as Get Started is. The tree's `foot` can carry one
+  too: Product Changelog is a link in `DocsBar` and the Product Updates menu here.
+  `sections` replaces the menu for an area the tree has no pages for.
 - **It sticks under `SiteHeader sticky`** and scrolls inside itself. The header
   publishes where it ends on screen as `--sh-top`, so the sidebar follows the
   corporate strip as it tucks and returns. Put it in the article's own grid or

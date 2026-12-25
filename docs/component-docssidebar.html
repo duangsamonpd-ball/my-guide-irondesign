@@ -93,7 +93,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
     .dksp-title { font-weight:700; color:var(--color-text-heading); }
     .dksp-phone { display:none; }
     .dksp-row { display:flex; flex-wrap:wrap; gap:var(--spacing-xl); justify-content:center; padding:var(--spacing-xl); }
-    .dksp-row .dksp-stage { width:300px; }
+    .dksp-row .dksp-stage { display:grid; width:300px; }
     @media (max-width:768px){
       .dksp-stage, .dksp-row .dksp-stage { width:auto; height:auto; }
       .dksp-row { padding:0; }
@@ -257,7 +257,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
     </div>
 
     <div class="sect"><h2 class="sect-h">Areas</h2>
-      <div class="sect-sub">The menu follows <code>current</code>. From the left: the landing page, a tutorial, and a how-to deep in a long list, which opens already scrolled to it.</div>
+      <div class="sect-sub">The menu follows <code>current</code>. In order: the landing page, a tutorial, a how-to and a code example deep in their long lists, which open already scrolled to them, and the changelog.</div>
       <div>
       <!-- demo:areas -->
       <div class="dksp-row">
@@ -324,7 +324,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
               </nav>
             </div>
           </aside>
-          <p class="dksp-phone">The sidebar steps out at 768 and below. Open this page on a wider screen to see the three menus.</p>
+          <p class="dksp-phone">The sidebar steps out at 768 and below. Open this page on a wider screen to see the five menus.</p>
         </div>
         <div class="dksp-stage"><aside class="dks" data-dks>
             <div class="dks-pin">
@@ -507,6 +507,172 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
             </div>
           </aside>
         </div>
+        <div class="dksp-stage"><aside class="dks" data-dks>
+            <div class="dks-pin">
+              <div class="dks-install">
+                <div class="dks-cmd">
+                  <svg overflow="visible" class="dks-nuget" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2.99877 2C2.73388 2 2.47984 2.10831 2.29253 2.30111C2.10523 2.49391 2 2.75539 2 3.02805C2 3.3007 2.10523 3.56219 2.29253 3.75499C2.47984 3.94779 2.73388 4.0561 2.99877 4.0561C3.26366 4.0561 3.5177 3.94779 3.70501 3.75499C3.89231 3.56219 3.99754 3.3007 3.99754 3.02805C3.99754 2.75539 3.89231 2.49391 3.70501 2.30111C3.5177 2.10831 3.26366 2 2.99877 2ZM7.58887 4.23366C6.77286 4.23407 5.9904 4.56798 5.41349 5.162C4.83658 5.75601 4.51243 6.56151 4.5123 7.40144V10.8327C4.5123 12.5826 5.89033 14 7.58937 14H10.9229C12.623 14 14 12.5821 14 10.8327V7.40144C14.0001 6.98547 13.9205 6.57355 13.7659 6.18922C13.6113 5.80489 13.3847 5.45567 13.0989 5.16151C12.8132 4.86735 12.474 4.634 12.1006 4.4748C11.7272 4.3156 11.3271 4.23366 10.9229 4.23366H7.58887ZM6.85035 5.67473C7.18141 5.67473 7.49892 5.8101 7.73302 6.05106C7.96711 6.29202 8.09863 6.61883 8.09863 6.9596C8.09863 7.30037 7.96711 7.62718 7.73302 7.86814C7.49892 8.1091 7.18141 8.24447 6.85035 8.24447C6.51929 8.24447 6.20178 8.1091 5.96769 7.86814C5.73359 7.62718 5.60208 7.30037 5.60208 6.9596C5.60208 6.61883 5.73359 6.29202 5.96769 6.05106C6.20178 5.8101 6.51929 5.67473 6.85035 5.67473ZM10.8344 8.84508C11.3643 8.84522 11.8725 9.06203 12.2471 9.44782C12.6217 9.8336 12.8321 10.3568 12.832 10.9022C12.8318 11.4477 12.6212 11.9707 12.2464 12.3563C11.8716 12.7419 11.3633 12.9584 10.8334 12.9583C10.3035 12.9582 9.79536 12.7414 9.42075 12.3556C9.23526 12.1646 9.08814 11.9378 8.98779 11.6883C8.88744 11.4387 8.83583 11.1713 8.83589 10.9012C8.83596 10.6311 8.8877 10.3637 8.98818 10.1142C9.08865 9.8647 9.23588 9.63801 9.42146 9.44709C9.79626 9.0615 10.3045 8.84495 10.8344 8.84508Z" fill-rule="evenodd"></path></svg>
+                  <code class="dks-code">PM &gt; Install-Package IronPdf</code>
+                </div>
+                <button type="button" class="dks-copy" data-dks-copy="Install-Package IronPdf" aria-label="Copy install command">
+                  <svg overflow="visible" class="dks-copy-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 15H10.8C10.47 15 10.2 14.73 10.2 14.4V4.79996C10.2 4.46996 10.47 4.19996 10.8 4.19996H15.8062C15.9637 4.19996 16.1175 4.26371 16.23 4.37621L18.4237 6.56996C18.5362 6.68246 18.6 6.83621 18.6 6.99371V14.4C18.6 14.73 18.33 15 18 15ZM10.8 16.8H18C19.3237 16.8 20.4 15.7237 20.4 14.4V6.99371C20.4 6.35621 20.1487 5.74496 19.6987 5.29496L17.5012 3.10121C17.0512 2.65121 16.4437 2.39996 15.8062 2.39996H10.8C9.47623 2.39996 8.39998 3.47621 8.39998 4.79996V14.4C8.39998 15.7237 9.47623 16.8 10.8 16.8ZM5.99998 7.19996C4.67623 7.19996 3.59998 8.27621 3.59998 9.59996V19.2C3.59998 20.5237 4.67623 21.6 5.99998 21.6H13.2C14.5237 21.6 15.6 20.5237 15.6 19.2V18.6H13.8V19.2C13.8 19.53 13.53 19.8 13.2 19.8H5.99998C5.66998 19.8 5.39998 19.53 5.39998 19.2V9.59996C5.39998 9.26996 5.66998 8.99996 5.99998 8.99996H6.59998V7.19996H5.99998Z" fill-rule="evenodd"></path></svg>
+                  <svg overflow="visible" class="dks-copy-check" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M434.8 70.1c14.3 10.4 17.5 30.4 7.1 44.7l-256 352c-5.5 7.6-14 12.3-23.4 13.1s-18.5-2.7-25.1-9.3l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l101.5 101.5 234-321.7c10.4-14.3 30.4-17.5 44.7-7.1z"></path></svg>
+                </button>
+                <span class="dks-sr" role="status" data-dks-status></span>
+              </div>
+              <nav class="dks-scroll" aria-label="Documentation, a code example" data-dks-scroll>
+                <div class="dks-sec">
+                  <p class="dks-head" id="dks-demo-5-1">
+                    <svg overflow="visible" class="dks-ico" viewBox="0 0 576 512" fill="currentColor" aria-hidden="true"><path d="M360.8 1.2c-17-4.9-34.7 5-39.6 22l-128 448c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l128-448c4.9-17-5-34.7-22-39.6zm64.6 136.1c-12.5 12.5-12.5 32.8 0 45.3l73.4 73.4-73.4 73.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l96-96c12.5-12.5 12.5-32.8 0-45.3l-96-96c-12.5-12.5-32.8-12.5-45.3 0zm-274.7 0c-12.5-12.5-32.8-12.5-45.3 0l-96 96c-12.5 12.5-12.5 32.8 0 45.3l96 96c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 150.6 182.6c12.5-12.5 12.5-32.8 0-45.3z"></path></svg>
+                    Code Examples
+                  </p>
+                  <div class="dks-body">
+                    <div class="dks-cat">
+                      <p class="dks-cat-title" id="dks-demo-5-2">Create PDFs</p>
+                      <div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-3">Design Perfect PDFs</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-3">
+                          <li><a class="dks-link" href="/examples/create-blank-page/">Create Blank Page</a></li><li><a class="dks-link" href="/examples/headers-and-footers/">Add Classic Text Headers &amp; Footers</a></li><li><a class="dks-link" href="/examples/html-headers-and-footers/">Add HTML Headers &amp; Footers</a></li><li><a class="dks-link" href="/examples/embed-image-base64/">Embedding Bitmaps and Images</a></li>
+                        </ul>
+                      </div><div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-4">Full PDF Customization</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-4">
+                          <li><a class="dks-link" href="/examples/custom-pdf-paper-size/">Custom PDF Size</a></li><li><a class="dks-link" href="/examples/pdf-page-orientation/">Portrait &amp; Landscape Orientation</a></li>
+                        </ul>
+                      </div><div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-5">Standards Compliance</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-5">
+                          <li><a class="dks-link" href="/examples/pdfua/">PDF/UA</a></li><li><a class="dks-link" href="/examples/pdfa/">PDF/A</a></li>
+                        </ul>
+                      </div><div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-6">PDF Viewing and Printing</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-6">
+                          <li><a class="dks-link" href="/examples/paper-printing-pdfs/">Paper Printing PDFs</a></li>
+                        </ul>
+                      </div>
+                    </div><div class="dks-cat">
+                      <p class="dks-cat-title" id="dks-demo-5-7">Convert PDFs</p>
+                      <div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-8">Versatile PDF Conversion</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-8">
+                          <li><a class="dks-link" href="/examples/file-to-pdf/">HTML Files to PDF</a></li><li><a class="dks-link" href="/examples/using-html-to-create-a-pdf/" aria-current="page">HTML String to PDF</a></li><li><a class="dks-link" href="/examples/converting-a-url-to-a-pdf/">URL to a PDF</a></li><li><a class="dks-link" href="/examples/image-to-pdf/">Images To PDF</a></li><li><a class="dks-link" href="/examples/rasterize-a-pdf-to-images/">C# PDF to Image Code Example (Without Losing Quality)</a></li><li><a class="dks-link" href="/examples/docx-to-pdf/">DOCX to PDF</a></li><li><a class="dks-link" href="/examples/convert-rtf-to-pdf/">RTF to PDF</a></li><li><a class="dks-link" href="/examples/markdown-to-pdf/">Markdown to PDF</a></li><li><a class="dks-link" href="/examples/multi-frame-tiff-to-pdf/">TIFF to PDF with Multi-Page Support</a></li><li><a class="dks-link" href="/examples/pdf-to-html/">PDF to HTML</a></li>
+                        </ul>
+                      </div><div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-9">Dynamic Web Page to PDFs</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-9">
+                          <li><a class="dks-link" href="/examples/xaml-to-pdf-maui/">XAML to PDF (MAUI)</a></li><li><a class="dks-link" href="/examples/razor-to-pdf-blazor-server/">Razor to PDF (Blazor Server)</a></li><li><a class="dks-link" href="/examples/cshtml-to-pdf-razor/">CSHTML to PDF (Razor Pages)</a></li><li><a class="dks-link" href="/examples/cshtml-to-pdf-mvc-core/">CSHTML to PDF (MVC Core)</a></li><li><a class="dks-link" href="/examples/cshtml-to-pdf-mvc-framework/">CSHTML to PDF (MVC Framework)</a></li><li><a class="dks-link" href="/examples/rendering-aspx-pages-as-pdfs/">ASPX Page to PDF</a></li><li><a class="dks-link" href="/examples/aspx-to-pdf-settings/">ASPX Page to PDF Settings</a></li><li><a class="dks-link" href="/examples/angular-to-pdf/">Angular.JS to PDF</a></li>
+                        </ul>
+                      </div><div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-10">Web Accessibility</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-10">
+                          <li><a class="dks-link" href="/examples/ironpdf-website-and-system-logins/">TLS Website &amp; System Logins</a></li><li><a class="dks-link" href="/examples/cookies/">Cookies</a></li><li><a class="dks-link" href="/examples/http-request-header/">HTTP Request Header</a></li>
+                        </ul>
+                      </div><div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-11">Tailored PDF Conversion</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-11">
+                          <li><a class="dks-link" href="/examples/ironpdf-set-custom-margins/">Set Custom Margins</a></li><li><a class="dks-link" href="/examples/adding-headers-and-footers-advanced/">Add Headers/Footers on Specific Pages</a></li><li><a class="dks-link" href="/examples/page-numbers-and-page-breaks/">Page Numbers and Page Breaks</a></li><li><a class="dks-link" href="/examples/pdf-cover-page/">Attach a Cover Page</a></li><li><a class="dks-link" href="/examples/csharp-convert-pdf-to-grayscale/">Set to Grayscale</a></li>
+                        </ul>
+                      </div>
+                    </div><div class="dks-cat">
+                      <p class="dks-cat-title" id="dks-demo-5-12">Edit PDFs</p>
+                      <div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-13">Edit PDF Object</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-13">
+                          <li><a class="dks-link" href="/examples/translate-pdf-objects/">Translate PDF Objects</a></li><li><a class="dks-link" href="/examples/scale-pdf-objects/">Scale PDF Objects</a></li><li><a class="dks-link" href="/examples/remove-pdf-objects/">Remove PDF Objects</a></li>
+                        </ul>
+                      </div><div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-14">Edit Document Text</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-14">
+                          <li><a class="dks-link" href="/examples/reading-pdf-text/">Read PDF Files in C#</a></li><li><a class="dks-link" href="/examples/csharp-replace-text-in-pdf/">Text Find and Replace</a></li><li><a class="dks-link" href="/examples/editing-pdfs/">Editing PDFs</a></li>
+                        </ul>
+                      </div><div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-15">Enhance PDF Design</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-15">
+                          <li><a class="dks-link" href="/examples/stamping-html-pdf-multiple/">Applying HTML, Text, Image and Barcode Stamps</a></li><li><a class="dks-link" href="/examples/stamping-new-content/">Stamping New Content</a></li><li><a class="dks-link" href="/examples/pdf-watermarking/">Watermarking</a></li><li><a class="dks-link" href="/examples/backgrounds-and-foregrounds/">Backgrounds &amp; Foregrounds</a></li><li><a class="dks-link" href="/examples/annotations/">Annotations</a></li>
+                        </ul>
+                      </div>
+                    </div><div class="dks-cat">
+                      <p class="dks-cat-title" id="dks-demo-5-16">Organize PDFs</p>
+                      <div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-17">Edit PDF Structure</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-17">
+                          <li><a class="dks-link" href="/examples/merge-pdfs/">Merge Two or More PDFs</a></li><li><a class="dks-link" href="/examples/split-pdf-pages-csharp/">Split a PDF and Extract Pages</a></li><li><a class="dks-link" href="/examples/copy-pdf-page-to-another-pdf-file/">Copying Pages between PDF Files</a></li><li><a class="dks-link" href="/examples/csharp-remove-page-from-pdf/">Remove Specific PDF Pages</a></li>
+                        </ul>
+                      </div><div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-18">Supplementary Organization</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-18">
+                          <li><a class="dks-link" href="/examples/csharp-add-attachment-to-pdf/">Add Attachments</a></li><li><a class="dks-link" href="/examples/bookmarks/">Outlines &amp; Bookmarks</a></li>
+                        </ul>
+                      </div>
+                    </div><div class="dks-cat">
+                      <p class="dks-cat-title" id="dks-demo-5-19">Sign and Secure PDFs</p>
+                      <div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-20">Ensure Authenticity</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-20">
+                          <li><a class="dks-link" href="/examples/digitally-sign-a-pdf/">Digital Signatures</a></li><li><a class="dks-link" href="/examples/sign-pdf-windows-certificate-store/">Certificate Store Signing</a></li><li><a class="dks-link" href="/examples/deferred-pdf-signing/">Deferred Signing</a></li>
+                        </ul>
+                      </div><div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-21">PDF Form Management</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-21">
+                          <li><a class="dks-link" href="/examples/form-data/">PDF Forms</a></li>
+                        </ul>
+                      </div><div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-22">Document Safety</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-22">
+                          <li><a class="dks-link" href="/examples/security-and-metadata/">Passwords, Security &amp; Metadata</a></li><li><a class="dks-link" href="/examples/encryption-and-decryption/">PDF Encryption &amp; Decryption</a></li><li><a class="dks-link" href="/examples/pdf-compression/">PDF Compression</a></li>
+                        </ul>
+                      </div>
+                    </div><div class="dks-cat">
+                      <p class="dks-cat-title" id="dks-demo-5-23">Others</p>
+                      <div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-24">Support Web Assets</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-24">
+                          <li><a class="dks-link" href="/examples/viewport/">Responsive HTML to PDF</a></li><li><a class="dks-link" href="/examples/pdf-generation-settings/">HTML Rendering Settings</a></li><li><a class="dks-link" href="/examples/javascript-html-to-pdf/">JavaScript in HTML To PDF</a></li><li><a class="dks-link" href="/examples/execute-custom-javascript/">Execute Custom JavaScript</a></li><li><a class="dks-link" href="/examples/javascript-message-listener/">JavaScript Message Listener</a></li><li><a class="dks-link" href="/examples/js-charts-to-pdf/">Rendering Charts in PDFs</a></li><li><a class="dks-link" href="/examples/google-fonts-htmltopdf/">Custom Fonts in HTML to PDF</a></li><li><a class="dks-link" href="/examples/unicode/">Unicode &amp; UTF-8 Support</a></li><li><a class="dks-link" href="/examples/barcode-htmltopdf/">Add Barcodes in HTML to PDF</a></li>
+                        </ul>
+                      </div><div class="dks-grp">
+                        <p class="dks-grp-title" id="dks-demo-5-25">Performance and Compression</p>
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-25">
+                          <li><a class="dks-link" href="/examples/async/">Async PDF Generation</a></li><li><a class="dks-link" href="/examples/threading/">Multi Threaded Generation</a></li><li><a class="dks-link" href="/examples/parallel/">Parallel PDF Generation</a></li><li><a class="dks-link" href="/examples/set-temp-path/">Set Temp PDF File Path</a></li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </nav>
+            </div>
+          </aside>
+        </div>
+        <div class="dksp-stage"><aside class="dks" data-dks>
+            <div class="dks-pin">
+              <div class="dks-install">
+                <div class="dks-cmd">
+                  <svg overflow="visible" class="dks-nuget" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2.99877 2C2.73388 2 2.47984 2.10831 2.29253 2.30111C2.10523 2.49391 2 2.75539 2 3.02805C2 3.3007 2.10523 3.56219 2.29253 3.75499C2.47984 3.94779 2.73388 4.0561 2.99877 4.0561C3.26366 4.0561 3.5177 3.94779 3.70501 3.75499C3.89231 3.56219 3.99754 3.3007 3.99754 3.02805C3.99754 2.75539 3.89231 2.49391 3.70501 2.30111C3.5177 2.10831 3.26366 2 2.99877 2ZM7.58887 4.23366C6.77286 4.23407 5.9904 4.56798 5.41349 5.162C4.83658 5.75601 4.51243 6.56151 4.5123 7.40144V10.8327C4.5123 12.5826 5.89033 14 7.58937 14H10.9229C12.623 14 14 12.5821 14 10.8327V7.40144C14.0001 6.98547 13.9205 6.57355 13.7659 6.18922C13.6113 5.80489 13.3847 5.45567 13.0989 5.16151C12.8132 4.86735 12.474 4.634 12.1006 4.4748C11.7272 4.3156 11.3271 4.23366 10.9229 4.23366H7.58887ZM6.85035 5.67473C7.18141 5.67473 7.49892 5.8101 7.73302 6.05106C7.96711 6.29202 8.09863 6.61883 8.09863 6.9596C8.09863 7.30037 7.96711 7.62718 7.73302 7.86814C7.49892 8.1091 7.18141 8.24447 6.85035 8.24447C6.51929 8.24447 6.20178 8.1091 5.96769 7.86814C5.73359 7.62718 5.60208 7.30037 5.60208 6.9596C5.60208 6.61883 5.73359 6.29202 5.96769 6.05106C6.20178 5.8101 6.51929 5.67473 6.85035 5.67473ZM10.8344 8.84508C11.3643 8.84522 11.8725 9.06203 12.2471 9.44782C12.6217 9.8336 12.8321 10.3568 12.832 10.9022C12.8318 11.4477 12.6212 11.9707 12.2464 12.3563C11.8716 12.7419 11.3633 12.9584 10.8334 12.9583C10.3035 12.9582 9.79536 12.7414 9.42075 12.3556C9.23526 12.1646 9.08814 11.9378 8.98779 11.6883C8.88744 11.4387 8.83583 11.1713 8.83589 10.9012C8.83596 10.6311 8.8877 10.3637 8.98818 10.1142C9.08865 9.8647 9.23588 9.63801 9.42146 9.44709C9.79626 9.0615 10.3045 8.84495 10.8344 8.84508Z" fill-rule="evenodd"></path></svg>
+                  <code class="dks-code">PM &gt; Install-Package IronPdf</code>
+                </div>
+                <button type="button" class="dks-copy" data-dks-copy="Install-Package IronPdf" aria-label="Copy install command">
+                  <svg overflow="visible" class="dks-copy-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 15H10.8C10.47 15 10.2 14.73 10.2 14.4V4.79996C10.2 4.46996 10.47 4.19996 10.8 4.19996H15.8062C15.9637 4.19996 16.1175 4.26371 16.23 4.37621L18.4237 6.56996C18.5362 6.68246 18.6 6.83621 18.6 6.99371V14.4C18.6 14.73 18.33 15 18 15ZM10.8 16.8H18C19.3237 16.8 20.4 15.7237 20.4 14.4V6.99371C20.4 6.35621 20.1487 5.74496 19.6987 5.29496L17.5012 3.10121C17.0512 2.65121 16.4437 2.39996 15.8062 2.39996H10.8C9.47623 2.39996 8.39998 3.47621 8.39998 4.79996V14.4C8.39998 15.7237 9.47623 16.8 10.8 16.8ZM5.99998 7.19996C4.67623 7.19996 3.59998 8.27621 3.59998 9.59996V19.2C3.59998 20.5237 4.67623 21.6 5.99998 21.6H13.2C14.5237 21.6 15.6 20.5237 15.6 19.2V18.6H13.8V19.2C13.8 19.53 13.53 19.8 13.2 19.8H5.99998C5.66998 19.8 5.39998 19.53 5.39998 19.2V9.59996C5.39998 9.26996 5.66998 8.99996 5.99998 8.99996H6.59998V7.19996H5.99998Z" fill-rule="evenodd"></path></svg>
+                  <svg overflow="visible" class="dks-copy-check" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true"><path d="M434.8 70.1c14.3 10.4 17.5 30.4 7.1 44.7l-256 352c-5.5 7.6-14 12.3-23.4 13.1s-18.5-2.7-25.1-9.3l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l101.5 101.5 234-321.7c10.4-14.3 30.4-17.5 44.7-7.1z"></path></svg>
+                </button>
+                <span class="dks-sr" role="status" data-dks-status></span>
+              </div>
+              <nav class="dks-scroll" aria-label="Documentation, product updates" data-dks-scroll>
+                <div class="dks-sec">
+                  <p class="dks-head" id="dks-demo-6-1">
+                    <svg overflow="visible" class="dks-ico" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M65.9 228.5c13.3-93 93.4-164.5 190.1-164.5 53 0 101 21.5 135.8 56.2 .2 .2 .4 .4 .6 .6l7.6 7.2-47.9 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l128 0c17.7 0 32-14.3 32-32l0-128c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 53.4-11.3-10.7C390.5 28.6 326.5 0 256 0 127 0 20.3 95.4 2.6 219.5 .1 237 12.2 253.2 29.7 255.7s33.7-9.7 36.2-27.1zm443.5 64c2.5-17.5-9.7-33.7-27.1-36.2s-33.7 9.7-36.2 27.1c-13.3 93-93.4 164.5-190.1 164.5-53 0-101-21.5-135.8-56.2-.2-.2-.4-.4-.6-.6l-7.6-7.2 47.9 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L32 320c-8.5 0-16.7 3.4-22.7 9.5S-.1 343.7 0 352.3l1 127c.1 17.7 14.6 31.9 32.3 31.7S65.2 496.4 65 478.7l-.4-51.5 10.7 10.1c46.3 46.1 110.2 74.7 180.7 74.7 129 0 235.7-95.4 253.4-219.5z"></path></svg>
+                    Product Updates
+                  </p>
+                  <div class="dks-body">
+                    <div class="dks-grp">
+                      <ul class="dks-links" aria-labelledby="dks-demo-6-1">
+                        <li><a class="dks-link" href="/product-updates/changelog/" aria-current="page">Changelog</a></li><li><a class="dks-link" href="/product-updates/milestones/">Milestones</a></li><li><a class="dks-link" href="/product-updates/milestones-chrome-rendering/">Milestone: Chrome Rendering</a></li><li><a class="dks-link" href="/product-updates/milestones-pdfium-dom/">Milestone: PDFium DOM</a></li><li><a class="dks-link" href="/product-updates/milestones-compatibility/">Milestone: Compatibility</a></li><li><a class="dks-link" href="/product-updates/milestones-stability-performance/">Milestone: Stability &amp; Performance</a></li><li><a class="dks-link" href="/product-updates/milestones-pdf-a/">Milestone: PDF/A</a></li><li><a class="dks-link" href="/product-updates/milestones-pdf-a3-zugferd/">Milestone: PDF/A-3 &amp; ZUGFeRD</a></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </nav>
+            </div>
+          </aside>
+        </div>
       </div>
       <!-- /demo:areas -->
       </div>
@@ -532,22 +698,22 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
               </div>
               <nav class="dks-scroll" aria-label="Documentation, dark" data-dks-scroll>
                 <div class="dks-sec">
-                  <p class="dks-head" id="dks-demo-5-1">
+                  <p class="dks-head" id="dks-demo-7-1">
                     <svg overflow="visible" class="dks-ico" viewBox="0 0 576 512" fill="currentColor" aria-hidden="true"><path d="M48 195.8l209.2 86.1c9.8 4 20.2 6.1 30.8 6.1s21-2.1 30.8-6.1l242.4-99.8c9-3.7 14.8-12.4 14.8-22.1s-5.8-18.4-14.8-22.1L318.8 38.1C309 34.1 298.6 32 288 32s-21 2.1-30.8 6.1L14.8 137.9C5.8 141.6 0 150.3 0 160L0 456c0 13.3 10.7 24 24 24s24-10.7 24-24l0-260.2zm48 71.7L96 384c0 53 86 96 192 96s192-43 192-96l0-116.6-142.9 58.9c-15.6 6.4-32.2 9.7-49.1 9.7s-33.5-3.3-49.1-9.7L96 267.4z"></path></svg>
                     Tutorials
                   </p>
                   <div class="dks-body">
                     <div class="dks-cat">
-                      <p class="dks-cat-title" id="dks-demo-5-2">Use Cases</p>
+                      <p class="dks-cat-title" id="dks-demo-7-2">Use Cases</p>
                       <div class="dks-grp">
-                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-2">
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-7-2">
                           <li><a class="dks-link" href="/tutorials/html-to-pdf/" aria-current="page">HTML to PDF</a></li><li><a class="dks-link" href="/how-to/signing/">Digital Signatures</a></li><li><a class="dks-link" href="/tutorials/encrypt-pdf-csharp/">PDF Encryption</a></li><li><a class="dks-link" href="/tutorials/pdf-redaction-csharp/">PDF Redaction</a></li><li><a class="dks-link" href="/tutorials/batch-pdf-processing-csharp/">Batch PDF Processing</a></li><li><a class="dks-link" href="/tutorials/ai-powered-pdf-processing-csharp/">AI PDF Processing</a></li><li><a class="dks-link" href="/tutorials/pdf-forms-csharp-article/">PDF Forms</a></li><li><a class="dks-link" href="/tutorials/crystal-reports-alternative-csharp/">PDF Reports</a></li><li><a class="dks-link" href="/tutorials/csharp-invoice-processing/">Invoice Processing</a></li><li><a class="dks-link" href="/tutorials/pdfa-archiving-csharp/">PDF/A Archiving</a></li><li><a class="dks-link" href="/tutorials/pdf-accessibility-csharp-pdfua-tutorial/">PDF Accessibility (PDF/UA)</a></li><li><a class="dks-link" href="/tutorials/government-accessible-pdf/">Section 508 Compliance</a></li>
                         </ul>
                       </div>
                     </div><div class="dks-cat">
-                      <p class="dks-cat-title" id="dks-demo-5-3">Feature Guides</p>
+                      <p class="dks-cat-title" id="dks-demo-7-3">Feature Guides</p>
                       <div class="dks-grp">
-                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-5-3">
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-7-3">
                           <li><a class="dks-link" href="/tutorials/csharp-create-pdf-complete-tutorial/">Creating PDFs</a></li><li><a class="dks-link" href="/tutorials/convert-pdf/">Converting PDFs</a></li><li><a class="dks-link" href="/tutorials/csharp-edit-pdf-complete-tutorial/">Editing PDFs</a></li><li><a class="dks-link" href="/tutorials/organize-pdfs-complete-tutorial/">Organize PDFs</a></li><li><a class="dks-link" href="/tutorials/csharp-pdf-security-complete-tutorial/">Sign and Secure PDFs</a></li><li><a class="dks-link" href="/tutorials/pdf-assets-and-performance-csharp/">Additional Features</a></li>
                         </ul>
                       </div>
@@ -573,22 +739,22 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
               </div>
               <nav class="dks-scroll" aria-label="Documentation, Midnight" data-dks-scroll>
                 <div class="dks-sec">
-                  <p class="dks-head" id="dks-demo-6-1">
+                  <p class="dks-head" id="dks-demo-8-1">
                     <svg overflow="visible" class="dks-ico" viewBox="0 0 576 512" fill="currentColor" aria-hidden="true"><path d="M48 195.8l209.2 86.1c9.8 4 20.2 6.1 30.8 6.1s21-2.1 30.8-6.1l242.4-99.8c9-3.7 14.8-12.4 14.8-22.1s-5.8-18.4-14.8-22.1L318.8 38.1C309 34.1 298.6 32 288 32s-21 2.1-30.8 6.1L14.8 137.9C5.8 141.6 0 150.3 0 160L0 456c0 13.3 10.7 24 24 24s24-10.7 24-24l0-260.2zm48 71.7L96 384c0 53 86 96 192 96s192-43 192-96l0-116.6-142.9 58.9c-15.6 6.4-32.2 9.7-49.1 9.7s-33.5-3.3-49.1-9.7L96 267.4z"></path></svg>
                     Tutorials
                   </p>
                   <div class="dks-body">
                     <div class="dks-cat">
-                      <p class="dks-cat-title" id="dks-demo-6-2">Use Cases</p>
+                      <p class="dks-cat-title" id="dks-demo-8-2">Use Cases</p>
                       <div class="dks-grp">
-                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-6-2">
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-8-2">
                           <li><a class="dks-link" href="/tutorials/html-to-pdf/" aria-current="page">HTML to PDF</a></li><li><a class="dks-link" href="/how-to/signing/">Digital Signatures</a></li><li><a class="dks-link" href="/tutorials/encrypt-pdf-csharp/">PDF Encryption</a></li><li><a class="dks-link" href="/tutorials/pdf-redaction-csharp/">PDF Redaction</a></li><li><a class="dks-link" href="/tutorials/batch-pdf-processing-csharp/">Batch PDF Processing</a></li><li><a class="dks-link" href="/tutorials/ai-powered-pdf-processing-csharp/">AI PDF Processing</a></li><li><a class="dks-link" href="/tutorials/pdf-forms-csharp-article/">PDF Forms</a></li><li><a class="dks-link" href="/tutorials/crystal-reports-alternative-csharp/">PDF Reports</a></li><li><a class="dks-link" href="/tutorials/csharp-invoice-processing/">Invoice Processing</a></li><li><a class="dks-link" href="/tutorials/pdfa-archiving-csharp/">PDF/A Archiving</a></li><li><a class="dks-link" href="/tutorials/pdf-accessibility-csharp-pdfua-tutorial/">PDF Accessibility (PDF/UA)</a></li><li><a class="dks-link" href="/tutorials/government-accessible-pdf/">Section 508 Compliance</a></li>
                         </ul>
                       </div>
                     </div><div class="dks-cat">
-                      <p class="dks-cat-title" id="dks-demo-6-3">Feature Guides</p>
+                      <p class="dks-cat-title" id="dks-demo-8-3">Feature Guides</p>
                       <div class="dks-grp">
-                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-6-3">
+                        <ul class="dks-links dks-links--guided" aria-labelledby="dks-demo-8-3">
                           <li><a class="dks-link" href="/tutorials/csharp-create-pdf-complete-tutorial/">Creating PDFs</a></li><li><a class="dks-link" href="/tutorials/convert-pdf/">Converting PDFs</a></li><li><a class="dks-link" href="/tutorials/csharp-edit-pdf-complete-tutorial/">Editing PDFs</a></li><li><a class="dks-link" href="/tutorials/organize-pdfs-complete-tutorial/">Organize PDFs</a></li><li><a class="dks-link" href="/tutorials/csharp-pdf-security-complete-tutorial/">Sign and Secure PDFs</a></li><li><a class="dks-link" href="/tutorials/pdf-assets-and-performance-csharp/">Additional Features</a></li>
                         </ul>
                       </div>

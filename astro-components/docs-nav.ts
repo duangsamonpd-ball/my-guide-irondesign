@@ -10,8 +10,10 @@
  *
  * The PAGES under a section are the live site's, read off the Docs menu of
  * ironpdf.com/get-started/windows/ at 390 on 2026-12-24 (290 pages), for the
- * sections the site has. Code Examples, Online Demo and API Reference are
- * links of their own. Paths are ironpdf.com's; a consumer documenting another
+ * sections the site has. Code Examples and Product Updates (under `foot`) were
+ * read off the site's own sidebar on 2026-12-25; labels, groups and order are
+ * Figma's too (3115:2096, 3115:2098). Online Demo and API Reference are links
+ * of their own. Paths are ironpdf.com's; a consumer documenting another
  * product passes its own tree.
  *
  * GENERATED once from that read, then owned here: nothing re-reads the site.
@@ -42,7 +44,7 @@ export interface DocsSection {
 
 export interface DocsNav {
   sections: DocsSection[];
-  /** The tinted row at the end (Product Changelog). */
+  /** The tinted row at the end (Product Changelog). A link in DocsBar; its `sidebar`, if any, is an area of DocsSidebar. */
   foot?: DocsSection;
 }
 
@@ -270,7 +272,128 @@ export const docsNav: DocsNav = {
         ] },
       ] },
     ] },
-    { ...row("Code Examples") },
+    { ...row("Code Examples"), pages: [
+      { label: "Create PDFs", children: [
+        { label: "Design Perfect PDFs", children: [
+          { label: "Create Blank Page", href: "/examples/create-blank-page/" },
+          { label: "Add Classic Text Headers & Footers", href: "/examples/headers-and-footers/" },
+          { label: "Add HTML Headers & Footers", href: "/examples/html-headers-and-footers/" },
+          { label: "Embedding Bitmaps and Images", href: "/examples/embed-image-base64/" },
+        ] },
+        { label: "Full PDF Customization", children: [
+          { label: "Custom PDF Size", href: "/examples/custom-pdf-paper-size/" },
+          { label: "Portrait & Landscape Orientation", href: "/examples/pdf-page-orientation/" },
+        ] },
+        { label: "Standards Compliance", children: [
+          { label: "PDF/UA", href: "/examples/pdfua/" },
+          { label: "PDF/A", href: "/examples/pdfa/" },
+        ] },
+        { label: "PDF Viewing and Printing", children: [
+          { label: "Paper Printing PDFs", href: "/examples/paper-printing-pdfs/" },
+        ] },
+      ] },
+      { label: "Convert PDFs", children: [
+        { label: "Versatile PDF Conversion", children: [
+          { label: "HTML Files to PDF", href: "/examples/file-to-pdf/" },
+          { label: "HTML String to PDF", href: "/examples/using-html-to-create-a-pdf/" },
+          { label: "URL to a PDF", href: "/examples/converting-a-url-to-a-pdf/" },
+          { label: "Images To PDF", href: "/examples/image-to-pdf/" },
+          { label: "C# PDF to Image Code Example (Without Losing Quality)", href: "/examples/rasterize-a-pdf-to-images/" },
+          { label: "DOCX to PDF", href: "/examples/docx-to-pdf/" },
+          { label: "RTF to PDF", href: "/examples/convert-rtf-to-pdf/" },
+          { label: "Markdown to PDF", href: "/examples/markdown-to-pdf/" },
+          { label: "TIFF to PDF with Multi-Page Support", href: "/examples/multi-frame-tiff-to-pdf/" },
+          { label: "PDF to HTML", href: "/examples/pdf-to-html/" },
+        ] },
+        { label: "Dynamic Web Page to PDFs", children: [
+          { label: "XAML to PDF (MAUI)", href: "/examples/xaml-to-pdf-maui/" },
+          { label: "Razor to PDF (Blazor Server)", href: "/examples/razor-to-pdf-blazor-server/" },
+          { label: "CSHTML to PDF (Razor Pages)", href: "/examples/cshtml-to-pdf-razor/" },
+          { label: "CSHTML to PDF (MVC Core)", href: "/examples/cshtml-to-pdf-mvc-core/" },
+          { label: "CSHTML to PDF (MVC Framework)", href: "/examples/cshtml-to-pdf-mvc-framework/" },
+          { label: "ASPX Page to PDF", href: "/examples/rendering-aspx-pages-as-pdfs/" },
+          { label: "ASPX Page to PDF Settings", href: "/examples/aspx-to-pdf-settings/" },
+          { label: "Angular.JS to PDF", href: "/examples/angular-to-pdf/" },
+        ] },
+        { label: "Web Accessibility", children: [
+          { label: "TLS Website & System Logins", href: "/examples/ironpdf-website-and-system-logins/" },
+          { label: "Cookies", href: "/examples/cookies/" },
+          { label: "HTTP Request Header", href: "/examples/http-request-header/" },
+        ] },
+        { label: "Tailored PDF Conversion", children: [
+          { label: "Set Custom Margins", href: "/examples/ironpdf-set-custom-margins/" },
+          { label: "Add Headers/Footers on Specific Pages", href: "/examples/adding-headers-and-footers-advanced/" },
+          { label: "Page Numbers and Page Breaks", href: "/examples/page-numbers-and-page-breaks/" },
+          { label: "Attach a Cover Page", href: "/examples/pdf-cover-page/" },
+          { label: "Set to Grayscale", href: "/examples/csharp-convert-pdf-to-grayscale/" },
+        ] },
+      ] },
+      { label: "Edit PDFs", children: [
+        { label: "Edit PDF Object", children: [
+          { label: "Translate PDF Objects", href: "/examples/translate-pdf-objects/" },
+          { label: "Scale PDF Objects", href: "/examples/scale-pdf-objects/" },
+          { label: "Remove PDF Objects", href: "/examples/remove-pdf-objects/" },
+        ] },
+        { label: "Edit Document Text", children: [
+          { label: "Read PDF Files in C#", href: "/examples/reading-pdf-text/" },
+          { label: "Text Find and Replace", href: "/examples/csharp-replace-text-in-pdf/" },
+          { label: "Editing PDFs", href: "/examples/editing-pdfs/" },
+        ] },
+        { label: "Enhance PDF Design", children: [
+          { label: "Applying HTML, Text, Image and Barcode Stamps", href: "/examples/stamping-html-pdf-multiple/" },
+          { label: "Stamping New Content", href: "/examples/stamping-new-content/" },
+          { label: "Watermarking", href: "/examples/pdf-watermarking/" },
+          { label: "Backgrounds & Foregrounds", href: "/examples/backgrounds-and-foregrounds/" },
+          { label: "Annotations", href: "/examples/annotations/" },
+        ] },
+      ] },
+      { label: "Organize PDFs", children: [
+        { label: "Edit PDF Structure", children: [
+          { label: "Merge Two or More PDFs", href: "/examples/merge-pdfs/" },
+          { label: "Split a PDF and Extract Pages", href: "/examples/split-pdf-pages-csharp/" },
+          { label: "Copying Pages between PDF Files", href: "/examples/copy-pdf-page-to-another-pdf-file/" },
+          { label: "Remove Specific PDF Pages", href: "/examples/csharp-remove-page-from-pdf/" },
+        ] },
+        { label: "Supplementary Organization", children: [
+          { label: "Add Attachments", href: "/examples/csharp-add-attachment-to-pdf/" },
+          { label: "Outlines & Bookmarks", href: "/examples/bookmarks/" },
+        ] },
+      ] },
+      { label: "Sign and Secure PDFs", children: [
+        { label: "Ensure Authenticity", children: [
+          { label: "Digital Signatures", href: "/examples/digitally-sign-a-pdf/" },
+          { label: "Certificate Store Signing", href: "/examples/sign-pdf-windows-certificate-store/" },
+          { label: "Deferred Signing", href: "/examples/deferred-pdf-signing/" },
+        ] },
+        { label: "PDF Form Management", children: [
+          { label: "PDF Forms", href: "/examples/form-data/" },
+        ] },
+        { label: "Document Safety", children: [
+          { label: "Passwords, Security & Metadata", href: "/examples/security-and-metadata/" },
+          { label: "PDF Encryption & Decryption", href: "/examples/encryption-and-decryption/" },
+          { label: "PDF Compression", href: "/examples/pdf-compression/" },
+        ] },
+      ] },
+      { label: "Others", children: [
+        { label: "Support Web Assets", children: [
+          { label: "Responsive HTML to PDF", href: "/examples/viewport/" },
+          { label: "HTML Rendering Settings", href: "/examples/pdf-generation-settings/" },
+          { label: "JavaScript in HTML To PDF", href: "/examples/javascript-html-to-pdf/" },
+          { label: "Execute Custom JavaScript", href: "/examples/execute-custom-javascript/" },
+          { label: "JavaScript Message Listener", href: "/examples/javascript-message-listener/" },
+          { label: "Rendering Charts in PDFs", href: "/examples/js-charts-to-pdf/" },
+          { label: "Custom Fonts in HTML to PDF", href: "/examples/google-fonts-htmltopdf/" },
+          { label: "Unicode & UTF-8 Support", href: "/examples/unicode/" },
+          { label: "Add Barcodes in HTML to PDF", href: "/examples/barcode-htmltopdf/" },
+        ] },
+        { label: "Performance and Compression", children: [
+          { label: "Async PDF Generation", href: "/examples/async/" },
+          { label: "Multi Threaded Generation", href: "/examples/threading/" },
+          { label: "Parallel PDF Generation", href: "/examples/parallel/" },
+          { label: "Set Temp PDF File Path", href: "/examples/set-temp-path/" },
+        ] },
+      ] },
+    ] },
     { ...row("Online Demo") },
     { ...row("Troubleshooting"), pages: [
       { label: "Contacting Technical Support", children: [
@@ -455,7 +578,24 @@ export const docsNav: DocsNav = {
     ] },
     { ...row("API Reference"), href: '/object-reference/api/' },
   ],
-  foot: { label: productMenuContent.docs.foot.label, icon: productMenuContent.docs.foot.icon as IconName, href: '/product-updates/changelog/' },
+  foot: {
+    label: productMenuContent.docs.foot.label,
+    icon: productMenuContent.docs.foot.icon as IconName,
+    href: '/product-updates/changelog/',
+    /* Figma 3115:2098. A link on the phone; the sidebar draws its pages. */
+    sidebar: [
+      { label: "Product Updates", icon: productMenuContent.docs.foot.icon as IconName, pages: [
+        { label: "Changelog", href: "/product-updates/changelog/" },
+        { label: "Milestones", href: "/product-updates/milestones/" },
+        { label: "Milestone: Chrome Rendering", href: "/product-updates/milestones-chrome-rendering/" },
+        { label: "Milestone: PDFium DOM", href: "/product-updates/milestones-pdfium-dom/" },
+        { label: "Milestone: Compatibility", href: "/product-updates/milestones-compatibility/" },
+        { label: "Milestone: Stability & Performance", href: "/product-updates/milestones-stability-performance/" },
+        { label: "Milestone: PDF/A", href: "/product-updates/milestones-pdf-a/" },
+        { label: "Milestone: PDF/A-3 & ZUGFeRD", href: "/product-updates/milestones-pdf-a3-zugferd/" },
+      ] },
+    ],
+  },
 };
 
 const flat = (pages: DocsPage[] = []): string[] => pages.flatMap((p) => [...(p.href ? [p.href] : []), ...flat(p.children)]);
@@ -468,7 +608,7 @@ const folder = (href: string) => new URL(href, 'https://ironpdf.com').pathname.s
  * one with more pages in its folder.
  */
 export function docsArea(nav: DocsNav, current?: string): DocsSection[] {
-  const areas = nav.sections.filter((s) => s.pages?.length || s.sidebar?.length);
+  const areas = [...nav.sections, ...(nav.foot ? [nav.foot] : [])].filter((s) => s.pages?.length || s.sidebar?.length);
   const hrefs = (s: DocsSection) => [...flat(s.pages), ...(s.sidebar ?? []).flatMap((x) => flat(x.pages))];
   const near = (s: DocsSection) => hrefs(s).filter((h) => folder(h) === folder(current!)).length;
   const holding = current ? areas.filter((s) => hrefs(s).includes(current)) : [];
