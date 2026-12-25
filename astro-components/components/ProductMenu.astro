@@ -663,6 +663,9 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
      glyph, which is what centring 14 in the 44 already does. */
   .pm-chip svg { width: 18px; height: 14px; flex-shrink: 0; }
   .pm-chip:hover { color: var(--color-primary); }
+  /* The ring every other control here wears; inset, because at gap 0 an
+     outset ring would draw over the neighbouring chip. */
+  .pm-chip:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
   .pm-chip.is-active { background: var(--color-bg-nav); box-shadow: inset 0 0 0 var(--border-width-1) var(--slate-200); border-radius: var(--rounded-lg); }
   /* Figma `Activehover` — the box darkens its border and the label turns brand.
      Figma's `Active` leaves the label its default colour, so the brand colour

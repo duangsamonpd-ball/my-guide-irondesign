@@ -95,6 +95,8 @@
  *   DOCS OUTSIDE   a press outside the bar closes it, so the product bar's
  *                  drawer never opens over it
  *   DOCS CURRENT   the Docs sheet opens with the current page on screen
+ *   DOCS TAB-OUT   Tab past the sheet's last link closes it: the sheet covers
+ *                  the page, so focus left behind it is focus nobody can see
  *   H-SCROLL       the document is wider than the viewport
  *
  * Run:        node scripts/check-open-panels.mjs [--widths 768,900]
@@ -446,7 +448,7 @@ function buildDocsFixture() {
   const scripts = [...new Set(src.match(/<script type="module">[\s\S]*?<\/script>/g) ?? [])];
   if (!scripts.some((s) => s.includes('data-dkb'))) throw new Error(`docs/${DKB_PAGE} carries no DocsBar script — the sheets could not open`);
   const unframe = '<style>.dkbp-phones{display:block!important;padding:0!important}.dkbp-phone{width:auto!important;height:auto!important;overflow:visible!important;border-radius:0!important;box-shadow:none!important}.dkbp-article{overflow:visible!important}</style>';
-  return useLocalFonts(`${head}${unframe}</head><body style="margin:0"><div style="height:200px"></div>${region.replace(' dkb--contained', '')}<div style="height:1600px"></div>${scripts.join('')}</body></html>`);
+  return useLocalFonts(`${head}${unframe}</head><body style="margin:0"><div style="height:200px"></div>${region.replace(' dkb--contained', '')}<a id="dkb-after" href="#dkb-after">after the bar</a><div style="height:1600px"></div>${scripts.join('')}</body></html>`);
 }
 
 /* Runs in the page. `which` is the sheet that should be open, or null. */
@@ -692,6 +694,16 @@ for (const width of DKB_WIDTHS) {
      200px, 80 of them on screen), so a product-bar layer never opens over it. */
   await page.mouse.click(4, 8); await page.waitForTimeout(150);
   if (await page.evaluate(() => !document.querySelector('[data-dkb-sheet="toc"]').hidden)) faults.push('On This Page: DOCS OUTSIDE a press outside the bar left the sheet open');
+  /* Tab past the last link. The fixture puts a link after the bar, so focus
+     has somewhere OUTSIDE to go — with nothing there it would leave for the
+     browser chrome, relatedTarget would be null, and the row could not fail. */
+  await page.click('[data-dkb-open="nav"]'); await page.waitForTimeout(200);
+  const last = await page.evaluate(() => { const f = [...document.querySelectorAll('[data-dkb-sheet="nav"] a, [data-dkb-sheet="nav"] summary')].filter((e) => e.offsetParent); f.at(-1)?.focus(); return !!f.length && document.activeElement === f.at(-1); });
+  if (!last) faults.push('Docs: no link in the sheet to focus — DOCS TAB-OUT could not be asked');
+  await page.keyboard.press('Tab'); await page.waitForTimeout(150);
+  const tabbed = await page.evaluate(() => ({ to: document.activeElement?.id, open: !document.querySelector('[data-dkb-sheet="nav"]').hidden }));
+  if (tabbed.to !== 'dkb-after') faults.push(`Docs: DOCS TAB-OUT Tab went to ${tabbed.to || 'nothing'}, not the link after the bar — the row asked nothing`);
+  else if (tabbed.open) faults.push('Docs: DOCS TAB-OUT focus left the sheet and it stayed open over the page');
   await page.click('[data-dkb-open="toc"]'); await page.waitForTimeout(200);
   /* Focus INTO the sheet first: the click left it on the button, where a
      focus-return that does nothing would still pass (it did, 2026-12-24). */

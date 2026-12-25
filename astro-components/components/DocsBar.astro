@@ -500,6 +500,11 @@ const ico = (name: IconName) => icons[name];
          and its own lock is the last word. Without this the drawer opened on
          top of an open Docs sheet (page room, 2026-12-24). */
       document.addEventListener('pointerdown', (e) => { if (opener && !root.contains(e.target as Node)) close(false); }, { capture: true });
+      /* Tab past a sheet's last link closes it. The sheet covers the page and
+         locks its scroll, so focus that leaves it lands on a link nobody can
+         see (WCAG 2.4.11). `relatedTarget` is null for a press on nothing
+         focusable; that case is the pointerdown above. */
+      root.addEventListener('focusout', (e) => { const to = e.relatedTarget as Node | null; if (opener && to && !root.contains(to)) close(false); });
       addEventListener('resize', () => { const s = Object.values(sheets).find((x) => !x.hidden); if (s) place(s); });
       /* Captured on the document, so a scroll inside a frame counts too. */
       document.addEventListener('scroll', spy, { capture: true, passive: true });
