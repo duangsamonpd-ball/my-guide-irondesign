@@ -239,6 +239,8 @@ const MEASURE = () => {
     }
     return null;
   };
+  /* No text and no image is a panel that was not showing, never a clean one. */
+  if (!leaves.length) out.push('NOTHING READ the open panel has no visible text or image');
   for (const l of leaves) {
     const { r } = l;
     if (r.right > vw + 0.5 || r.left < -0.5) { out.push(`OFFSCREEN ${l.what} spans x ${Math.round(r.left)}–${Math.round(r.right)} in a ${vw} viewport`); continue; }
@@ -564,6 +566,14 @@ const PM_ASK = (want) => {
   for (const img of panel.querySelectorAll('img')) if (!img.complete || !img.naturalWidth) out.push(`PM IMAGE ${img.getAttribute('src')} did not load`);
   return out;
 };
+/* The sheet of trigger `i` is open, painted, and has stopped moving. */
+const SHOWN = (i) => {
+  const fly = document.querySelector(`[data-opt="${i}"]`)?.closest('[data-fm]');
+  const p = fly?.querySelector('.fm-panel');
+  if (!fly?.classList.contains('is-open') || !p) return false;
+  const cs = getComputedStyle(p);
+  return cs.visibility === 'visible' && cs.opacity === '1' && !fly.getAnimations({ subtree: true }).some((a) => a.playState === 'running');
+};
 const PM_PLANT = async (kind) => {
   const el = document.createElement(kind === 'image' ? 'img' : 'span');
   el.dataset.planted = kind;
@@ -814,7 +824,10 @@ const productWidth = async (width) => {
     const stacked = t.menu && (await page.evaluate(() => getComputedStyle(document.querySelector('.pm-burger')).display !== 'none' && !document.querySelector('.pm').classList.contains('pm-menu-open')));
     if (stacked) { await page.click('.pm-burger'); await page.waitForTimeout(100); }
     await page.click(`[data-opt="${t.i}"]`, { timeout: 5000 }).catch(() => faults.push(`${t.label}: its trigger could not be pressed`));
-    await page.waitForTimeout(250);
+    /* Wait for the sheet, not for a time. After a fixed 250ms a busy machine had
+       not shown it yet, and a sheet still hidden measures as one with no faults
+       (2026-12-25: six widths unarmed in one run, none in the next). */
+    if (!(await page.waitForFunction(SHOWN, t.i, { timeout: 5000 }).then(() => true, () => false))) { faults.push(`${t.label}: pressing it showed no sheet in 5s`); continue; }
     const m = await page.evaluate(MEASURE);
     if (!m.open) { faults.push(`${t.label}: pressing it opened no sheet`); continue; }
     panelsMeasured++;

@@ -141,7 +141,7 @@
 // chevron-down and graduation-cap each repeat several times below — see ../icons.
 // The search / Ask AI / CTA vectors stay inline: one use each, and the CTA glyph
 // needs fill-rule="evenodd", which the shared Icon shape does not model.
-import { icons } from '../icons';
+import { icons, solidOf, type IconName } from '../icons';
 import NugetButton from './NugetButton.astro';
 import Button from './Button.astro';
 import FlyoutMenu from '../internal/FlyoutMenu.astro';
@@ -168,6 +168,10 @@ interface MenuItem {
 interface SubItem {
   label: string;
   href?: string;
+  /** A name from `icons.ts`; the menu rows in `nav-content.ts` carry the same ones. */
+  icon?: IconName;
+  /** The current page: boxed, pink, and its icon solid where `solidOf` has the twin. */
+  active?: boolean;
 }
 
 interface Props {
@@ -207,11 +211,11 @@ interface Props {
    * @figma the `Menu` slot
    */
   items?: MenuItem[];
-  /** Sub tier: the current-page chip, drawn boxed. Figma keeps its label the
-   *  default colour and turns it brand-pink only on hover. */
+  /** Sub tier: a leading chip that is always the current page, with a divider
+   *  after it. To mark one further along, leave this out and set `active` on it. */
   subLead?: SubItem;
   /**
-   * The sub tier's links, each `{ label, href? }`.
+   * The sub tier's links, each `{ label, href?, icon?, active? }`; the icon is a graduation cap when left out.
    * @figma the `Sub Menu Items` slot
    */
   subItems?: SubItem[];
@@ -327,6 +331,20 @@ const markSrc = `${basePath}/mark-${product}.svg`;
 const nameAccent = accentColor(accent ?? productAccent(product) ?? productAccent(productName) ?? 'primary');
 const hasSub = variant === 'submenu';
 const platform = platforms.find((p) => p.active) ?? platforms[0];
+
+/* A chip's glyph is type in Figma, FA at 16px: a 512 box is 16 tall and as wide
+   as it was drawn (circle-question 16, scale-balanced 20). The default cap is
+   outlined on its own 18x14 ink box, already at size. */
+const chip = (s: SubItem) => {
+  const name = s.icon ?? 'graduationCap';
+  const { viewBox: box, path } = icons[(s.active && solidOf[name]) || name];
+  const [, , bw, bh] = box.split(' ').map(Number);
+  const k = bh === 512 ? 16 / 512 : 1;
+  return { ...s, box, path, w: bw * k, h: bh * k };
+};
+const lead = subLead && chip({ ...subLead, active: true });
+const chips = subItems.map(chip);
+const trailing = subItemsTrailing.map(chip);
 
 /* Same id scheme as TopNav's corporate menu and FooterBar's tools panel: the
    trigger has to point at the panel with aria-controls, and a page may carry
@@ -515,37 +533,37 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
   {hasSub && (
     <div class="pm-sub">
       <div class="pm-sub-inner">
-        {subLead && (
+        {lead && (
           <>
-            <a class="pm-chip is-active" href={subLead.href ?? '#'} aria-current="page">
-              <svg overflow="visible" viewBox={icons.graduationCap.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.graduationCap.path}/></svg>
-            {subLead.label}
-            </a>
+            <a class:list={['pm-chip', { 'is-active': lead.active }]} href={lead.href ?? '#'} aria-current={lead.active ? 'page' : undefined}>
+                <svg overflow="visible" viewBox={lead.box} width={lead.w} height={lead.h} fill="currentColor" aria-hidden="true"><path d={lead.path}/></svg>
+                {lead.label}
+              </a>
             <span class="pm-div" aria-hidden="true"></span>
           </>
         )}
         <ul class="pm-chips">
-          {subItems.map((s) => (
+          {chips.map((s) => (
             <li>
-              <a class="pm-chip" href={s.href ?? '#'}>
-                <svg overflow="visible" viewBox={icons.graduationCap.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.graduationCap.path}/></svg>
+              <a class:list={['pm-chip', { 'is-active': s.active }]} href={s.href ?? '#'} aria-current={s.active ? 'page' : undefined}>
+                <svg overflow="visible" viewBox={s.box} width={s.w} height={s.h} fill="currentColor" aria-hidden="true"><path d={s.path}/></svg>
                 {s.label}
               </a>
             </li>
           ))}
         </ul>
-        {showMenuItems2 && subItemsTrailing.length > 0 && (
+        {showMenuItems2 && trailing.length > 0 && (
           <div class="pm-chips-2">
             <span class="pm-div" aria-hidden="true"></span>
             <ul class="pm-chips">
-              {subItemsTrailing.map((s) => (
-                <li>
-                  <a class="pm-chip" href={s.href ?? '#'}>
-                    <svg overflow="visible" viewBox={icons.graduationCap.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.graduationCap.path}/></svg>
-                    {s.label}
-                  </a>
-                </li>
-              ))}
+              {trailing.map((s) => (
+            <li>
+              <a class:list={['pm-chip', { 'is-active': s.active }]} href={s.href ?? '#'} aria-current={s.active ? 'page' : undefined}>
+                <svg overflow="visible" viewBox={s.box} width={s.w} height={s.h} fill="currentColor" aria-hidden="true"><path d={s.path}/></svg>
+                {s.label}
+              </a>
+            </li>
+          ))}
             </ul>
           </div>
         )}
@@ -681,6 +699,17 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
       linear-gradient(to bottom, var(--color-bg-nav), var(--color-bg-nav-alt));
   }
   .pm-item.is-active .pm-caret { transform: rotate(180deg); }
+  /* The open tab runs into its tier (790:4779): the tier's top rule stops under
+     it. Not while the menu is a scroller, which would clip this and scroll by
+     its 1px, nor stacked in the panel. */
+  @media (min-width: 1058px) {
+    .pm--submenu:not(.pm-drop-utils) .pm-item.is-active { position: relative; }
+    .pm--submenu:not(.pm-drop-utils) .pm-item.is-active::after {
+      content: ''; position: absolute; z-index: 1; top: 100%;
+      left: var(--border-width-1); right: var(--border-width-1); height: var(--border-width-1);
+      background: var(--color-bg-nav-alt);
+    }
+  }
 
   .pm-utils { display: flex; align-items: center; gap: var(--spacing-sm); flex-shrink: 0; }
   .pm-util { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; padding: 0; background: var(--iron-blue-50); border: var(--border-width-1) solid var(--slate-200); border-radius: var(--rounded-full); color: var(--iron-blue-500); cursor: pointer; }
@@ -716,7 +745,12 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
      live on `.pm-bar` as a border-bottom, and moved here when `.pm-bar` was
      capped — a divider between two full-bleed bands cannot stop at 1440. */
   .pm-sub { display: flex; align-items: center; justify-content: center; padding: var(--spacing-sm) var(--spacing-xl); background: var(--color-bg-nav-alt); box-shadow: inset 0 var(--border-width-1) 0 var(--slate-200), inset 0 calc(-1 * var(--border-width-1)) 0 var(--slate-300); }
-  .pm-sub-inner { display: flex; align-items: center; gap: var(--spacing-xs); min-width: 0; }
+  /* A scroller at every width, because where it starts to scroll belongs to the
+     labels: the docs page's row needs 982, page-experiments' six need 1112. A
+     fixed 981.98 let theirs push the page sideways between the two (#25). While
+     the row fits, `auto` does nothing. */
+  .pm-sub-inner { display: flex; align-items: center; gap: var(--spacing-xs); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .pm-sub-inner::-webkit-scrollbar { display: none; }
   .pm-chips { display: flex; align-items: center; gap: 0; list-style: none; margin: 0; padding: 0; }
   .pm-chips-2 { display: flex; align-items: center; gap: var(--spacing-xs); }
   /* ALL FOUR variants of 507:5503 are 125x41 — Default, Hover, Active and
@@ -726,21 +760,16 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
      here instead of nothing: the chip measured 42.8. An inset shadow needs no
      reserve at all, because it never took part in layout in the first place. */
   .pm-chip { display: inline-flex; align-items: center; gap: var(--spacing-xs); padding: var(--spacing-sm) var(--spacing-md); border-radius: var(--rounded-lg); font-size: var(--font-size-nav-sub); font-weight: var(--fw-nav-sub); line-height: var(--line-height-nav-sub); color: var(--color-text-on-light-heading); text-decoration: none; white-space: nowrap; }
-  /* The icon at the size it was drawn. `icons.graduationCap` is outlined on an
-     `0 0 18 14` viewBox — its own ink box — and 507:5505 is an 18-wide node, so
-     16x13 was this SVG scaled to 89% and it cost the chip 2 of the 2.91 it was
-     short. The node is 18x16, the 16 being the text line box around a 14-tall
-     glyph, which is what centring 14 in the 44 already does. */
-  .pm-chip svg { width: 18px; height: 14px; flex-shrink: 0; }
-  .pm-chip:hover { color: var(--color-primary); }
+  .pm-chip svg { flex-shrink: 0; }
+  /* 507:5507: hover is a wash, and the label keeps its colour. */
+  .pm-chip:hover { background: var(--transparent-black-5); }
   /* The ring every other control here wears; inset, because at gap 0 an
      outset ring would draw over the neighbouring chip. */
   .pm-chip:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
-  .pm-chip.is-active { background: var(--color-bg-nav); box-shadow: inset 0 0 0 var(--border-width-1) var(--slate-200); border-radius: var(--rounded-lg); }
-  /* Figma `Activehover` — the box darkens its border and the label turns brand.
-     Figma's `Active` leaves the label its default colour, so the brand colour
-     belongs to the hover, not to being active. */
-  .pm-chip.is-active:hover { box-shadow: inset 0 0 0 var(--border-width-1) var(--slate-300); color: var(--color-primary); }
+  /* 507:5510: pink at rest, label and icon both, re-read 2026-12-25. */
+  .pm-chip.is-active { background: var(--color-bg-nav); color: var(--color-text-link-menu-alt-hover); box-shadow: inset 0 0 0 var(--border-width-1) var(--slate-200); border-radius: var(--rounded-lg); }
+  /* 507:5513 `Activehover`: only the border darkens. */
+  .pm-chip.is-active:hover { background: var(--color-bg-nav); box-shadow: inset 0 0 0 var(--border-width-1) var(--slate-300); }
   .pm-div { width: 1px; height: 24px; flex-shrink: 0; background: var(--slate-300); }
 
   /* ── SHEDDING THE OPTIONAL PIECES ──────────────────────────────────────
@@ -834,8 +863,7 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
      THE OTHER TWO FIRE EARLY, WHICH IS THE SAFE SIDE, and both are left alone:
      they hide something that would still have fitted rather than letting it
      escape, and pulling a breakpoint 39 and 47 pixels is a visible change to
-     make on purpose. Measured here so the next person does not re-derive them.
-     The sub tier has its own number, 981.98 — see the rule below. */
+     make on purpose. Measured here so the next person does not re-derive them. */
   @media (max-width: 1184px) {
     .pm:not(.pm--fit) .pm-runtime { display: none; }
     .pm:not(.pm--fit) .pm-item { padding: 0 var(--spacing-sm); }
@@ -846,20 +874,6 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
     .pm:not(.pm--fit) .pm-menu::-webkit-scrollbar { display: none; }
     .pm:not(.pm--fit) .pm-brand, .pm:not(.pm--fit) .pm-right { flex: 1 0 auto; }
   }
-
-  /* 982 is the sub tier's own number and has nothing to do with the bar's.
-     RE-MEASURED 2026-12-24, when 799:846's gaps went to Figma's (Ball): 8
-     either side of each divider (`spacing-xs`, was 16) and 0 between chips
-     (`spacing-0`, was 8: a chip's own 16 padding is the space). The row is
-     933.94 at 1440 on the docs page (997.94 before, 64 less), + 48 padding =
-     981.94. `npm run overflow -- --pages productmenu --widths 960,…,1046`
-     with the scroller switched off: .pm-chips-2 leaves .pm-sub-inner at 981
-     and is inside it from 982. So the scroller starts at 981.98.
-     History: 1043, then 1046 on 2026-09-15 when nav-sub went 500 → 600.
-
-     A type token is a layout input here: re-run the sweep at this edge whenever
-     --fw-nav-sub, --font-size-nav-sub or the chip padding moves. */
-  @media (max-width: 981.98px) { .pm-sub-inner { overflow-x: auto; scrollbar-width: none; } .pm-sub-inner::-webkit-scrollbar { display: none; } }
 
   /* 769 is where the centre group stops fitting inline. Below it the same <ul>
      becomes a panel under the bar rather than disappearing. `.pm-bar` is the

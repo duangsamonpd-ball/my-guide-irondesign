@@ -1031,10 +1031,16 @@ second tier of sub-navigation chips:
 
 Props: `variant` (`default` | `submenu`), `product`, `productName`, `accent` (the product half's colour; left out, the product's own from `productAccents`), `runtime`
 (default `"for .NET"` — pass `""` to hide), `platforms`, `platformsOpen`, `productHref`, `hasTrailingIcon`,
-`items` (`{ label, href?, active?, caret?, flyout?, flyoutOpen? }[]`), `subLead`, `subItems`,
+`items` (`{ label, href?, active?, caret?, flyout?, flyoutOpen? }[]`), `subLead`, `subItems`
+(`{ label, href?, icon?, active? }[]`),
 `showMenuItems2`, `subItemsTrailing`, `cta` (`nuget` | `button`), `ctaLabel`,
 `ctaHref`, `ctaFlyout`, `ctaFlyoutOpen`, `drawer`, `site`, `search`, `drawerLabel`, `showSearch`, `showAskAi`,
 `searchLabel`, `askAiLabel`, `basePath` (default `assets`), `class`.
+
+**Sub-menu icons and the current page.** Each sub-menu item takes an `icon` name from
+`icons.ts` (a graduation cap when left out), and `active` marks the current page wherever it
+sits in the row: boxed, pink, its icon solid. `subLead` is for a current page that leads the
+row with a divider after it.
 
 **Platform switcher.** `platforms` turns the runtime label into a dropdown,
 `for [.NET ⌄]` (Figma `Platform dropdown`, `2115:985`): each row is `{ label, icon, href?, active? }`,

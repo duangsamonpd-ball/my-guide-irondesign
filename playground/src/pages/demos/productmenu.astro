@@ -23,6 +23,7 @@ const items = [
 ];
 
 const sub = { label: 'Submenu', href: '#' };
+const resourceChips = menus.resources.rows.map((r) => ({ ...r, href: '#', active: r.label === 'Competitor Comparisons' }));
 
 /* The dropdown bar, as the nav-menus frame draws it: Home is the active tab and
    the other four open a sheet from `Product menu dropdown` (1852:1179), the CTA
@@ -82,6 +83,12 @@ const dropItems = (open?: string) => [
         showMenuItems2
         subItemsTrailing={[sub]}
       />
+    </div>
+
+    {/* No lead chip: the page is further along, and each chip has its own icon
+        (#25). The rows are the Resources dropdown's own. */}
+    <div data-demo="submenu-icons" class="frame-scroll">
+      <ProductMenu variant="submenu" items={items} subItems={resourceChips} />
     </div>
 
     {/* ONE bar with every dropdown on it (Ball, 2026-12-25), not a frame per

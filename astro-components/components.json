@@ -1557,14 +1557,14 @@
           "name": "subLead",
           "type": "SubItem",
           "required": false,
-          "description": "Sub tier: the current-page chip, drawn boxed. Figma keeps its label the default colour and turns it brand-pink only on hover."
+          "description": "Sub tier: a leading chip that is always the current page, with a divider after it. To mark one further along, leave this out and set `active` on it."
         },
         {
           "name": "subItems",
           "type": "SubItem[]",
           "required": false,
           "default": "[]",
-          "description": "The sub tier's links, each `{ label, href? }`.",
+          "description": "The sub tier's links, each `{ label, href?, icon?, active? }`; the icon is a graduation cap when left out.",
           "figma": "the `Sub Menu Items` slot"
         },
         {
