@@ -598,6 +598,20 @@
           "figma": "`Product name`"
         },
         {
+          "name": "suiteHref",
+          "type": "string",
+          "required": false,
+          "default": "'#'",
+          "description": "Where the \"Get Full 10 products Suite\" button goes."
+        },
+        {
+          "name": "trialHref",
+          "type": "string",
+          "required": false,
+          "default": "'#'",
+          "description": "Where the \"Start Free Trial\" button goes."
+        },
+        {
           "name": "products",
           "type": "Product[]",
           "required": true,
@@ -643,7 +657,7 @@
           "type": "string",
           "required": false,
           "default": "'/assets/Rainbow.svg'",
-          "description": "The band's rainbow backdrop. It is a PROP and painted inline for a reason: as a bracketed `bg-` arbitrary value holding the url, the path was baked into the compiled stylesheet, where a consumer's bundler rewrote it to `/_astro/assets/Rainbow.svg` and it 404'd with the band rendering flat — and no prop existed to correct it, so the roi-calculator carried an `!important` global override instead of a value. The class is deliberately NOT spelled out above. Tailwind extracts candidates from the whole file, COMMENTS INCLUDED, so writing it compiles it straight back into every consumer's stylesheet — the exact bug this prop exists to remove. The band stopped wearing the class on 2026-08-18 (`ececa65`); the string survived in this comment until 2026-08-21, and every consumer build in between still printed `assets/Rainbow.svg … didn't resolve at build time`. Nothing here could see it: this repo's own pipeline strips comments before Tailwind reads them (`build-utilities.mjs`) and a consumer's does not. `check:prose-classes` fails if it comes back."
+          "description": "The band's rainbow backdrop. It is a PROP and painted inline for a reason: as a bracketed `bg-` arbitrary value holding the url, the path was baked into the compiled stylesheet, where a consumer's bundler rewrote it to `/_astro/assets/Rainbow.svg` and it 404'd with the band rendering flat — and no prop existed to correct it, so the roi-calculator carried an `!important` global override instead of a value. The class is deliberately NOT spelled out above. Tailwind extracts candidates from the whole file, COMMENTS INCLUDED, so writing it compiles it straight back into every consumer's stylesheet — the exact bug this prop exists to remove. The band stopped wearing the class on 2026-08-18 (`ececa65`); the string survived in this comment until 2026-08-21, and every consumer build in between still printed `assets/Rainbow.svg … didn't resolve at build time`. Nothing here could see it: this repo's own pipeline strips comments before Tailwind reads them (`build-utilities.mjs`) and a consumer's does not. `check:prose-classes` fails if it comes back. The band shows the WHOLE picture at every width (Ball, 2026-12-25): once the columns stack it is taller than the 1440 x 480 artwork's ratio, and `cover` scaled by height and cropped the outer stripes away. An SVG passed here needs `preserveAspectRatio=\"none\"` on its root, as `Rainbow.svg` has, or it is letterboxed inside the band instead of stretched to it."
         },
         {
           "name": "class",

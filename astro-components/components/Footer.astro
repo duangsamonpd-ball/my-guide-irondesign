@@ -150,6 +150,10 @@ interface Props {
    * @figma `Product name`
    */
   productName?: string;
+  /** Where the "Get Full 10 products Suite" button goes. */
+  suiteHref?: string;
+  /** Where the "Start Free Trial" button goes. */
+  trialHref?: string;
   /** The rows of the product list: `prefix`, `suffix` and `desc`, plus an optional `accent` colour for the suffix (left out, the product's own accent from `productAccents`) and an `href`. */
   products: Product[];
   /**
@@ -193,6 +197,12 @@ interface Props {
    * at build time`. Nothing here could see it: this repo's own pipeline strips
    * comments before Tailwind reads them (`build-utilities.mjs`) and a consumer's
    * does not. `check:prose-classes` fails if it comes back.
+   *
+   * The band shows the WHOLE picture at every width (Ball, 2026-12-25): once the
+   * columns stack it is taller than the 1440 x 480 artwork's ratio, and `cover`
+   * scaled by height and cropped the outer stripes away. An SVG passed here
+   * needs `preserveAspectRatio="none"` on its root, as `Rainbow.svg` has, or it
+   * is letterboxed inside the band instead of stretched to it.
    */
   rainbowSrc?: string;
   /** Extra classes on the `<section>`, after the component's own. */
@@ -203,6 +213,8 @@ const {
   variant = 'default',
   productName,
   products,
+  suiteHref = '#',
+  trialHref = '#',
   headingLevel = 2,
   label = 'Iron Suite',
   donateImgSrc = '/assets/1% logo - Horizontal.png',
@@ -224,7 +236,7 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 const src = (p: string) => p.split('/').map(encodeURIComponent).join('/');
 ---
 
-<section class:list={['bg-bg-dark-shade bg-cover bg-center text-text-on-dark-heading relative overflow-hidden', className]} style={{ backgroundImage: `url("${src(rainbowSrc)}")` }} aria-label={label}>
+<section class:list={['bg-bg-dark-shade bg-size-[100%_100%] text-text-on-dark-heading relative overflow-hidden', className]} style={{ backgroundImage: `url("${src(rainbowSrc)}")` }} aria-label={label}>
   {/* NO BREAKPOINT. Ball's ruling 2026-08-24: `auto-fit` + a measured minimum,
       the same lever `03-spacing` used, rather than moving the round number.
 
@@ -343,10 +355,10 @@ const src = (p: string) => p.split('/').map(encodeURIComponent).join('/');
             changing the justification keeps the design's spread and needs no
             breakpoint — the same reason the grid has none. */}
         <div class="flex items-center justify-between gap-y-md flex-wrap max-w-[567px] max-[768px]:flex-col max-[768px]:max-w-none max-[768px]:[&>a:first-child]:w-full">
-          <Button variant="tertiary" size="lg" href="#" wrap arrow>
+          <Button variant="tertiary" size="lg" href={suiteHref} wrap arrow>
             Get Full 10 products Suite
           </Button>
-          <Button variant="ghost" size="lg" href="#" wrap arrow>
+          <Button variant="ghost" size="lg" href={trialHref} wrap arrow>
             <svg overflow="visible" class="h-[1em] w-auto shrink-0" viewBox={icons.key.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.key.path}/></svg>
             Start Free Trial
           </Button>
