@@ -1037,7 +1037,7 @@ Props: `variant` (`default` | `submenu`), `product`, `productName`, `accent` (th
 `searchLabel`, `askAiLabel`, `basePath` (default `assets`), `class`.
 
 **Platform switcher.** `platforms` turns the runtime label into a dropdown,
-`for [.NET ⌄]` (Figma `platform drop`, `2108:3049`): each row is `{ label, icon, href?, active? }`,
+`for [.NET ⌄]` (Figma `Platform dropdown`, `2115:985`): each row is `{ label, icon, href?, active? }`,
 and the `active` one is the button's own label. `productPlatforms` in
 `nav-content.ts` is the four the site has:
 

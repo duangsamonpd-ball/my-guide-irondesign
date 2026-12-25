@@ -26,10 +26,8 @@ const sub = { label: 'Submenu', href: '#' };
 
 /* The dropdown bar, as the nav-menus frame draws it: Home is the active tab and
    the other four open a sheet from `Product menu dropdown` (1852:1179), the CTA
-   a fifth. Each demo renders and opens one, because a docs page is static. */
-const drops = ['pricing', 'features', 'resources', 'docs', 'cta'] as const;
-type Drop = (typeof drops)[number];
-const dropItems = (open: Drop | null) => [
+   a fifth, and the platform switcher (2115:985) a sixth. */
+const dropItems = (open?: string) => [
   { label: 'Home', href: '#', active: true },
   ...(['pricing', 'features', 'resources', 'docs'] as const).map((k) => ({
     label: k[0].toUpperCase() + k.slice(1),
@@ -45,14 +43,10 @@ const dropItems = (open: Drop | null) => [
       /* demo-css — the CSS this page's demos need. build:demos writes it into
          docs/component-productmenu.html; the sweeps measure these demos with it, so a frame,
          a stage or a card goes HERE, never in the docs page's own <style>. */
-      /* The dropdown demos: an open sheet is `position: absolute` and adds no height,
-         and `.frame-scroll` would cut it to the bar. 72 of bar + the sheet + 32 of shadow. */
-      .pmd-stage--platforms { min-height: 320px; }
-      .pmd-stage--pricing { min-height: 420px; }
-      .pmd-stage--features { min-height: 456px; }
-      .pmd-stage--resources { min-height: 380px; }
-      .pmd-stage--docs { min-height: 520px; }
-      .pmd-stage--cta { min-height: 320px; }
+      /* The dropdown demo: an open sheet is `position: absolute` and adds no height,
+         and `.frame-scroll` would cut it to the bar. 72 of bar + the tallest sheet
+         (Docs, 448) + 40 for its shadow. */
+      .pmd-stage { min-height: 560px; }
       /* The phone layers. In the viewport preview at <=768 the drawer is fixed to
          the iframe, so the stage gives it a phone's height to open into. */
       @media (max-width:768px){ .pmp-stage { min-height: 640px; } }
@@ -90,25 +84,21 @@ const dropItems = (open: Drop | null) => [
       />
     </div>
 
-    <div data-demo="platforms" class="frame-scroll">
-      <div class="pmd-stage pmd-stage--platforms">
-        <ProductMenu items={items} platforms={productPlatforms} platformsOpen />
+    {/* ONE bar with every dropdown on it (Ball, 2026-12-25), not a frame per
+        sheet. Docs is open on first paint because it is the tallest. The sweeps
+        read a closed sheet as hidden, so `npm run open-panels` clicks all six
+        open, at every width. */}
+    <div data-demo="dropdowns" class="frame-scroll">
+      <div class="pmd-stage">
+        <ProductMenu items={dropItems('docs')} platforms={productPlatforms} ctaFlyout="cta">
+          <MenuPanel slot="pricing" label="Pricing" menu={menus.pricing} />
+          <MenuPanel slot="features" label="Features" menu={menus.features} />
+          <MenuPanel slot="resources" label="Resources" menu={menus.resources} />
+          <MenuPanel slot="docs" label="Docs" menu={menus.docs} />
+          <MenuPanel slot="cta" label="Start for Free" menu={menus.cta} shape="card" />
+        </ProductMenu>
       </div>
     </div>
-
-    {drops.map((open) => (
-      <div data-demo={`dropdown-${open}`} class="frame-scroll">
-        <div class={`pmd-stage pmd-stage--${open}`}>
-          <ProductMenu items={dropItems(open)} ctaFlyout="cta" ctaFlyoutOpen={open === 'cta'}>
-            {open === 'pricing' && <MenuPanel slot="pricing" label="Pricing" menu={menus.pricing} />}
-            {open === 'features' && <MenuPanel slot="features" label="Features" menu={menus.features} />}
-            {open === 'resources' && <MenuPanel slot="resources" label="Resources" menu={menus.resources} />}
-            {open === 'docs' && <MenuPanel slot="docs" label="Docs" menu={menus.docs} />}
-            {open === 'cta' && <MenuPanel slot="cta" label="Start for Free" menu={menus.cta} shape="card" />}
-          </ProductMenu>
-        </div>
-      </div>
-    ))}
 
     {/* THE PHONE LAYERS, opt-in. At 1440 this renders the dropdown bar above,
         unchanged; below 769 it is the 56px phone bar, and the burger, the #
@@ -116,7 +106,7 @@ const dropItems = (open: Drop | null) => [
         in its viewport preview, the only box with a viewport of its own. */}
     <div data-demo="phone" class="frame-scroll">
       <div class="pmp-stage">
-        <ProductMenu items={dropItems(null)} ctaFlyout="cta" drawer="drawer" site="site" search="search">
+        <ProductMenu items={dropItems()} ctaFlyout="cta" drawer="drawer" site="site" search="search">
           <MenuPanel slot="pricing" label="Pricing" menu={menus.pricing} />
           <MenuPanel slot="features" label="Features" menu={menus.features} />
           <MenuPanel slot="resources" label="Resources" menu={menus.resources} />

@@ -117,24 +117,24 @@
  * with no remainder to explain.
  *
  * @figma-size platforms
- *   node   2108:3049
- *   frame  platform drop
+ *   node   2115:985
+ *   frame  Platform dropdown
  *   page   component-productmenu.html
- *   region platforms
+ *   region dropdowns
  *   select .pm-plats
  *   at     1440
- *   height 200
- *   why    12 + four rows of 44 + 12, the 1px border inside it
+ *   height 180
+ *   why    12 + four rows of 36 with 4 between + 12, the 1px border inside it
  *
  * @figma-size platform-row
- *   node   2108:3051
- *   frame  Drop-platform-test
+ *   node   2115:939
+ *   frame  _Platform item
  *   page   component-productmenu.html
- *   region platforms
+ *   region dropdowns
  *   select .pm-plat
  *   at     1440
- *   height 44
- *   why    12 + the 20 nav-sub line + 12
+ *   height 36
+ *   why    8 + the 20 nav-sub line + 8
  *   count  4
  */
 
@@ -190,7 +190,7 @@ interface Props {
    * is then only what the phone drawer's bar shows, where the drawer's chips
    * choose. `productPlatforms` in `nav-content.ts` is the four the site has.
    * `hasTrailingIcon` does not apply: the chevron belongs to the trigger.
-   * Figma `platform drop`, 2108:3049.
+   * Figma `Platform dropdown`, 2115:985.
    */
   platforms?: PlatformLink[];
   /** Renders the platform dropdown open on first paint — for docs and tests, never a live nav. */
@@ -1222,19 +1222,17 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
 </style>
 
 <style is:global>
-  /* ── The platform switcher (Figma `platform drop`, 2108:3049) ───────────────
+  /* ── The platform switcher (Figma `Platform dropdown`, 2115:985) ────────────
      Global because FlyoutMenu's markup is its own, and qualified by `.pm` like
      the dropdowns above. The sheet is a detached card under the word that opens
-     it, as ironpdf.com's is, so FlyoutMenu's own lift-and-scale is its movement.
+     it, as ironpdf.com's is, and it settles 6px down as it fades in.
 
      Off the node: 12 padding, `rounded-lg`, a 1px `border/default` INSIDE the
-     200 (so the border takes its pixel from the padding), `shadow/float`; rows
-     44 = 12 + a 20 line + 12, a 16 icon, 8 gap, `nav-sub` 14/20/600. The icon is
-     muted at rest and in the platform's own colours on hover, which is how the
-     frame draws its Python row and what the live site does.
-
-     TWO FILLS ARE RAW ON THE NODE and take their nearest token here: the hovered
-     row #F1F9FB → `surface/section-alt` #F2F9FE, the labels #181818 → #171717. */
+     144 x 180 (so the border takes its pixel from the padding), `shadow/float`;
+     rows (`_Platform item`, 2115:939) 120 x 36 = 8 + a 20 line + 8, 4 apart, a
+     16 icon, 8 gap, `nav-sub` 14/20/600. The icon is muted at rest and in the
+     platform's own colours on hover, as the live site does. The hovered row is
+     `surface/section`, the wash MenuPanel's rows take (Ball, 2026-12-25). */
   .pm .pm-switch[data-part='flyout'] { display: inline-flex; }
   /* The box starts where "for" ends, and its 4 of padding is the word space, so
      the open tint never paints over the word. */
@@ -1253,10 +1251,14 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
   .pm .pm-switch-btn svg { width: 14px; height: 14px; flex-shrink: 0; transition: transform var(--duration-slow) var(--ease-emphasized); }
   .pm .pm-switch-btn[aria-expanded='true'] svg { transform: rotate(180deg); }
   .pm .pm-switch > [data-part='panel'] { top: calc(100% + var(--spacing-xs)); z-index: 30; }
+  /* Closed, it is lifted but not scaled as FlyoutMenu's is: at 0.98 the sheet
+     measures 176 of its 180 while shut, which is how figma-size reads it. */
+  .pm .pm-switch:not(.is-open) > [data-part='panel'] { transform: translateY(-6px); }
 
   .pm .pm-plats {
     list-style: none; margin: 0; padding: calc(var(--spacing-sm) - var(--border-width-1));
-    box-sizing: border-box; min-width: 166px;
+    display: grid; gap: var(--spacing-micro);
+    box-sizing: border-box; min-width: 144px;
     background: var(--color-bg-nav);
     border: var(--border-width-1) solid var(--color-border);
     border-radius: var(--rounded-lg);
@@ -1264,13 +1266,13 @@ const searchId = drawer && search ? `pmsearch-${uid}` : undefined;
   }
   .pm .pm-plat {
     display: flex; align-items: center; gap: var(--spacing-xs);
-    padding: var(--spacing-sm); border-radius: var(--rounded-lg);
+    padding: var(--spacing-xs) var(--spacing-sm); border-radius: var(--rounded-lg);
     font-size: var(--font-size-nav-sub); font-weight: var(--fw-nav-sub); line-height: var(--line-height-nav-sub);
     color: var(--color-text-on-light-heading); text-decoration: none; white-space: nowrap;
     transition: background-color var(--duration-fast) var(--ease-default), color var(--duration-fast) var(--ease-default);
   }
   .pm .pm-plat:hover,
-  .pm .pm-plat:focus-visible { background: var(--color-bg-section-alt); color: var(--color-text-link-menu-alt-hover); }
+  .pm .pm-plat:focus-visible { background: var(--slate-50); color: var(--color-text-link-menu-alt-hover); }
   .pm .pm-plat:focus-visible { outline: var(--border-width-2) solid var(--color-border-focus); outline-offset: -2px; }
   .pm .pm-plat-icon { display: grid; width: 16px; height: 16px; flex-shrink: 0; }
   .pm .pm-plat-icon img { grid-area: 1 / 1; width: 16px; height: 16px; transition: opacity var(--duration-fast) var(--ease-default); }

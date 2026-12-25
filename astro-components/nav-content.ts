@@ -364,7 +364,7 @@ export const productMenuContent = {
   },
 } satisfies Record<string, MenuContent>;
 
-/** A row of ProductMenu's platform switcher (Figma `platform drop`, 2108:3049). */
+/** A row of ProductMenu's platform switcher (Figma `Platform dropdown`, 2115:985). */
 export interface PlatformLink extends NavLink {
   /** Which mark: `platform-<icon>.svg` on hover and `platform-<icon>-fade.svg` at rest, in `docs/assets/`. */
   icon: 'dotnet' | 'java' | 'python' | 'nodejs';

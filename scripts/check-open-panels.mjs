@@ -99,6 +99,18 @@
  *                  the page, so focus left behind it is focus nobody can see
  *   H-SCROLL       the document is wider than the viewport
  *
+ * And, since 2026-12-25, PRODUCTMENU's six dropdowns (its `dropdowns` region:
+ * the platform switcher, four menu items, the CTA). They had a docs frame each,
+ * drawn open for the sweeps to read; Ball asked for one bar, and a closed sheet
+ * is hidden from every sweep, so they are opened here instead, at every width.
+ * Below 769 the four items are reached through the burger. Each sheet is asked
+ * H-SCROLL, OFFSCREEN and OVERLAP as above, and what the frames were asked by
+ * `audit`:
+ *
+ *   PM CONTRAST    a text run under 4.5:1 on the fill behind it
+ *   PM IMAGE       an <img> that did not load
+ *   PM ONE         exactly the sheet of the trigger pressed is open
+ *
  * Run:        node scripts/check-open-panels.mjs [--widths 768,900]
  * Self-test:  node scripts/check-open-panels.mjs --self-test
  */
@@ -146,8 +158,10 @@ function buildFixture() {
   return useLocalFonts(`${head}</head><body style="margin:0">${region}<div style="height:1600px"></div>${scripts.join('')}</body></html>`);
 }
 
-/* Runs in the page. Returns the faults of the panel currently open. */
+/* Runs in the page. Returns the faults of the panel currently open, under TopNav
+   unless the page names another bar in `__openRoot`. */
 const MEASURE = () => {
+  const root = window.__openRoot ?? '.tn';
   const vw = document.documentElement.clientWidth;
   const out = [];
   if (document.documentElement.scrollWidth > vw + 0.5)
@@ -164,7 +178,7 @@ const MEASURE = () => {
      the wrapper of trigger AND panel, visible whether open or not, and the
      first version of this gate measured the Products panel seven times by
      asking for that (2026-12-08). Exactly one may be open. */
-  const opened = [...document.querySelectorAll('.tn [data-fm].is-open')];
+  const opened = [...document.querySelectorAll(`${root} [data-fm].is-open`)];
   if (!sheet && opened.length > 1) out.push(`${opened.length} panels open at once`);
   const fly = sheet ? null : opened[0]?.querySelector('.fm-panel');
   if (!sheet && !fly) return { faults: out, open: false };
@@ -208,7 +222,9 @@ const MEASURE = () => {
   for (const el of panel.querySelectorAll('img, svg')) {
     if (el.closest('svg') !== el && el.tagName.toLowerCase() !== 'img') continue;
     const cs = getComputedStyle(el); const r = crop(el, el.getBoundingClientRect());
-    if (cs.visibility !== 'visible' || r.width < 1 || r.height < 1) continue;
+    /* At opacity 0 it paints nothing: the platform switcher keeps each icon's
+       hover drawing stacked on its muted one that way. */
+    if (cs.visibility !== 'visible' || cs.opacity === '0' || r.width < 1 || r.height < 1) continue;
     leaves.push({ r, owner: el, what: `<${el.tagName.toLowerCase()}> by ${label(el.parentElement)}` });
   }
   /* The card a leaf sits in: its nearest ancestor inside the panel that paints
@@ -506,8 +522,58 @@ const DOCS_PLANTS = [
   ['overlap', 'DOCS OVERLAP', '.dkb-sheet [aria-current="page"] { margin-top: -30px !important }'],
 ];
 
+/* ── ProductMenu's dropdowns ─────────────────────────────────────────────── */
+const PM_PAGE = 'component-productmenu.html';
+const PM_FIXTURE = '/__open-panels-productmenu.html';
+const PM_SHEETS = 6;
+function buildProductFixture() {
+  const src = readFileSync(join(DOCS, PM_PAGE), 'utf8');
+  const head = src.slice(0, src.indexOf('</head>')).replace(/<script src="preview-frame\.js"><\/script>/, '');
+  const open = '<!-- demo:dropdowns -->', close = '<!-- /demo:dropdowns -->';
+  const a = src.indexOf(open), b = src.indexOf(close);
+  if (a < 0 || b < a) throw new Error(`docs/${PM_PAGE} has no ${open} region`);
+  const scripts = [...new Set(src.match(/<script type="module">[\s\S]*?<\/script>/g) ?? [])];
+  if (!scripts.some((s) => s.includes('pm-menu-open'))) throw new Error(`docs/${PM_PAGE} carries no ProductMenu script — the burger could not open`);
+  return useLocalFonts(`${head}</head><body style="margin:0"><script>window.__openRoot = '.pm'</script>${src.slice(a + open.length, b)}<div style="height:1600px"></div>${scripts.join('')}</body></html>`);
+}
+
+/* Runs in the page, after MEASURE has found the open sheet. */
+const PM_ASK = (want) => {
+  const out = [];
+  const open = [...document.querySelectorAll('.pm [data-fm].is-open')];
+  const t = open[0]?.querySelector('.fm-trigger');
+  if (open.length !== 1 || t?.dataset.opt !== want || t.getAttribute('aria-expanded') !== 'true')
+    out.push(`PM ONE ${open.length} sheet(s) open, the first from "${t?.textContent.trim()}" (aria-expanded ${t?.getAttribute('aria-expanded')})`);
+  const panel = window.__openPanel;
+  /* Every fill in these sheets is flat, so the nearest painted ancestor IS the
+     backdrop. Colours go through a canvas, which reads any syntax as RGB. */
+  const cx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const rgba = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); return [...cx.getImageData(0, 0, 1, 1).data]; };
+  const lum = (c) => c.slice(0, 3).map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const w = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    if (!n.nodeValue.trim() || !n.parentElement.checkVisibility({ visibilityProperty: true })) continue;
+    let bg = null;
+    for (let e = n.parentElement; e && !bg; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c[3] === 255) bg = c; }
+    const what = n.nodeValue.trim().slice(0, 24);
+    if (!bg) { out.push(`PM CONTRAST "${what}" has no opaque fill behind it — not measurable here`); continue; }
+    const [a, b] = [lum(rgba(getComputedStyle(n.parentElement).color)), lum(bg)];
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (ratio < 4.5) out.push(`PM CONTRAST "${what}" ${ratio.toFixed(2)}:1`);
+  }
+  for (const img of panel.querySelectorAll('img')) if (!img.complete || !img.naturalWidth) out.push(`PM IMAGE ${img.getAttribute('src')} did not load`);
+  return out;
+};
+const PM_PLANT = async (kind) => {
+  const el = document.createElement(kind === 'image' ? 'img' : 'span');
+  el.dataset.planted = kind;
+  if (kind === 'contrast') { el.textContent = 'planted'; el.style.color = '#cccccc'; }
+  if (kind === 'image') { await new Promise((r) => { el.onerror = r; el.src = 'data:image/png;base64,AAAA'; }); }
+  window.__openPanel.appendChild(el);
+};
+
 const { chromium } = await import('playwright-core');
-const { server, origin } = await serveStatic({ roots: [DOCS], fixtures: { [FIXTURE]: buildFixture, [DKB_FIXTURE]: buildDocsFixture } });
+const { server, origin } = await serveStatic({ roots: [DOCS], fixtures: { [FIXTURE]: buildFixture, [DKB_FIXTURE]: buildDocsFixture, [PM_FIXTURE]: buildProductFixture } });
 const browser = await chromium.launch({ channel: 'chrome' });
 let failed = false, armedLoads = 0, panelsMeasured = 0, pmWidths = 0;
 const report = [];
@@ -725,6 +791,76 @@ for (const width of DKB_WIDTHS) {
 }
 if (!DKB_WIDTHS.length) console.log(`  ${C.dim}docs bar: no width at or under 768 asked${C.x}`);
 
+/* ProductMenu. Four widths at a time: each has a context of its own, and nothing
+   here reads the clock. */
+let pmArmed = 0;
+const productWidth = async (width) => {
+  const context = await browser.newContext({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' });
+  const escaped = await installOfflineGuard(context, origin);
+  const page = await context.newPage();
+  await page.goto(`${origin}${PM_FIXTURE}`, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(150);
+  const faults = [];
+  /* One is rendered open. Escape is how it closes, and nothing may stay open. */
+  await page.keyboard.press('Escape'); await page.waitForTimeout(100);
+  if (await page.evaluate(() => !!document.querySelector('.pm [data-fm].is-open'))) faults.push('at rest: Escape left a sheet open');
+  const triggers = await page.evaluate(() => [...document.querySelectorAll('.pm .fm-trigger')].map((t, i) => { t.dataset.opt = String(i); return { i: String(i), label: t.textContent.trim(), menu: !!t.closest('.pm-center') }; }));
+  if (triggers.length !== PM_SHEETS) faults.push(`${triggers.length} dropdown triggers, not ${PM_SHEETS}`);
+  const rest = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  if (rest[0] > rest[1] + 0.5) faults.push(`at rest: H-SCROLL document ${rest[0]} wide in a ${rest[1]} viewport`);
+  let armed = false;
+  for (const t of triggers) {
+    const stacked = t.menu && (await page.evaluate(() => getComputedStyle(document.querySelector('.pm-burger')).display !== 'none' && !document.querySelector('.pm').classList.contains('pm-menu-open')));
+    if (stacked) { await page.click('.pm-burger'); await page.waitForTimeout(100); }
+    await page.click(`[data-opt="${t.i}"]`, { timeout: 5000 }).catch(() => faults.push(`${t.label}: its trigger could not be pressed`));
+    await page.waitForTimeout(250);
+    const m = await page.evaluate(MEASURE);
+    if (!m.open) { faults.push(`${t.label}: pressing it opened no sheet`); continue; }
+    panelsMeasured++;
+    const asked = await page.evaluate(PM_ASK, t.i);
+    for (const f of [...m.faults, ...asked]) faults.push(`${t.label}: ${f}`);
+    if (!armed) {
+      const rows = [];
+      for (const [kind, tag] of [['offscreen', 'OFFSCREEN'], ['overlap', 'OVERLAP'], ['hscroll', 'H-SCROLL']]) {
+        await page.evaluate(PLANT, kind);
+        const seen = (await page.evaluate(MEASURE)).faults.some((f) => f.includes(tag) && (kind === 'hscroll' || f.includes('planted')));
+        await page.evaluate(UNPLANT);
+        rows.push([kind, seen && (await page.evaluate(MEASURE)).faults.length === m.faults.length]);
+      }
+      for (const [kind, tag] of [['contrast', 'PM CONTRAST "planted"'], ['image', 'PM IMAGE data:']]) {
+        await page.evaluate(PM_PLANT, kind);
+        const seen = (await page.evaluate(PM_ASK, t.i)).some((f) => f.includes(tag));
+        await page.evaluate(UNPLANT);
+        rows.push([kind, seen && (await page.evaluate(PM_ASK, t.i)).length === asked.length]);
+      }
+      rows.push(['one', (await page.evaluate(PM_ASK, 'none')).some((f) => f.includes('PM ONE'))]);
+      armed = rows.every(([, ok]) => ok);
+      if (armed) pmArmed++;
+      else faults.push(`UNARMED product menu: ${rows.filter(([, ok]) => !ok).map(([k]) => k).join(', ')} not seen when planted`);
+    }
+    await page.keyboard.press('Escape'); await page.waitForTimeout(100);
+  }
+  if (escaped.length) faults.push(`network: ${escaped.join(', ')}`);
+  await context.close();
+  return { width, faults, n: triggers.length };
+};
+{
+  const results = [];
+  const queue = [...WIDTHS];
+  await Promise.all(Array.from({ length: 4 }, async () => { for (let w; (w = queue.shift()) !== undefined;) results.push(await productWidth(w)); }));
+  for (const { width, faults, n } of results.sort((a, b) => a.width - b.width)) {
+    const tag = `${String(width).padStart(5)}  product menu  ${n} dropdowns`;
+    if (faults.length) {
+      failed = true;
+      report.push({ width, faults, labels: [], tag, own: true });
+      console.log(`  ${C.r}✖${C.x} ${tag}`);
+      for (const f of faults.slice(0, SHOW)) console.log(`      ${C.r}${f}${C.x}`);
+      if (faults.length > SHOW) console.log(`      ${C.dim}… ${faults.length - SHOW} more (--all)${C.x}`);
+    } else console.log(`  ${C.g}✔${C.x} ${tag} ${C.dim}armed${C.x}`);
+  }
+}
+
 await browser.close();
 server.close();
 
@@ -733,7 +869,7 @@ server.close();
    still broken — so the count at the widest width is the bar for the rest. */
 if (!SELF_TEST && report.length > 1) {
   const all = report.reduce((a, r) => (r.labels.length > a.length ? r.labels : a), []);
-  for (const r of report) {
+  for (const r of report.filter((x) => !x.own)) {
     const missing = all.filter((l) => !r.labels.includes(l));
     if (!missing.length) continue;
     failed = true; r.faults.push(`unreachable: ${missing.join(', ')}`);
@@ -749,9 +885,9 @@ else console.log(`  ${C.dim}scrim over the product bar asked at ${pmWidths} of $
 if (SELF_TEST) {
   /* The self-test asks one thing: did every load arm. Whatever the panels
      measured is the gate's business, not the instrument's. */
-  const ok = armedLoads === WIDTHS.length && pmWidths > 0 && docsArmed === DKB_WIDTHS.length && DKB_WIDTHS.length > 0;
-  console.log(ok ? `\n${C.g}✔  armed at ${armedLoads}/${WIDTHS.length} widths, the docs bar at ${docsArmed}/${DKB_WIDTHS.length} — each planted fault was seen and then gone${C.x}\n`
-    : `\n${C.r}✖  armed at only ${armedLoads}/${WIDTHS.length} widths, the docs bar at ${docsArmed}/${DKB_WIDTHS.length}${C.x}\n`);
+  const ok = armedLoads === WIDTHS.length && pmWidths > 0 && docsArmed === DKB_WIDTHS.length && DKB_WIDTHS.length > 0 && pmArmed === WIDTHS.length;
+  console.log(ok ? `\n${C.g}✔  armed at ${armedLoads}/${WIDTHS.length} widths, the docs bar at ${docsArmed}/${DKB_WIDTHS.length}, the product menu at ${pmArmed}/${WIDTHS.length} — each planted fault was seen and then gone${C.x}\n`
+    : `\n${C.r}✖  armed at only ${armedLoads}/${WIDTHS.length} widths, the docs bar at ${docsArmed}/${DKB_WIDTHS.length}, the product menu at ${pmArmed}/${WIDTHS.length}${C.x}\n`);
   process.exit(ok ? 0 : 1);
 }
 console.log(failed
