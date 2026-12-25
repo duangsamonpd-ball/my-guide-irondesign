@@ -43,7 +43,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import { NAV } from '../../../../scripts/lib/nav.mjs';
-import { Badge, Breadcrumb, Button, Checkbox, CodeExample, DocsBar, FileUpload, Footer, FooterBar, FormCard, Input, Logo, Notice, NugetButton, NugetDownload, PasswordChecklist, ProductFooterMenu, ProductMenu, Prose, Radio, Select, SiteHeader, Table, TextLink, Textarea, Tooltip, TopNav, TrialKeyCard, VideoThumbnail } from '@iron-software/astro-components';
+import { Badge, Breadcrumb, Button, Checkbox, CodeExample, DocsBar, DocsSidebar, FileUpload, Footer, FooterBar, FormCard, Input, Logo, Notice, NugetButton, NugetDownload, PasswordChecklist, ProductFooterMenu, ProductMenu, Prose, Radio, Select, SiteHeader, Table, TextLink, Textarea, Tooltip, TopNav, TrialKeyCard, VideoThumbnail } from '@iron-software/astro-components';
 
 const DOCS = join(dirname(fileURLToPath(import.meta.url)), '../../../../docs');
 
@@ -141,6 +141,7 @@ const cards: Record<string, { kind?: 'wide' | 'band' }> = {
   'component-siteheader.html': { kind: 'band' },
   'component-breadcrumb.html': {},
   'component-docsbar.html': {},
+  'component-docssidebar.html': {},
   'component-footer.html': { kind: 'band' },
   'component-productfootermenu.html': { kind: 'band' },
   'component-footerbar.html': { kind: 'band' },
@@ -366,6 +367,10 @@ const entries = [
               {c.href === 'component-docsbar.html' && (
                 /* The bar at rest. `toc` so On This Page shows: the card has no article. */
                 <DocsBar contained toc={[{ label: 'Important Notes', id: 'gdkb-notes' }]} />
+              )}
+              {c.href === 'component-docssidebar.html' && (
+                /* The shortest area. The card is not a page, so nothing to stick to. */
+                <DocsSidebar current="/ai-agents/ai/" label="Docs sidebar example" />
               )}
               {c.href === 'component-codeexample.html' && <CodeExample id="cex-gallery" />}
               {c.href === 'component-nugetdownload.html' && <NugetDownload id="ngd-gallery" basePath="assets" />}

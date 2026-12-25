@@ -1,0 +1,389 @@
+---
+/**
+ * DocsSidebar — the desktop menu on the left of a documentation page: the
+ * install command on top, then the pages of the area the reader is in. DocsBar
+ * is its phone version; both read one tree, `docs-nav.ts`.
+ *
+ * Figma, Learning Design System: "Docs sidebar" 3115:2100 (one variant per
+ * area) and "Sidebar link" 3115:2026 (level × state). Asked for in #26, after a
+ * local copy in page-experiments' ironpdf-docs-home.
+ *
+ * WHAT IT SHOWS is one area, not the whole tree: the section holding `current`
+ * (`docsArea`), under the headers Figma gives it. Get Started has two.
+ * `sections` replaces that for an area the tree has no pages for.
+ *
+ * FOUR LEVELS, as Figma nests them:
+ *   section   icon + title on `--color-bg-shade`, 44 tall
+ *   category  caps, for a node flagged `category` or holding groups
+ *   group     a bold title over its links
+ *   link      36 tall. Straight under a section it has no guide; in a group or
+ *             a category it sits on a 1px guide, and the current one is heading
+ *             colour with a 2px brand bar over the guide.
+ *
+ * WHERE IT DIFFERS FROM FIGMA:
+ *   - a category is --iron-blue-700 in light, not text/default/heading-alt:
+ *     #217BC4 at 14px is 4.28:1 on this ground, under AA. DocsBar's categories
+ *     are the same blue. In dark it is heading-alt, which clears.
+ *   - the NuGet mark is --color-secondary; Figma's raw #004880 is off the
+ *     palette and disappears on the dark field.
+ *   - hover and current are --color-text-link-hover: brand/primary's own pink
+ *     in light, and a step that reads in both dark themes.
+ *
+ * STICKS under a `SiteHeader sticky` and scrolls inside itself. `--sh-top` is
+ * where that header ends at this moment, so the sidebar follows the strip as it
+ * tucks and returns. With no sticky header it is 0. The column must be as tall
+ * as the article beside it (a grid or flex row stretches it by itself): the
+ * sticky part travels inside it. `--dks-view` is the height it may fill, the
+ * viewport unless a page scrolls inside a frame.
+ *
+ * The current page is scrolled into the list's view when the page loads; How-Tos
+ * is 4,880 tall. Only the list moves, never the page.
+ *
+ * Steps out at 768 and below, where DocsBar takes over.
+ *
+ * The headings are not <h2>s: they would sit ahead of the page's own <h1>. Each
+ * list is named by its heading instead.
+ */
+import { icons, solidOf, type IconName } from '../icons';
+import { docsArea, docsNav, type DocsNav, type DocsPage, type DocsSection } from '../docs-nav';
+
+interface Props {
+  /** The documentation's tree, the same one `DocsBar` takes. Defaults to IronPDF's (`docsNav`). */
+  nav?: DocsNav;
+  /** The href of the page being read. Marks it aria-current and picks the area shown. */
+  current?: string;
+  /** Show these headers and pages instead of the area found from `current`. */
+  sections?: DocsSection[];
+  /** The install line, as shown. A leading `PM >` prompt is not copied. Empty hides the strip. */
+  installCommand?: string;
+  /** The menu's accessible name. */
+  label?: string;
+  class?: string;
+}
+
+const {
+  nav = docsNav,
+  current,
+  sections,
+  installCommand = 'PM > Install-Package IronPdf',
+  label = 'Documentation',
+  class: className,
+} = Astro.props;
+
+const shown = sections ?? docsArea(nav, current);
+const uid = `dks-${Math.random().toString(16).slice(2, 10).padEnd(8, '0')}`;
+const ico = (name: IconName) => icons[solidOf[name] ?? name];
+const isCategory = (n: DocsPage) => !!n.category || (n.children ?? []).some((c) => c.children?.length);
+
+/* A run of plain links is one list; a page with children is a titled block. */
+type Block = { title?: string; category?: boolean; links?: DocsPage[]; blocks?: Block[] };
+const blocks = (pages: DocsPage[]): Block[] => {
+  const out: Block[] = [];
+  for (const p of pages) {
+    if (p.children?.length) {
+      out.push(isCategory(p) ? { title: p.label, category: true, blocks: blocks(p.children) } : { title: p.label, links: p.children });
+    } else {
+      const last = out.at(-1);
+      if (last?.links && !last.title) last.links.push(p);
+      else out.push({ links: [p] });
+    }
+  }
+  return out;
+};
+let n = 0;
+const nextId = () => `${uid}-${++n}`;
+---
+
+<aside class:list={['dks', className]} data-dks>
+  <div class="dks-pin">
+    {installCommand && (
+      <div class="dks-install">
+        <div class="dks-cmd">
+          <svg overflow="visible" class="dks-nuget" viewBox={icons.nugetBadge.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.nugetBadge.path} fill-rule="evenodd" /></svg>
+          <code class="dks-code">{installCommand}</code>
+        </div>
+        <button type="button" class="dks-copy" data-dks-copy={installCommand.replace(/^\s*PM\s*>\s*/, '')} aria-label="Copy install command">
+          <svg overflow="visible" class="dks-copy-icon" viewBox={icons.copyInstall.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.copyInstall.path} fill-rule="evenodd" /></svg>
+          <svg overflow="visible" class="dks-copy-check" viewBox={icons.check.viewBox} fill="currentColor" aria-hidden="true"><path d={icons.check.path} /></svg>
+        </button>
+        <span class="dks-sr" role="status" data-dks-status></span>
+      </div>
+    )}
+    <nav class="dks-scroll" aria-label={label} data-dks-scroll>
+      {shown.map((s) => {
+        const sid = nextId();
+        return (
+          <div class="dks-sec">
+            <p class="dks-head" id={sid}>
+              <svg overflow="visible" class="dks-ico" viewBox={ico(s.icon).viewBox} fill="currentColor" aria-hidden="true"><path d={ico(s.icon).path} /></svg>
+              {s.label}
+            </p>
+            <div class="dks-body">
+              {blocks(s.pages ?? []).map(function draw(b: Block, _i: number, _all: Block[], under = sid, guided = false): any {
+                const id = b.title ? nextId() : under;
+                if (b.category) {
+                  return (
+                    <div class="dks-cat">
+                      <p class="dks-cat-title" id={id}>{b.title}</p>
+                      {b.blocks!.map((c, i, all) => draw(c, i, all, id, true))}
+                    </div>
+                  );
+                }
+                return (
+                  <div class="dks-grp">
+                    {b.title && <p class="dks-grp-title" id={id}>{b.title}</p>}
+                    <ul class:list={['dks-links', { 'dks-links--guided': guided || !!b.title }]} aria-labelledby={id}>
+                      {b.links!.map((l) => (
+                        <li><a class="dks-link" href={l.href ?? '#'} aria-current={l.href !== undefined && l.href === current ? 'page' : undefined}>{l.label}</a></li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </nav>
+  </div>
+</aside>
+
+<style is:global>
+  /* GLOBAL, prefixed `dks-`, as DocsBar: the docs pages flatten every block. */
+  /* Where nothing says otherwise: no sticky SiteHeader, a page that scrolls the
+     viewport. :where() so SiteHeader's own --sh-top always wins. */
+  :where(html) { --sh-top: 0px; --dks-view: 100dvh; }
+  .dks {
+    --dks-top: var(--sh-top);
+    --dks-cat: var(--iron-blue-700);
+    box-sizing: border-box;
+    flex: none;
+    width: 300px;
+    max-width: 100%;
+    position: relative;
+    background: var(--color-bg-section);
+    font-family: var(--font-sans);
+  }
+  /* The right edge, laid over the ground as Figma's inside stroke is: a border
+     would take 1px off every row, and the longest link wraps on it. */
+  .dks::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: var(--border-width-1);
+    background: var(--color-border);
+    pointer-events: none;
+  }
+  .dark .dks { --dks-cat: var(--color-text-heading-alt); }
+  @media (max-width: 768px) {
+    .dks { display: none; }
+  }
+
+  .dks-pin {
+    position: sticky;
+    top: var(--dks-top);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(var(--dks-view) - var(--dks-top));
+    transition: top var(--duration-base) var(--ease-default);
+  }
+  /* More below: the list fades into its own ground until its end is reached. */
+  .dks-pin::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--spacing-3xl);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-bg-section) 0%, transparent), var(--color-bg-section) 90%);
+    pointer-events: none;
+    transition: opacity var(--duration-base) var(--ease-default);
+  }
+  .dks-pin.is-end::after { opacity: 0; }
+
+  /* INSTALL — a 32 strip in 16 of padding, on the shade. */
+  .dks-install {
+    display: flex;
+    flex: none;
+    padding: var(--spacing-md);
+    background: var(--color-bg-shade);
+    box-shadow: inset 0 calc(-1 * var(--border-width-1)) 0 var(--color-border);
+  }
+  .dks-cmd {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: var(--spacing-micro);
+    box-sizing: border-box;
+    min-width: 0;
+    height: 32px;
+    /* No padding on the right: the IronPDF line is 202 wide and has to show whole. */
+    padding: 0 0 0 var(--spacing-xs);
+    background: var(--color-bg-input);
+    border: var(--border-width-1) solid var(--color-border-strong);
+    border-right: 0;
+    border-radius: var(--rounded-sm) 0 0 var(--rounded-sm);
+  }
+  .dks-nuget { flex: none; width: 16px; height: 16px; color: var(--color-secondary); }
+  .dks-code {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-caption-sm);
+    font-weight: 400;
+    color: var(--color-text-body);
+  }
+  .dks-copy {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 0 var(--rounded-sm) var(--rounded-sm) 0;
+    background: var(--color-button-secondary);
+    color: var(--color-text-on-dark-heading);
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-default);
+  }
+  .dks-copy:hover { background: var(--color-button-secondary-hover); }
+  .dks-copy:focus-visible { outline: var(--border-width-2) solid var(--color-text-on-dark-heading); outline-offset: -4px; }
+  .dks-copy svg { width: 18px; height: 18px; }
+  .dks-copy .dks-copy-check { width: 14px; height: 14px; }
+  .dks-copy[data-copied],
+  .dks-copy[data-copied]:hover { background: var(--color-success-hover); }
+  .dks-copy .dks-copy-check,
+  .dks-copy[data-copied] .dks-copy-icon { display: none; }
+  .dks-copy[data-copied] .dks-copy-check { display: block; }
+
+  /* THE LIST */
+  .dks-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+    min-height: 0;
+    padding: var(--spacing-md) var(--spacing-md) var(--spacing-3xl);
+    /* A link reached by Tab stops above the fade. */
+    scroll-padding: var(--spacing-md) 0 var(--spacing-3xl);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+  :where(.dks) p { margin: 0; }
+  :where(.dks) ul { margin: 0; padding: 0; list-style: none; }
+  .dks-sec,
+  .dks-body,
+  .dks-cat,
+  .dks-grp { display: flex; flex-direction: column; gap: var(--spacing-md); }
+  .dks-head {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--rounded-md);
+    background: var(--color-bg-shade);
+    color: var(--color-text-heading);
+    font-size: var(--font-size-body-title);
+    line-height: var(--line-height-body-title);
+    font-weight: var(--fw-body-title);
+    letter-spacing: var(--letter-spacing-body-title);
+  }
+  .dks-ico { flex: none; width: 16px; height: 16px; color: var(--color-text-heading-alt); }
+  /* 8 into the gutter on the right: Figma's longest link ("Run IronPDF as a
+     remote container") fills its 248 exactly, and Chrome sets it a hair wider. */
+  .dks-body { padding-left: var(--spacing-xs); margin-right: calc(-1 * var(--spacing-xs)); }
+  .dks-cat { padding-bottom: var(--spacing-xs); }
+  .dks-cat-title {
+    color: var(--dks-cat);
+    font-size: var(--font-size-overline);
+    line-height: var(--line-height-overline);
+    font-weight: var(--fw-overline);
+    letter-spacing: var(--letter-spacing-overline);
+    text-transform: uppercase;
+  }
+  .dks-grp-title,
+  .dks-link {
+    font-size: var(--font-size-nav-sub);
+    line-height: var(--line-height-nav-sub);
+    font-weight: var(--fw-nav-sub);
+  }
+  .dks-grp-title { color: var(--color-text-heading); font-weight: 700; }
+  .dks-links--guided { box-shadow: inset var(--border-width-1) 0 0 var(--color-border-strong); }
+  .dks-link {
+    display: block;
+    padding: var(--spacing-xs) 0;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color var(--duration-fast) var(--ease-default);
+  }
+  .dks-link:hover,
+  .dks-link:focus-visible,
+  .dks-link[aria-current='page'] { color: var(--color-text-link-hover); }
+  .dks-link[aria-current='page'] { font-weight: 700; }
+  .dks-links--guided .dks-link { padding-left: var(--spacing-sm); }
+  .dks-links--guided .dks-link[aria-current='page'] {
+    color: var(--color-text-heading);
+    box-shadow: inset var(--border-width-2) 0 0 var(--color-primary);
+  }
+  .dks-link:focus-visible {
+    border-radius: var(--rounded-sm);
+    outline: var(--border-width-2) solid var(--color-border-focus);
+    outline-offset: -2px;
+  }
+
+  .dks-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dks-pin, .dks-pin::after, .dks-link, .dks-copy { transition-duration: 1ms; }
+  }
+</style>
+
+<script>
+  function initDocsSidebar() {
+    document.querySelectorAll<HTMLElement>('[data-dks]:not([data-init])').forEach((root) => {
+      root.dataset.init = '1';
+      const list = root.querySelector<HTMLElement>('[data-dks-scroll]')!;
+      const pin = list.parentElement!;
+
+      /* Bring the current page into the LIST's view. Not scrollIntoView, which
+         would move the page too. Waits for the first size it has: the sidebar
+         is display:none on a phone that may be turned. */
+      let placed = false;
+      const update = () => {
+        if (!placed && list.clientHeight) {
+          placed = true;
+          const at = list.querySelector<HTMLElement>('[aria-current="page"]');
+          if (at) {
+            const l = list.getBoundingClientRect();
+            const a = at.getBoundingClientRect();
+            /* 48 is the fade at the foot. */
+            if (a.bottom > l.bottom - 48) list.scrollTop += a.top - l.top - (l.height - a.height) / 2;
+          }
+        }
+        pin.classList.toggle('is-end', list.scrollTop + list.clientHeight >= list.scrollHeight - 8);
+      };
+      list.addEventListener('scroll', update, { passive: true });
+      new ResizeObserver(update).observe(list);
+      update();
+
+      const copy = root.querySelector<HTMLButtonElement>('[data-dks-copy]');
+      const status = root.querySelector<HTMLElement>('[data-dks-status]');
+      let timer: number | undefined;
+      copy?.addEventListener('click', async () => {
+        let ok = true;
+        try { await navigator.clipboard.writeText(copy.dataset.dksCopy ?? ''); } catch { ok = false; }
+        if (status) status.textContent = ok ? 'Copied' : 'Copy failed';
+        if (ok) copy.dataset.copied = '';
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => { delete copy.dataset.copied; if (status) status.textContent = ''; }, 2000);
+      });
+    });
+  }
+  document.addEventListener('DOMContentLoaded', initDocsSidebar);
+  document.addEventListener('astro:page-load', initDocsSidebar);
+</script>

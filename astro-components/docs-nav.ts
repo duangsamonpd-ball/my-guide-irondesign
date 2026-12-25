@@ -1,5 +1,6 @@
 /**
- * DocsBar's default content: IronPDF's documentation, for the phone docs bar.
+ * DocsBar's and DocsSidebar's default content: IronPDF's documentation. One tree
+ * for the phone bar and the desktop sidebar.
  *
  * The SECTIONS are the DS's own Docs list, the product drawer's Docs dropdown
  * (`productMenuContent.docs` in nav-content.ts: labels and icons read from it
@@ -23,6 +24,8 @@ export interface DocsPage {
   label: string;
   href?: string;
   children?: DocsPage[];
+  /** DocsSidebar draws this heading in caps, as a category (Tutorials' Use Cases). A node whose children have children is one without being told. */
+  category?: boolean;
 }
 
 export interface DocsSection {
@@ -33,6 +36,8 @@ export interface DocsSection {
   /** Opens elsewhere: draws the ↗ square, as the dropdown does (API Reference). */
   external?: boolean;
   pages?: DocsPage[];
+  /** How DocsSidebar splits the section, when Figma draws it under more than one header (Get Started). DocsBar reads `pages`. */
+  sidebar?: DocsSection[];
 }
 
 export interface DocsNav {
@@ -47,34 +52,45 @@ const row = (label: string) => {
   return { label: r.label, icon: r.icon as IconName, ...('external' in r && r.external ? { external: true } : {}) };
 };
 
+const getStarted: DocsPage[] = [
+  { label: "Quickstart Guide", href: "/get-started/quickstart/" },
+  { label: "Installation Overview", href: "/get-started/installation-overview/" },
+  { label: "Native vs Remote Engine", href: "/get-started/ironpdfengine/" },
+  { label: "Using License Keys", href: "/get-started/license-keys/" },
+  { label: "Install the IronPDF Library", children: [
+    { label: "Use on Windows", href: "/get-started/windows/" },
+    { label: "Use on Mac", href: "/get-started/macos/" },
+    { label: "Use on Linux", href: "/get-started/linux/" },
+    { label: "Use on Android", href: "/get-started/android/" },
+  ] },
+  { label: "Deploy to Cloud / Container", children: [
+    { label: "Deploying to Azure", href: "/get-started/azure/" },
+    { label: "Deploying to AWS", href: "/get-started/aws/" },
+    { label: "Run IronPDF in Docker", href: "/get-started/ironpdf-docker/" },
+    { label: "Run IronPDF as a remote container", href: "/get-started/ironpdfengine-docker/" },
+  ] },
+  { label: "Platform-Specific Packages", children: [
+    { label: "Windows Installer", href: "/get-started/ironpdf-installer/" },
+    { label: "NuGet Packages", href: "/get-started/advanced-installation-nuget/" },
+  ] },
+  { label: "Other .NET Language Support", children: [
+    { label: "Coding with VB.NET", href: "/get-started/vb-net-pdf/" },
+    { label: "Coding with F#", href: "/get-started/fsharp-pdf-library-html-to-pdf/" },
+  ] },
+];
+
 export const docsNav: DocsNav = {
   sections: [
-    { ...row("Get Started"), pages: [
-      { label: "Quickstart Guide", href: "/get-started/quickstart/" },
-      { label: "Installation Overview", href: "/get-started/installation-overview/" },
-      { label: "Native vs Remote Engine", href: "/get-started/ironpdfengine/" },
-      { label: "Using License Keys", href: "/get-started/license-keys/" },
-      { label: "Install the IronPDF Library", children: [
-        { label: "Use on Windows", href: "/get-started/windows/" },
-        { label: "Use on Mac", href: "/get-started/macos/" },
-        { label: "Use on Linux", href: "/get-started/linux/" },
-        { label: "Use on Android", href: "/get-started/android/" },
-      ] },
-      { label: "Deploy to Cloud / Container", children: [
-        { label: "Deploying to Azure", href: "/get-started/azure/" },
-        { label: "Deploying to AWS", href: "/get-started/aws/" },
-        { label: "Run IronPDF in Docker", href: "/get-started/ironpdf-docker/" },
-        { label: "Run IronPDF as a remote container", href: "/get-started/ironpdfengine-docker/" },
-      ] },
-      { label: "Platform-Specific Packages", children: [
-        { label: "Windows Installer", href: "/get-started/ironpdf-installer/" },
-        { label: "NuGet Packages", href: "/get-started/advanced-installation-nuget/" },
-      ] },
-      { label: "Other .NET Language Support", children: [
-        { label: "Coding with VB.NET", href: "/get-started/vb-net-pdf/" },
-        { label: "Coding with F#", href: "/get-started/fsharp-pdf-library-html-to-pdf/" },
-      ] },
-    ] },
+    {
+      ...row("Get Started"),
+      pages: getStarted,
+      /* Figma 3115:2092: the landing page and the Quickstart, then everything
+         about installing under a header of its own. */
+      sidebar: [
+        { ...row("Get Started"), pages: [{ label: "Overview", href: "/docs/" }, getStarted[0]] },
+        { label: "Installation", icon: "gearSolid", pages: getStarted.slice(1) },
+      ],
+    },
     { ...row("AI Agents"), pages: [
       { label: "AI-Integrated Workflow", href: "/ai-agents/ai/" },
       { label: "Claude Code", href: "/ai-agents/claude-code/" },
@@ -84,7 +100,7 @@ export const docsNav: DocsNav = {
       { label: "Google Antigravity", href: "/ai-agents/antigravity/" },
     ] },
     { ...row("Tutorials"), pages: [
-      { label: "Use Cases", children: [
+      { label: "Use Cases", category: true, children: [
         { label: "HTML to PDF", href: "/tutorials/html-to-pdf/" },
         { label: "Digital Signatures", href: "/how-to/signing/" },
         { label: "PDF Encryption", href: "/tutorials/encrypt-pdf-csharp/" },
@@ -98,7 +114,7 @@ export const docsNav: DocsNav = {
         { label: "PDF Accessibility (PDF/UA)", href: "/tutorials/pdf-accessibility-csharp-pdfua-tutorial/" },
         { label: "Section 508 Compliance", href: "/tutorials/government-accessible-pdf/" },
       ] },
-      { label: "Feature Guides", children: [
+      { label: "Feature Guides", category: true, children: [
         { label: "Creating PDFs", href: "/tutorials/csharp-create-pdf-complete-tutorial/" },
         { label: "Converting PDFs", href: "/tutorials/convert-pdf/" },
         { label: "Editing PDFs", href: "/tutorials/csharp-edit-pdf-complete-tutorial/" },
@@ -441,3 +457,21 @@ export const docsNav: DocsNav = {
   ],
   foot: { label: productMenuContent.docs.foot.label, icon: productMenuContent.docs.foot.icon as IconName, href: '/product-updates/changelog/' },
 };
+
+const flat = (pages: DocsPage[] = []): string[] => pages.flatMap((p) => [...(p.href ? [p.href] : []), ...flat(p.children)]);
+const folder = (href: string) => new URL(href, 'https://ironpdf.com').pathname.split('/')[1];
+
+/**
+ * The headers and pages DocsSidebar shows for one page: the section that page is
+ * in, split as the section asks. A page in no section gets the first one. A page
+ * two sections link to (/how-to/signing/ is also under Tutorials) belongs to the
+ * one with more pages in its folder.
+ */
+export function docsArea(nav: DocsNav, current?: string): DocsSection[] {
+  const areas = nav.sections.filter((s) => s.pages?.length || s.sidebar?.length);
+  const hrefs = (s: DocsSection) => [...flat(s.pages), ...(s.sidebar ?? []).flatMap((x) => flat(x.pages))];
+  const near = (s: DocsSection) => hrefs(s).filter((h) => folder(h) === folder(current!)).length;
+  const holding = current ? areas.filter((s) => hrefs(s).includes(current)) : [];
+  const area = holding.length ? holding.reduce((a, b) => (near(b) > near(a) ? b : a)) : areas[0];
+  return area ? (area.sidebar ?? [area]) : [];
+}

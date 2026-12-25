@@ -67,6 +67,9 @@
  * something as tall as the page). 200ms is `--duration-base`; the live site's
  * 250ms has no token.
  *
+ * `--sh-top` on the root is where the header ends on screen at this moment, the
+ * strip included while it is out. A page's own sticky column sticks to it.
+ *
  * OVERLAY (`sticky="overlay"`, #18), as ironsoftware.com does it over its hero
  * image, measured 2026-12-11. For a page whose `transparent` TopNav sits over
  * a picture:
@@ -164,7 +167,18 @@ const { scrim = true, sticky = false, class: className } = Astro.props;
     .sh.sh--sticky { top: calc(-1 * var(--sh-tuck)); transition: none; }
     .sh.sh--sticky:not(:has(> .pm)) { top: 0; }
   }
-  html:has(.sh.sh--sticky) { --sh-pin: 0px; scroll-padding-top: var(--sh-pin); }
+  html:has(.sh.sh--sticky) {
+    --sh-pin: 0px;
+    --sh-strip: 0px;
+    /* The header's foot on screen NOW: the pinned bars, plus the strip while it
+       is out. Something sticky below the header (DocsSidebar) sticks here. */
+    --sh-top: calc(var(--sh-pin) + var(--sh-strip));
+    scroll-padding-top: var(--sh-pin);
+  }
+  html:has(.sh.sh--sticky.is-tucked) { --sh-top: var(--sh-pin); }
+  @media (max-width: 768px) {
+    html:has(.sh.sh--sticky) { --sh-top: var(--sh-pin); }
+  }
 
   /* ── overlay ── fixed rather than sticky; `top` still does the tucking. */
   .sh.sh--sticky.sh--overlay { position: fixed; inset-inline: 0; }
@@ -197,6 +211,7 @@ const { scrim = true, sticky = false, class: className } = Astro.props;
            ProductMenu that is the strip itself, which never tucks. */
         const pinned = !desktop.matches && !header.querySelector(':scope > .pm') ? header.offsetHeight : header.offsetHeight - tuck;
         doc.style.setProperty('--sh-pin', `${pinned}px`);
+        doc.style.setProperty('--sh-strip', `${tuck}px`);
       };
       measure();
       new ResizeObserver(measure).observe(header);

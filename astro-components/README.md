@@ -37,8 +37,8 @@ this package right now, and they do not have the same requirements:
 
 | | Styled by | You need |
 |---|---|---|
-| **Converted** (16 of 29) | Tailwind utility classes | Tailwind, or the pre-compiled stylesheet |
-| **Not yet converted** (13 of 29) | their own scoped `<style>` | the tokens, nothing else |
+| **Converted** (16 of 30) | Tailwind utility classes | Tailwind, or the pre-compiled stylesheet |
+| **Not yet converted** (14 of 30) | their own scoped `<style>` | the tokens, nothing else |
 
 Every converted component's section below carries a **Needs Tailwind** note, and
 `npm run check:exports` fails if one is missing or stale — the list above is not
@@ -904,6 +904,42 @@ Props: `nav`, `current`, `label` (`'Docs'`), `tocLabel` (`'On This Page'`),
 locked: a phone frame in a demo), `open` (`'nav'` or `'toc'`, rendered open),
 `toc`, `article` (`'main'`), `class`.
 
+### `DocsSidebar.astro`
+
+The desktop menu on the left of a documentation page: the install command, then
+the pages of the area the reader is in, with the current page marked. `DocsBar`
+is its phone version, and both read one tree. Figma, Learning Design System:
+[`3115:2100`](https://www.figma.com/design/O5Eqd8dcQSUQkWrI70Walz/?node-id=3115-2100)
+and its links
+[`3115:2026`](https://www.figma.com/design/O5Eqd8dcQSUQkWrI70Walz/?node-id=3115-2026).
+
+```astro
+---
+import { DocsSidebar } from '@iron-software/astro-components';
+---
+<div class="docs-layout"> <!-- display: grid; grid-template-columns: 300px minmax(0, 1fr) -->
+  <DocsSidebar current="/get-started/windows/" />
+  <main>…</main>
+</div>
+```
+
+- **`current` picks the menu.** It shows the section holding that page, not the
+  whole tree, and marks the page `aria-current="page"`. In a long area the list
+  opens scrolled to it. A section can be split under more than one header with
+  `sidebar` in `docs-nav.ts`, as Get Started is; `sections` replaces the menu for
+  an area the tree has no pages for.
+- **It sticks under `SiteHeader sticky`** and scrolls inside itself. The header
+  publishes where it ends on screen as `--sh-top`, so the sidebar follows the
+  corporate strip as it tucks and returns. Put it in the article's own grid or
+  flex row, with no `overflow: hidden` around it.
+- **At 768 and below it steps out**, and `DocsBar` takes over. Its column has to
+  go too: set the grid to one column there.
+- 300 wide, or its column's width when that is narrower.
+
+Props: `nav` (`docsNav`), `current`, `sections`, `installCommand`
+(`'PM > Install-Package IronPdf'`; a leading `PM >` is not copied, empty hides the
+strip), `label` (`'Documentation'`), `class`.
+
 ### `Logo.astro`
 
 > **Needs Tailwind.** This component has no `<style>` of its own — every value
@@ -1489,7 +1525,7 @@ survives a third option; `filled={true}` does not.
 ### Defaults and required props
 
 - **Give every prop a default that has an obvious "plain" value**, in the
-  destructure rather than the interface. Only 11 of 29 components take a required
+  destructure rather than the interface. Only 11 of 30 components take a required
   prop at all, and each one is genuinely un-defaultable content: `Notice.title`,
   `Select.options`, `Radio.name`/`value`, `TextLink.href`, `Footer.products`,
   `Tooltip.body`, `VideoThumbnail.label`, `PasswordChecklist.for`, `Breadcrumb.items`, and the card components' labels.
@@ -1598,11 +1634,11 @@ There's no permanent Astro app in this repo to preview against. Before committin
 
 For a refactor that is meant to change nothing — the `icons.ts` extraction was one — save the rendered HTML **before** the change and diff it after. Two ids regenerate on every build and will always differ: `Select`'s `randomUUID()` and `Checkbox`'s `Math.random()` fallback. Normalise those two, and the rest of the document should match byte for byte.
 
-## 29 components ported
+## 30 components ported
 
 Button, NugetButton, TextLink, Prose, Input, PasswordChecklist, Textarea, FileUpload, Select, Checkbox,
 Radio, Badge, Notice, Table, Tooltip, FlyoutMenu, Product Footer, FooterBar, FormCard,
-TrialKeyCard, VideoThumbnail, Logo, TopNav, ProductMenu, SiteHeader, Breadcrumb, ProductFooterMenu, CodeExample, NugetDownload and DocsBar are all available. `TopNav` + `ProductMenu` inside `SiteHeader` are the full
+TrialKeyCard, VideoThumbnail, Logo, TopNav, ProductMenu, SiteHeader, Breadcrumb, ProductFooterMenu, CodeExample, NugetDownload, DocsBar and DocsSidebar are all available. `TopNav` + `ProductMenu` inside `SiteHeader` are the full
 two-bar site header, and `Footer` + `FooterBar` the full two-band site footer. If
 the design system docs (`docs/component-*.html`) gain a new
 variant or pattern, check it here too — the docs' own Code-tab samples have
