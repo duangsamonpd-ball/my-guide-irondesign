@@ -97,7 +97,22 @@
  *   DOCS CURRENT   the Docs sheet opens with the current page on screen
  *   DOCS TAB-OUT   Tab past the sheet's last link closes it: the sheet covers
  *                  the page, so focus left behind it is focus nobody can see
+ *   DOCS WIDEN     a tablet turned with a sheet open: past 768 the bar steps
+ *                  out, so the sheet closes and the page scrolls again. It
+ *                  stayed locked, with nothing on screen to unlock it, until
+ *                  2026-12-26
  *   H-SCROLL       the document is wider than the viewport
+ *
+ * And, since 2026-12-26, the STICKY HEADER with a page under it: `SiteHeader
+ * sticky` over an article with a DocsSidebar beside it, scrolled for real.
+ *
+ *   STICKY LINK    an in-page link lands its heading clear of the header, going
+ *                  down (the strip tucks) and going UP (the strip comes back).
+ *                  Up, it covered 40px of the heading until 2026-12-26
+ *   STICKY SIDE    above 768, the sidebar starts where the header ends: at
+ *                  rest, tucked, and returned
+ *   STICKY LIST    the sidebar's list opens with the current page on screen and
+ *                  has not moved the page to do it
  *
  * And, since 2026-12-25, PRODUCTMENU's six dropdowns (its `dropdowns` region:
  * the platform switcher, four menu items, the CTA). They had a docs frame each,
@@ -469,6 +484,43 @@ function buildDocsFixture() {
   return useLocalFonts(`${head}${unframe}</head><body style="margin:0"><div style="height:200px"></div>${region.replace(' dkb--contained', '')}<a id="dkb-after" href="#dkb-after">after the bar</a><div style="height:1600px"></div>${scripts.join('')}</body></html>`);
 }
 
+/* ── The sticky header over a page ───────────────────────────────────────── */
+const SIDE_PAGE = 'component-docssidebar.html';
+const STICKY_FIXTURE = '/__open-panels-sticky.html';
+function buildStickyFixture() {
+  const src = readFileSync(join(DOCS, PAGE), 'utf8');
+  const side = readFileSync(join(DOCS, SIDE_PAGE), 'utf8');
+  const cut = (text, from, to, what) => {
+    const a = text.indexOf(from), b = text.indexOf(to, a);
+    if (a < 0 || b < a) throw new Error(`no ${what} to build the sticky fixture from`);
+    return text.slice(a, b + to.length);
+  };
+  const region = cut(src, `<!-- demo:${REGION} -->`, `<!-- /demo:${REGION} -->`, 'SiteHeader region');
+  const header = region.slice(region.indexOf('<header class="sh"'), region.lastIndexOf('</header>') + 9).replace('class="sh"', 'class="sh sh--sticky"');
+  if (!header.includes('sh--sticky')) throw new Error(`docs/${PAGE} holds no plain SiteHeader to make sticky`);
+  /* The how-to sidebar: its current page is deep enough that the list must scroll. */
+  const areas = cut(side, '<!-- demo:areas -->', '<!-- /demo:areas -->', 'DocsSidebar areas region');
+  const aside = (areas.match(/<aside class="dks[\s\S]*?<\/aside>/g) ?? []).find((x) => x.includes('a how-to'));
+  if (!aside) throw new Error(`docs/${SIDE_PAGE} has no how-to sidebar`);
+  const scripts = [...new Set([src, side].flatMap((t) => t.match(/<script type="module">[\s\S]*?<\/script>/g) ?? []))];
+  const head = src.slice(0, src.indexOf('</head>')).replace(/<script src="preview-frame\.js"><\/script>/, '');
+  const article = ['one', 'two', 'three', 'four'].map((id) => `<h2 id="sk-${id}" style="margin:0">Heading ${id}</h2><div style="height:900px"></div>`).join('');
+  return useLocalFonts(`${head}</head><body style="margin:0">${header}<div style="display:flex">${aside}<main style="flex:1 1 auto;min-width:0">${article}</main></div><div style="height:900px"></div>${scripts.join('')}</body></html>`);
+}
+const STICKY = (side) => {
+  const out = [];
+  const foot = document.querySelector('.sh').getBoundingClientRect().bottom;
+  const pin = document.querySelector('.dks-pin').getBoundingClientRect();
+  if (side && Math.abs(pin.top - foot) > 0.5) out.push(`STICKY SIDE the sidebar starts at ${Math.round(pin.top)}, the header ends at ${Math.round(foot)}`);
+  const at = location.hash && document.getElementById(location.hash.slice(1));
+  if (at && at.getBoundingClientRect().top < foot - 0.5) out.push(`STICKY LINK the header covers ${Math.round(foot - at.getBoundingClientRect().top)}px of the heading linked to`);
+  return out;
+};
+const STICKY_PLANTS = [
+  ['link', 'STICKY LINK', '.sh { padding-bottom: 300px !important }'],
+  ['side', 'STICKY SIDE', '.dks-pin { top: 300px !important }'],
+];
+
 /* Runs in the page. `which` is the sheet that should be open, or null. */
 const DOCSBAR = (which) => {
   const out = [];
@@ -583,7 +635,7 @@ const PM_PLANT = async (kind) => {
 };
 
 const { chromium } = await import('playwright-core');
-const { server, origin } = await serveStatic({ roots: [DOCS], fixtures: { [FIXTURE]: buildFixture, [DKB_FIXTURE]: buildDocsFixture, [PM_FIXTURE]: buildProductFixture } });
+const { server, origin } = await serveStatic({ roots: [DOCS], fixtures: { [FIXTURE]: buildFixture, [DKB_FIXTURE]: buildDocsFixture, [STICKY_FIXTURE]: buildStickyFixture, [PM_FIXTURE]: buildProductFixture } });
 const browser = await chromium.launch({ channel: 'chrome' });
 let failed = false, armedLoads = 0, panelsMeasured = 0, pmWidths = 0;
 const report = [];
@@ -789,17 +841,90 @@ for (const width of DKB_WIDTHS) {
   for (const f of await page.evaluate(DOCSBAR, null)) faults.push(`after Escape: ${f}`);
   const focus = await page.evaluate(() => document.activeElement?.dataset.dkbOpen ?? document.activeElement?.tagName.toLowerCase());
   if (focus !== 'toc') faults.push(`after Escape: DOCS FOCUS focus is on ${focus}, not the On This Page button`);
+  /* The tablet turns. A real wheel, because a locked page still obeys scrollTo. */
+  await page.click('[data-dkb-open="nav"]'); await page.waitForTimeout(150);
+  await page.setViewportSize({ width: 1133, height: 744 }); await page.waitForTimeout(200);
+  const before = await page.evaluate(() => scrollY);
+  await page.mouse.move(600, 600); await page.mouse.wheel(0, 300); await page.waitForTimeout(300);
+  const turned = await page.evaluate(() => ({ y: scrollY, sheet: [...document.querySelectorAll('[data-dkb-sheet]')].some((s) => !s.hidden), bar: document.querySelector('[data-dkb]').checkVisibility() }));
+  if (turned.sheet) faults.push('Docs: DOCS WIDEN turned to 1133 with the sheet open, and it is still open');
+  if (turned.bar) faults.push('Docs: DOCS WIDEN the phone bar shows at 1133');
+  if (turned.y <= before) faults.push('Docs: DOCS WIDEN turned to 1133 and the page no longer scrolls');
   if (escaped.length) faults.push(`network: ${escaped.join(', ')}`);
   await context.close();
   const tag = `${String(width).padStart(5)}  docs bar  2 sheets`;
   if (faults.length) {
     failed = true;
+    report.push({ width, faults, labels: [], tag, own: true });
     console.log(`  ${C.r}✖${C.x} ${tag}`);
     for (const f of faults.slice(0, SHOW)) console.log(`      ${C.r}${f}${C.x}`);
   } else console.log(`  ${C.g}✔${C.x} ${tag} ${C.dim}armed${C.x}`);
   panelsMeasured += 2;
 }
 if (!DKB_WIDTHS.length) console.log(`  ${C.dim}docs bar: no width at or under 768 asked${C.x}`);
+
+/* The sticky header over a page, at every width, four at a time. */
+let stickyArmed = 0;
+const stickyWidth = async (width) => {
+  const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+  const escaped = await installOfflineGuard(context, origin);
+  const page = await context.newPage();
+  await page.goto(`${origin}${STICKY_FIXTURE}`, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(200);
+  const faults = [];
+  const side = width > 768;
+  const ask = async (when) => { for (const f of await page.evaluate(STICKY, side)) faults.push(`${when}: ${f}`); };
+  const tucked = () => page.evaluate(() => document.querySelector('.sh').classList.contains('is-tucked'));
+  await ask('at rest');
+  if (side) {
+    const list = await page.evaluate(() => { const l = document.querySelector('[data-dks-scroll]'), a = l.querySelector('[aria-current="page"]').getBoundingClientRect(), b = l.getBoundingClientRect(); return { seen: a.top >= b.top && a.bottom <= b.bottom, moved: l.scrollTop > 0, y: scrollY }; });
+    if (!list.moved) faults.push('at rest: STICKY LIST the list did not have to scroll — the row asked nothing');
+    if (!list.seen) faults.push('at rest: STICKY LIST the current page is not on screen in the list');
+    if (list.y) faults.push(`at rest: STICKY LIST the page moved to ${list.y}`);
+  }
+  /* Down the page over the article, then a little back up. */
+  await page.mouse.move(width - 40, 600);
+  await page.mouse.wheel(0, 900); await page.waitForTimeout(250);
+  if (side && !(await tucked())) faults.push('scrolled down: the strip did not tuck — the row asked nothing');
+  await ask('scrolled down');
+  await page.mouse.wheel(0, -200); await page.waitForTimeout(250);
+  if (await tucked()) faults.push('scrolled up: the strip did not come back');
+  await ask('scrolled up');
+  /* A link down the page, then one up it. */
+  for (const [id, way] of [['sk-four', 'link down'], ['sk-two', 'link up']]) {
+    await page.evaluate((h) => { location.hash = h; }, id); await page.waitForTimeout(300);
+    await ask(way);
+  }
+  const base = (await page.evaluate(STICKY, side)).length;
+  const rows = [];
+  for (const [kind, tag, css] of STICKY_PLANTS) {
+    if (kind === 'side' && !side) continue;
+    await page.evaluate(plantStyle, css); await page.waitForTimeout(50);
+    const seen = (await page.evaluate(STICKY, side)).some((f) => f.includes(tag));
+    await page.evaluate(UNPLANT); await page.waitForTimeout(50);
+    rows.push([kind, seen && (await page.evaluate(STICKY, side)).length === base]);
+  }
+  if (rows.every(([, ok]) => ok)) stickyArmed++;
+  else faults.push(`UNARMED sticky header: ${rows.filter(([, ok]) => !ok).map(([k]) => k).join(', ')} not seen when planted`);
+  if (escaped.length) faults.push(`network: ${escaped.join(', ')}`);
+  await context.close();
+  return { width, faults };
+};
+{
+  const results = [];
+  const queue = [...WIDTHS];
+  await Promise.all(Array.from({ length: 4 }, async () => { for (let w; (w = queue.shift()) !== undefined;) results.push(await stickyWidth(w)); }));
+  for (const { width, faults } of results.sort((a, b) => a.width - b.width)) {
+    const tag = `${String(width).padStart(5)}  sticky header${width > 768 ? ' + sidebar' : ''}`;
+    if (faults.length) {
+      failed = true;
+      report.push({ width, faults, labels: [], tag, own: true });
+      console.log(`  ${C.r}✖${C.x} ${tag}`);
+      for (const f of faults.slice(0, SHOW)) console.log(`      ${C.r}${f}${C.x}`);
+    } else console.log(`  ${C.g}✔${C.x} ${tag} ${C.dim}armed${C.x}`);
+  }
+}
 
 /* ProductMenu. Four widths at a time: each has a context of its own, and nothing
    here reads the clock. */
@@ -898,9 +1023,9 @@ else console.log(`  ${C.dim}scrim over the product bar asked at ${pmWidths} of $
 if (SELF_TEST) {
   /* The self-test asks one thing: did every load arm. Whatever the panels
      measured is the gate's business, not the instrument's. */
-  const ok = armedLoads === WIDTHS.length && pmWidths > 0 && docsArmed === DKB_WIDTHS.length && DKB_WIDTHS.length > 0 && pmArmed === WIDTHS.length;
-  console.log(ok ? `\n${C.g}✔  armed at ${armedLoads}/${WIDTHS.length} widths, the docs bar at ${docsArmed}/${DKB_WIDTHS.length}, the product menu at ${pmArmed}/${WIDTHS.length} — each planted fault was seen and then gone${C.x}\n`
-    : `\n${C.r}✖  armed at only ${armedLoads}/${WIDTHS.length} widths, the docs bar at ${docsArmed}/${DKB_WIDTHS.length}, the product menu at ${pmArmed}/${WIDTHS.length}${C.x}\n`);
+  const ok = armedLoads === WIDTHS.length && pmWidths > 0 && docsArmed === DKB_WIDTHS.length && DKB_WIDTHS.length > 0 && pmArmed === WIDTHS.length && stickyArmed === WIDTHS.length;
+  console.log(ok ? `\n${C.g}✔  armed at ${armedLoads}/${WIDTHS.length} widths, the docs bar at ${docsArmed}/${DKB_WIDTHS.length}, the product menu at ${pmArmed}/${WIDTHS.length}, the sticky header at ${stickyArmed}/${WIDTHS.length} — each planted fault was seen and then gone${C.x}\n`
+    : `\n${C.r}✖  armed at only ${armedLoads}/${WIDTHS.length} widths, the docs bar at ${docsArmed}/${DKB_WIDTHS.length}, the product menu at ${pmArmed}/${WIDTHS.length}, the sticky header at ${stickyArmed}/${WIDTHS.length}${C.x}\n`);
   process.exit(ok ? 0 : 1);
 }
 console.log(failed

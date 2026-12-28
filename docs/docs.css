@@ -77,7 +77,7 @@ header.mast p  { font-size: 0.8rem; color: #737373; margin-top: 2px; }
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.12em;
-      color: #A1A1A1;
+      color: var(--slate-500);
       padding: 18px 18px 5px;
     }
 .sidebar-link:hover {
@@ -85,7 +85,7 @@ header.mast p  { font-size: 0.8rem; color: #737373; margin-top: 2px; }
       background: #F0F9FF;
     }
 .sidebar-link.active {
-      color: #2693EC;
+      color: var(--iron-blue-700);
       background: #EBF5FD;
       border-left-color: #2693EC;
       font-weight: 700;
@@ -100,7 +100,7 @@ header.mast p  { font-size: 0.8rem; color: #737373; margin-top: 2px; }
     }
 .sidebar-version {
   border-top: 1px solid #f1f5f9;
-  color: #a1a1a1;
+  color: var(--slate-500);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -113,7 +113,7 @@ header.mast p  { font-size: 0.8rem; color: #737373; margin-top: 2px; }
    line of text with a slash in it. The separator moves out of the markup
    into ::before so it is decoration a screen reader never reads, and the
    JSON-LD BreadcrumbList on every component page now mirrors real markup. */
-.crumb { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:#A1A1A1; margin-bottom:10px; }
+.crumb { font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--slate-500); margin-bottom:10px; }
 .crumb ol { list-style:none; display:flex; flex-wrap:wrap; }
 /* Four non-breaking spaces, two a side. The hand-written markup was
    `</a> &nbsp;/&nbsp; Badge` — a collapsible space AND an nbsp on each side, both
@@ -123,7 +123,7 @@ header.mast p  { font-size: 0.8rem; color: #737373; margin-top: 2px; }
 .crumb li + li::before { content:'\00a0\00a0/\00a0\00a0'; }
 .crumb a { color:#2693EC; text-decoration:none; }
 .meta-chips { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
-.chip.new { background:#EBF9F3; color:#2E9468; }
+.chip.new { background:#EBF9F3; color:var(--iron-green-800); }
 .sect { padding:0 40px; margin-top:44px; }
 .sect-h {
   font-size: 1.05rem;
@@ -305,7 +305,7 @@ header.mast p  { font-size: 0.8rem; color: #737373; margin-top: 2px; }
 .c-com{color:#737373;}
 .dd { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
 .dd .card { border:1px solid #E2E8F0; border-radius:12px; overflow:hidden; }
-.dd .do .top { background:#EBF9F3; color:#2E9468; }
+.dd .do .top { background:#EBF9F3; color:var(--iron-green-800); }
 .dd .dont .top { background:#FDEEF0; color:#C91D23; }
 .anatomy-tags { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
 .atag { font-size:0.66rem; font-family:'Roboto Mono',monospace; background:#F1F5F9; color:#45556C; padding:4px 9px; border-radius:6px; }
@@ -319,7 +319,7 @@ header.mast p  { font-size: 0.8rem; color: #737373; margin-top: 2px; }
 .variant-cols { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
 .variant-col { border:1px solid #E2E8F0; border-radius:14px; background:#fff; padding:28px; display:flex; flex-direction:column; gap:16px; }
 .variant-name { font-size:1.15rem; font-weight:800; color:#171717; display:flex; align-items:center; gap:8px; }
-.variant-name .vtag { font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#62748E; background:#F1F5F9; padding:3px 8px; border-radius:20px; }
+.variant-name .vtag { font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--slate-600); background:#F1F5F9; padding:3px 8px; border-radius:20px; }
 .variant-desc { font-size:0.82rem; color:#62748E; line-height:1.65; }
 .variant-example { padding:20px; background:#FAFBFC; border-radius:10px; border:1px solid #F1F5F9; display:flex; align-items:center; justify-content:center; }
 .sect-code { display: none; }
@@ -342,9 +342,9 @@ header.mast p  { font-size: 0.8rem; color: #737373; margin-top: 2px; }
 .sem-color { height: 90px; }
 .sem-body  { background: white; padding: 10px 12px; flex: 1; }
 .sem-name  { font-size: 0.75rem; font-weight: 700; color: #171717; margin-bottom: 2px; }
-.sem-hex   { font-family: monospace; font-size: 0.65rem; color: #2693EC; }
+.sem-hex   { font-family: monospace; font-size: 0.65rem; color: var(--iron-blue-700); }
 .sem-token {
-  color: #a1a1a1;
+  color: var(--slate-500);
   font-size: 0.6rem;
   margin-top: 2px;
   font-family: monospace;
@@ -352,7 +352,7 @@ header.mast p  { font-size: 0.8rem; color: #737373; margin-top: 2px; }
 .sem-desc  { font-size: 0.65rem; color: #737373; margin-top: 6px; line-height: 1.4; }
 .sem-card.dark-surface .sem-body { background: #1D293D; }
 .sem-card.dark-surface .sem-name { color: #F1F5F9; }
-.sem-card.dark-surface .sem-token { color: #62748E; }
+.sem-card.dark-surface .sem-token { color: var(--slate-400); }
 .sem-card.dark-surface .sem-desc  { color: #90A1B9; }
 .sem-card.dark-surface .sem-hex   { color: #89D3DF; }
 .hamburger:hover { background: #F1F5F9; }
@@ -379,7 +379,7 @@ header.mast p  { font-size: 0.8rem; color: #737373; margin-top: 2px; }
    build-utilities scans only the components and a `max-w-[340px]` written in a
    demo would never be compiled. */
 .demo-field { max-width: 340px; }
-.demo-caption { font-size: 0.7rem; color: #A1A1A1; margin-top: 10px; text-align: center; }
+.demo-caption { font-size: 0.7rem; color: var(--slate-500); margin-top: 10px; text-align: center; }
 .scale-bar-section {
       background: white; border: 1px solid #E2E8F0; border-radius: 16px;
       padding: 32px 40px; overflow-x: auto;
@@ -390,7 +390,7 @@ header.mast p  { font-size: 0.8rem; color: #737373; margin-top: 2px; }
       background: linear-gradient(90deg, #2693EC, #E01A59);
     }
 .canvas.left { justify-content:flex-start; }
-footer.docfoot { text-align:center; padding:48px 40px; color:#A1A1A1; font-size:0.78rem; border-top:1px solid #E2E8F0; margin-top:56px; }
+footer.docfoot { text-align:center; padding:48px 40px; color:var(--slate-500); font-size:0.78rem; border-top:1px solid #E2E8F0; margin-top:56px; }
 .btn .arr { transition:transform .16s; }
 .btn:hover .arr { transform:translateX(3px); }
 .input:focus, .input.is-focus { border-color:var(--color-secondary); box-shadow:var(--shadow-focus-blue); }
@@ -398,7 +398,7 @@ footer.docfoot { text-align:center; padding:48px 40px; color:#A1A1A1; font-size:
 .frame + .frame { margin-top:18px; }
 .frame-scroll { overflow-x:auto; }
 .frame-scroll > * { min-width:1440px; }
-.frame-cap { font-size:0.68rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:#A1A1A1; padding:12px 16px; border-top:1px solid #F1F5F9; background:#FCFDFE; }
+.frame-cap { font-size:0.68rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--slate-500); padding:12px 16px; border-top:1px solid #F1F5F9; background:#FCFDFE; }
 
 /* ── viewport preview ──────────────────────────────────────────────────────
    Shared by the component pages whose layout changes with the viewport. The
@@ -449,7 +449,7 @@ html.vp-only, html.vp-only body { margin:0; padding:0; background:transparent; o
 .sidebar { width:248px; flex-shrink:0; background:#ffffff; border-right:1px solid #e2e8f0; position:sticky; top:0; height:100vh; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#e2e8f0 transparent; display:flex; flex-direction:column; }
 .sidebar-overlay { display:none; position:fixed; inset:0; background:rgba(15,23,43,0.45); z-index:40; backdrop-filter:blur(2px); }
 .var-label { font-size:0.68rem; font-weight:700; color:#62748e; margin:10px 0 16px; }
-.var-label small { font-weight:500; color:#a1a1a1; font-family:roboto mono,monospace; }
+.var-label small { font-weight:500; color:var(--slate-500); font-family:roboto mono,monospace; }
 @media(max-width:640px) {
   .content { padding:16px; }
   .dd { grid-template-columns:1fr; }

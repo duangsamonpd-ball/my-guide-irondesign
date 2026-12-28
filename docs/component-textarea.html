@@ -76,7 +76,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .page-title { padding:40px 40px 28px; }
 .page-title h1 { font-size:2rem; font-weight: 800; letter-spacing:-0.5px; margin-bottom:8px; }
 .page-title .lead { font-size:0.95rem; color:#62748E; line-height:1.6; max-width:640px; }
-.chip { font-size:0.66rem; font-weight:700; padding:4px 10px; border-radius:20px; background:#F1F5F9; color:#62748E; }
+.chip { font-size:0.66rem; font-weight:700; padding:4px 10px; border-radius:20px; background:#F1F5F9; color:var(--slate-600); }
 .canvas { border:1px solid #E2E8F0; border-radius:14px; background:#fff; padding:40px; display:flex; gap:24px; align-items:center; justify-content:center; flex-wrap:wrap; background-image:radial-gradient(#EEF1F5 1px,transparent 1px); background-size:16px 16px; }
 .canvas.col { flex-direction:column; align-items:stretch; gap:20px; }
 .spec-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:18px; }
@@ -165,7 +165,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
     </nav>
     <div class="sidebar-version">v1.0.0</div>
   </aside>
-  <div class="main-content"><div class="content">
+  <main class="main-content"><div class="content">
 
     <div class="page-title">
       <nav class="crumb" aria-label="Breadcrumb">
@@ -199,27 +199,42 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
         <!-- demo:states -->
         <div class="cell">
           <div class="fld flex flex-col gap-xs w-full demo-field">
+            <label class="text-label font-label text-text-heading leading-label" for="ta-default">
+              Message
+            </label>
             <textarea id="ta-default" name="ta-default" class="min-h-[86px] px-sm py-xs resize-y disabled:resize-none h-[98px] w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" placeholder="Type your message here…"></textarea>
           </div>
           <div class="lbl">Default</div>
         </div><div class="cell">
           <div class="fld flex flex-col gap-xs w-full demo-field demo-focus">
+            <label class="text-label font-label text-text-heading leading-label" for="ta-focus">
+              Message
+            </label>
             <textarea id="ta-focus" name="ta-focus" class="min-h-[86px] px-sm py-xs resize-y disabled:resize-none h-[98px] w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]">This tutorial will guide you step-by-step…</textarea>
           </div>
           <div class="lbl">Focus<small>secondary ring</small></div>
         </div><div class="cell">
           <div class="fld flex flex-col gap-xs w-full demo-field">
+            <label class="text-label font-label text-text-heading leading-label" for="ta-filled">
+              Message
+            </label>
             <textarea id="ta-filled" name="ta-filled" class="min-h-[86px] px-sm py-xs resize-y disabled:resize-none h-[98px] w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]">Great product, easy to integrate and the docs were clear throughout.</textarea>
           </div>
           <div class="lbl">Filled</div>
         </div><div class="cell">
           <div class="fld flex flex-col gap-xs w-full demo-field">
+            <label class="text-label font-label text-text-heading leading-label" for="ta-error">
+              Message
+            </label>
             <textarea id="ta-error" name="ta-error" class="min-h-[86px] px-sm py-xs resize-y disabled:resize-none h-[98px] w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" aria-invalid="true" aria-describedby="ta-error-desc">too short</textarea>
             <span id="ta-error-desc" class="text-caption-sm font-caption-sm leading-caption-sm tracking-caption-sm text-text-danger flex items-center gap-micro"><svg overflow="visible" class="size-[12px] shrink-0" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true"><path d="M256 512a256 256 0 1 1 0-512 256 256 0 1 1 0 512zm0-192a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm0-192c-18.2 0-32.7 15.5-31.4 33.7l7.4 104c.9 12.6 11.4 22.3 23.9 22.3 12.6 0 23-9.7 23.9-22.3l7.4-104c1.3-18.2-13.1-33.7-31.4-33.7z"></path></svg>Message must be at least 20 characters.</span>
           </div>
           <div class="lbl">Error<small>danger border</small></div>
         </div><div class="cell">
           <div class="fld flex flex-col gap-xs w-full demo-field">
+            <label class="text-label font-label text-text-heading leading-label" for="ta-disabled">
+              Message
+            </label>
             <textarea id="ta-disabled" name="ta-disabled" class="min-h-[86px] px-sm py-xs resize-y disabled:resize-none h-[98px] w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" disabled>Not editable</textarea>
           </div>
           <div class="lbl">Disabled</div>
@@ -333,8 +348,8 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
       </div>
     </div>
 
-    <footer class="docfoot">Iron Software Design System &nbsp;·&nbsp; Textarea component &nbsp;·&nbsp; 2025</footer>
-  </div></div>
+    <footer class="docfoot">Iron Software Design System &nbsp;·&nbsp; Textarea component</footer>
+  </div></main>
 </div>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
 <script>

@@ -74,7 +74,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .page-title { padding:40px 40px 28px; }
 .page-title h1 { font-size:2rem; font-weight: 800; letter-spacing:-0.5px; margin-bottom:8px; }
 .page-title .lead { font-size:0.95rem; color:#62748E; line-height:1.6; max-width:640px; }
-.chip { font-size:0.66rem; font-weight:700; padding:4px 10px; border-radius:20px; background:#F1F5F9; color:#62748E; }
+.chip { font-size:0.66rem; font-weight:700; padding:4px 10px; border-radius:20px; background:#F1F5F9; color:var(--slate-600); }
 .canvas { border:1px solid #E2E8F0; border-radius:14px; background:#fff; padding:40px; display:flex; gap:24px; align-items:center; justify-content:center; flex-wrap:wrap; background-image:radial-gradient(#EEF1F5 1px,transparent 1px); background-size:16px 16px; }
 .canvas.col { flex-direction:column; align-items:stretch; gap:20px; }
 .canvas.dark { background:#0A0A0A; background-image:none; border-color:#171717; }
@@ -92,7 +92,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .atag b { color:#2693EC; }
 .tlink-row { display:flex; align-items:center; gap:8px; font-size:0.95rem; color:var(--color-text-heading); }
 .tlink-row .dot { width:4px; height:4px; border-radius:50%; background:var(--color-text-heading); flex-shrink:0; }
-.variant-states-h { font-size:0.64rem; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:#A1A1A1; margin-top:4px; }
+.variant-states-h { font-size:0.64rem; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--slate-500); margin-top:4px; }
 .variant-states { display:flex; flex-direction:column; gap:8px; }
 .vstate { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; background:#FAFBFC; border-radius:8px; border:1px solid #F1F5F9; }
 .vstate-lbl { font-size:0.64rem; font-family:'Roboto Mono',monospace; color:#90A1B9; white-space:nowrap; }
@@ -222,7 +222,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
     </nav>
     <div class="sidebar-version">v1.0.0</div>
   </aside>
-  <div class="main-content"><div class="content">
+  <main class="main-content"><div class="content">
 
     <div class="page-title">
       <nav class="crumb" aria-label="Breadcrumb">
@@ -540,8 +540,8 @@ const { Content } = await render(post);
       </div>
     </div>
 
-    <footer class="docfoot">Iron Software Design System &nbsp;·&nbsp; Text Link component &nbsp;·&nbsp; 2025</footer>
-  </div></div>
+    <footer class="docfoot">Iron Software Design System &nbsp;·&nbsp; Text Link component</footer>
+  </div></main>
 </div>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
 <script>

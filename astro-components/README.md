@@ -449,7 +449,7 @@ The dropzone icon (upload / has-file / error) is an inline **Font Awesome Free S
 
 Props: `label`, `options` (`{ value, label }[]`, required), `value`, `placeholder`,
 `name`, `error`, `errorMessage`, `hint`, `disabled`, `required` (blocks form
-submit when empty; also sets `aria-required` on the trigger and draws the `*`),
+submit when empty; also sets `aria-required` on the listbox and draws the `*`),
 `labelSize` (`md` | `sm`, default `md`), `class`.
 
 A hidden native `<select>` mirrors the chosen value so the component still
@@ -531,7 +531,7 @@ Non-interactive informational block — disclaimers, notes, tips, callouts. Two 
 
 Props: `variant` (`filled` | `bordered`, default `filled`), `intent` (`info` | `success` | `important` | `warning` | `danger`, default `info`), `title` (required), `text` (required), `live` (default `true`), `class`.
 
-The root is an `<aside>` — the HTML spec names "call-out boxes" as an aside, which is what this is. By default it also carries a live-region role derived from the intent: `alert` for `warning` and `danger`, `status` for the rest. Because an explicit role overrides the element's implicit one, a default notice adds **no** complementary landmark. Pass `live={false}` for a notice that is standing page furniture rather than a response to something the user did — a live region already on screen at load can be announced out of nowhere. That variant does become a landmark, which is the case where a standing call-out genuinely is complementary content.
+By default the root is a `<div>` with a live-region role derived from the intent: `alert` for `warning` and `danger`, `status` for the rest. It adds no landmark. Pass `live={false}` for a notice that is standing page furniture rather than a response to something the user did — a live region already on screen at load can be announced out of nowhere. That variant is an `<aside>`, a complementary landmark, which is what a standing call-out is.
 
 Only the icon (and, on `bordered`, the left bar) carries the intent colour — the title and paragraph always stay neutral (`--color-text-heading` on `filled`, `--color-text-body` on `bordered`). `important` is a genuinely new intent (not one of the system's original 4 semantic colours) — it uses the `iron-purple-50`/`iron-purple-500` primitives directly since there's no `status/important` semantic token yet.
 
@@ -898,6 +898,8 @@ import { DocsBar } from '@iron-software/astro-components';
   view is marked and its H3s open under it; above the first H2 nothing is marked.
   A tap jumps to the heading and closes the sheet. With no headings the button
   is hidden.
+- **Above 768 it steps out**, where `DocsSidebar` steps in, and an open sheet
+  closes with it. The page needs no rule of its own to hide it.
 
 Props: `nav`, `current`, `label` (`'Docs'`), `tocLabel` (`'On This Page'`),
 `contained` (the sheets fill the nearest positioned ancestor and the page is not
@@ -1425,8 +1427,8 @@ Props: `scrim` (dim the page below the strip while a TopNav flyout is open, defa
   search).
 - **The strip's height is measured**, so a page that hides TopNav on a phone
   needs nothing extra. It never tucks while a menu inside is open
-  (`aria-expanded="true"`), and in-page links land below the pinned bar
-  (`scroll-padding-top` on the root).
+  (`aria-expanded="true"`), and in-page links land below the header at its
+  tallest, strip included (`scroll-padding-top` on the root).
 
 **`sticky="overlay"`**, as ironsoftware.com does it over its hero image: for a
 page whose `transparent` TopNav sits over a picture.

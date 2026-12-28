@@ -199,6 +199,10 @@ const ico = (name: IconName) => icons[name];
     font-family: var(--font-sans);
     color: var(--color-text-heading);
   }
+  /* The phone's bar: above 768 it steps out, where DocsSidebar steps in. */
+  @media (min-width: 769px) {
+    .dkb:not(.dkb--contained) { display: none; }
+  }
 
   /* THE BAR — 52 tall, iron-blue-50, a rule under it (the site's light blue). */
   .dkb-bar {
@@ -505,6 +509,11 @@ const ico = (name: IconName) => icons[name];
          see (WCAG 2.4.11). `relatedTarget` is null for a press on nothing
          focusable; that case is the pointerdown above. */
       root.addEventListener('focusout', (e) => { const to = e.relatedTarget as Node | null; if (opener && to && !root.contains(to)) close(false); });
+      /* Widening past 768 takes the bar away (a tablet turned), so an open sheet
+         closes with it, as ProductMenu's layers do. Left open it kept the page's
+         scroll locked with nothing on screen to unlock it (2026-12-26). */
+      const phone = window.matchMedia('(max-width: 768px)');
+      phone.addEventListener('change', () => { if (!phone.matches && !contained && opener) close(false); });
       addEventListener('resize', () => { const s = Object.values(sheets).find((x) => !x.hidden); if (s) place(s); });
       /* Captured on the document, so a scroll inside a frame counts too. */
       document.addEventListener('scroll', spy, { capture: true, passive: true });

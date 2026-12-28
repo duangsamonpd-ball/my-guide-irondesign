@@ -55,7 +55,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .page-title h1 { font-size:2rem; font-weight: 800; letter-spacing:-0.5px; margin-bottom:8px; }
 .page-title .lead { font-size:0.95rem; color:#62748E; line-height:1.6; max-width:640px; }
 .page-title .lead + .lead { margin-top:12px; }
-.chip { font-size:0.66rem; font-weight:700; padding:4px 10px; border-radius:20px; background:#F1F5F9; color:#62748E; }
+.chip { font-size:0.66rem; font-weight:700; padding:4px 10px; border-radius:20px; background:#F1F5F9; color:var(--slate-600); }
 @media (max-width:640px){ .page-title {padding:24px 20px 18px;} .page-title h1 {font-size:1.5rem;} }
 
 
@@ -132,7 +132,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .wm-card.on-dark { background: #171717; border-color: #262626; }
 .wm-card.on-brand { background: #E01A59; border-color: #E01A59; }
 .wm-card img { height: 34px; width: auto; display: block; max-width: 100%; }
-.wm-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #A1A1A1; }
+.wm-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--slate-500); }
 .wm-card.on-dark .wm-label, .wm-card.on-brand .wm-label { color: rgba(255,255,255,0.72); }
 .mark-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
 .mark-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; }
@@ -144,7 +144,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .mark-title { font-size: 0.85rem; font-weight: 700; }
 .mark-sub {
       font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase;
-      color: #A1A1A1; margin-top: 4px; display: flex; justify-content: space-between; gap: 8px;
+      color: var(--slate-500); margin-top: 4px; display: flex; justify-content: space-between; gap: 8px;
     }
 .size-row {
       display: flex; gap: 32px; align-items: flex-end; flex-wrap: wrap;
@@ -153,7 +153,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .size-item { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .size-item img { display: block; }
 .size-cap { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.06em; color: #737373; text-align: center; line-height: 1.6; }
-.size-cap span { display: block; font-weight: 400; color: #A1A1A1; }
+.size-cap span { display: block; font-weight: 400; color: var(--slate-500); }
 .elem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
 .elem-card {
       background: #fff; border: 1px solid #E2E8F0; border-radius: 12px;
@@ -174,7 +174,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .edition-chips { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
 .edition-chip {
       font-size: 0.56rem; font-weight: 700; letter-spacing: 0.14em;
-      color: #737373; background: #F1F5F9; border-radius: 4px; padding: 3px 7px;
+      color: var(--slate-600); background: #F1F5F9; border-radius: 4px; padding: 3px 7px;
     }
 
 
@@ -251,7 +251,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
     <div class="sidebar-version">v1.0.0</div>
   </aside>
 
-<div class="main-content">
+<main class="main-content">
 <div class="content">
   <div class="page-title">
       <nav class="crumb" aria-label="Breadcrumb">
@@ -696,8 +696,8 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 
 </div>
 
-<footer class="docfoot">Iron Software Design System &nbsp;·&nbsp; Logo &nbsp;·&nbsp; 2025</footer>
-  </div><!-- /main-content -->
+<footer class="docfoot">Iron Software Design System &nbsp;·&nbsp; Logo</footer>
+  </main><!-- /main-content -->
 </div><!-- /layout -->
 
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>

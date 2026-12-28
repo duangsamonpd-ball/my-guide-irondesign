@@ -61,8 +61,11 @@
  * The strip's height is MEASURED into `--sh-tuck`, not written down: a page
  * that hides TopNav on a phone has a 0 strip there. It never tucks while
  * anything inside has `aria-expanded="true"`, so an open flyout is not pulled
- * out from under the pointer. `scroll-padding-top` on the root is the pinned
- * height, so an in-page link lands below the bar and not under it. Sticky
+ * out from under the pointer. `scroll-padding-top` on the root is the header at
+ * its TALLEST, strip included, so an in-page link lands below it either way: a
+ * link up the page scrolls up, which brings the strip back. It was the pinned
+ * height alone until 2026-12-26, and that strip covered 40px of the heading.
+ * Sticky
  * sticks within the header's PARENT: put SiteHeader straight in `<body>` (or in
  * something as tall as the page). 200ms is `--duration-base`; the live site's
  * 250ms has no token.
@@ -173,11 +176,11 @@ const { scrim = true, sticky = false, class: className } = Astro.props;
     /* The header's foot on screen NOW: the pinned bars, plus the strip while it
        is out. Something sticky below the header (DocsSidebar) sticks here. */
     --sh-top: calc(var(--sh-pin) + var(--sh-strip));
-    scroll-padding-top: var(--sh-pin);
+    scroll-padding-top: calc(var(--sh-pin) + var(--sh-strip));
   }
   html:has(.sh.sh--sticky.is-tucked) { --sh-top: var(--sh-pin); }
   @media (max-width: 768px) {
-    html:has(.sh.sh--sticky) { --sh-top: var(--sh-pin); }
+    html:has(.sh.sh--sticky) { --sh-top: var(--sh-pin); scroll-padding-top: var(--sh-pin); }
   }
 
   /* ── overlay ── fixed rather than sticky; `top` still does the tucking. */

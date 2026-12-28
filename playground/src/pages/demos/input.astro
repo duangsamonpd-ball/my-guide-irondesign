@@ -27,11 +27,11 @@
 import { Input, PasswordChecklist, checkPassword } from '@iron-software/astro-components';
 
 const states = [
-  { props: { name: 'st-default', placeholder: 'Placeholder' }, lbl: 'Default' },
-  { props: { name: 'st-focus', value: 'Focused', class: 'demo-focus' }, lbl: 'Focus', note: 'secondary ring' },
-  { props: { name: 'st-filled', value: 'Jane Cooper' }, lbl: 'Filled' },
-  { props: { name: 'st-error', value: 'not-an-email', error: true, errorMessage: 'Enter a valid email.' }, lbl: 'Error', note: 'danger border' },
-  { props: { name: 'st-disabled', value: 'Disabled', disabled: true }, lbl: 'Disabled' },
+  { props: { label: 'Full name', hideLabel: true, name: 'st-default', placeholder: 'Placeholder' }, lbl: 'Default' },
+  { props: { label: 'Full name', hideLabel: true, name: 'st-focus', value: 'Focused', class: 'demo-focus' }, lbl: 'Focus', note: 'secondary ring' },
+  { props: { label: 'Full name', hideLabel: true, name: 'st-filled', value: 'Jane Cooper' }, lbl: 'Filled' },
+  { props: { label: 'Email', hideLabel: true, name: 'st-error', value: 'not-an-email', error: true, errorMessage: 'Enter a valid email.' }, lbl: 'Error', note: 'danger border' },
+  { props: { label: 'Full name', hideLabel: true, name: 'st-disabled', value: 'Disabled', disabled: true }, lbl: 'Disabled' },
 ];
 
 /* The four states of the password checklist. Rendered as visible text, not

@@ -131,7 +131,7 @@ interface Props {
    * be announced out of nowhere, which is worse than saying nothing.
    */
   live?: boolean;
-  /** Extra classes on the `<aside>`, after the component's own. */
+  /** Extra classes on the root, after the component's own. */
   class?: string;
 }
 
@@ -160,9 +160,11 @@ const icon = iconFor[intent];
    draws it at 20 — no negative margin, nothing outside the paragraph. important's
    message tail reaches y=19, one unit past the crop: `overflow: visible` keeps it. */
 const INLINE_VIEWBOX = '2 2 16 16';
+/* ARIA in HTML does not allow status or alert on an <aside>. */
+const Root = role ? 'div' : 'aside';
 ---
 
-<aside class:list={['notice', `notice--${variant}`, `notice--${intent}`, className]} role={role}>
+<Root class:list={['notice', `notice--${variant}`, `notice--${intent}`, className]} role={role}>
   {variant === 'filled' ? (
     <>
       <p class="notice-header">
@@ -174,16 +176,14 @@ const INLINE_VIEWBOX = '2 2 16 16';
   ) : (
     <p class="notice-text"><svg overflow="visible" class="notice-icon" viewBox={INLINE_VIEWBOX} fill="currentColor" aria-hidden="true"><path d={icon.path} /></svg> <strong>{title}:</strong> {text}</p>
   )}
-</aside>
+</Root>
 
 <style>
   /*
-    The root is <aside> on purpose. The HTML spec names "call-out boxes" as an
-    aside, which is exactly what this is — and the element costs nothing in the
-    accessibility tree here, because the default `role` prop puts status/alert on
-    it and an explicit role overrides the complementary landmark. Only a notice
-    built with `live={false}` becomes a landmark, which is the one case where a
-    standing call-out genuinely is complementary content.
+    The root is <aside> only with `live={false}`: a standing call-out is what the
+    HTML spec names as an aside, and there it is a complementary landmark. A live
+    notice is a <div>, because <aside> may not take role status or alert (axe
+    named it, 2026-12-26; every notice was an <aside> until then).
 
     Both paragraphs zero their own margin. The docs pages get this free from the
     `*` reset in docs.css, so nothing here re-renders — but a consumer app with no

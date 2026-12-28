@@ -150,7 +150,8 @@ const descId = error && errorMessage ? `${uid}-err` : hint ? `${uid}-hint` : und
     >{label}{/* The same marker, in the same class, as Input and Textarea — Select
          drew none until 2026-09-18, so a sighted user could not tell a required
          Select from an optional one while a screen reader was told by
-         aria-required. Code-only in all three: no Figma node draws it. */}{required && <span class={fieldRequiredMark}> *</span>}</label>
+         aria-required. That is on the listbox since 2026-12-26: a button may not
+         carry it, and the trigger's name reads the `*` out through this label. Code-only in all three: no Figma node draws it. */}{required && <span class={fieldRequiredMark}> *</span>}</label>
   )}
   <button
     type="button"
@@ -223,7 +224,6 @@ const descId = error && errorMessage ? `${uid}-err` : hint ? `${uid}-hint` : und
     aria-controls={listboxId}
     aria-labelledby={label ? `${labelId} ${triggerId}` : undefined}
     aria-invalid={error ? 'true' : undefined}
-    aria-required={required ? 'true' : undefined}
     aria-describedby={descId}
   >
     <span class="sel-value">{selected ? selected.label : placeholder}</span>
@@ -269,7 +269,8 @@ const descId = error && errorMessage ? `${uid}-err` : hint ? `${uid}-hint` : und
     class="sel-menu absolute top-full mt-xs left-0 right-0 z-[5] p-micro flex-col gap-micro bg-bg-card border border-border rounded-lg shadow-float hidden group-[.open]:flex"
     role="listbox"
     tabindex="-1"
-    aria-labelledby={label ? labelId : undefined}
+    aria-labelledby={label ? labelId : triggerId}
+    aria-required={required ? 'true' : undefined}
   >
     {options.map((opt, i) => (
       <div

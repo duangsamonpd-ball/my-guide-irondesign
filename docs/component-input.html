@@ -76,7 +76,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
 .page-title { padding:40px 40px 28px; }
 .page-title h1 { font-size:2rem; font-weight: 800; letter-spacing:-0.5px; margin-bottom:8px; }
 .page-title .lead { font-size:0.95rem; color:#62748E; line-height:1.6; max-width:640px; }
-.chip { font-size:0.66rem; font-weight:700; padding:4px 10px; border-radius:20px; background:#F1F5F9; color:#62748E; }
+.chip { font-size:0.66rem; font-weight:700; padding:4px 10px; border-radius:20px; background:#F1F5F9; color:var(--slate-600); }
 .canvas { border:1px solid #E2E8F0; border-radius:14px; background:#fff; padding:40px; display:flex; gap:24px; align-items:center; justify-content:center; flex-wrap:wrap; background-image:radial-gradient(#EEF1F5 1px,transparent 1px); background-size:16px 16px; }
 .canvas.col { flex-direction:column; align-items:stretch; gap:20px; }
 .spec-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:18px; }
@@ -162,7 +162,7 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
     </nav>
     <div class="sidebar-version">v1.0.0</div>
   </aside>
-  <div class="main-content"><div class="content">
+  <main class="main-content"><div class="content">
 
     <div class="page-title">
       <nav class="crumb" aria-label="Breadcrumb">
@@ -197,28 +197,40 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
       <div class="spec-grid">
         <!-- demo:states -->
         <div class="cell">
-          <div class="fld flex flex-col gap-xs w-full demo-field">
+          <div class="fld flex flex-col gap-xs w-full relative demo-field">
+            <label class="text-label font-label text-text-heading leading-label sr-only" for="st-default">
+              Full name
+            </label>
             <div class="relative flex items-center">
               <input id="st-default" name="st-default" type="text" class="h-[var(--size-input)] px-sm w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" placeholder="Placeholder">
             </div>
           </div>
           <div class="lbl">Default</div>
         </div><div class="cell">
-          <div class="fld flex flex-col gap-xs w-full demo-field demo-focus">
+          <div class="fld flex flex-col gap-xs w-full relative demo-field demo-focus">
+            <label class="text-label font-label text-text-heading leading-label sr-only" for="st-focus">
+              Full name
+            </label>
             <div class="relative flex items-center">
               <input id="st-focus" name="st-focus" type="text" class="h-[var(--size-input)] px-sm w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" value="Focused">
             </div>
           </div>
           <div class="lbl">Focus<small>secondary ring</small></div>
         </div><div class="cell">
-          <div class="fld flex flex-col gap-xs w-full demo-field">
+          <div class="fld flex flex-col gap-xs w-full relative demo-field">
+            <label class="text-label font-label text-text-heading leading-label sr-only" for="st-filled">
+              Full name
+            </label>
             <div class="relative flex items-center">
               <input id="st-filled" name="st-filled" type="text" class="h-[var(--size-input)] px-sm w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" value="Jane Cooper">
             </div>
           </div>
           <div class="lbl">Filled</div>
         </div><div class="cell">
-          <div class="fld flex flex-col gap-xs w-full demo-field">
+          <div class="fld flex flex-col gap-xs w-full relative demo-field">
+            <label class="text-label font-label text-text-heading leading-label sr-only" for="st-error">
+              Email
+            </label>
             <div class="relative flex items-center">
               <input id="st-error" name="st-error" type="text" class="h-[var(--size-input)] px-sm w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" value="not-an-email" aria-invalid="true" aria-describedby="st-error-desc">
             </div>
@@ -226,7 +238,10 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
           </div>
           <div class="lbl">Error<small>danger border</small></div>
         </div><div class="cell">
-          <div class="fld flex flex-col gap-xs w-full demo-field">
+          <div class="fld flex flex-col gap-xs w-full relative demo-field">
+            <label class="text-label font-label text-text-heading leading-label sr-only" for="st-disabled">
+              Full name
+            </label>
             <div class="relative flex items-center">
               <input id="st-disabled" name="st-disabled" type="text" class="h-[var(--size-input)] px-sm w-full rounded-md font-sans text-body leading-body text-text-body bg-bg-input border outline-none enabled:hover:bg-bg-input-hover transition-[border-color,box-shadow,background-color] duration-[var(--duration-fast)] placeholder:text-text-placeholder disabled:bg-bg-input-disabled disabled:border-border-input-disabled disabled:text-text-disabled disabled:cursor-not-allowed border-border-input focus:border-border-focus focus:[box-shadow:inset_0_0_0_1px_var(--color-border-focus),var(--shadow-focus-blue)] aria-invalid:enabled:border-border-input-danger aria-invalid:focus:border-border-input-danger aria-invalid:focus:[box-shadow:inset_0_0_0_1px_var(--color-border-input-danger),var(--shadow-focus-danger)]" value="Disabled" disabled>
             </div>
@@ -592,8 +607,8 @@ body { font-family: 'Montserrat', sans-serif; background: #F8FAFC; color: #17171
       </div>
     </div>
 
-    <footer class="docfoot">Iron Software Design System &nbsp;·&nbsp; Input component &nbsp;·&nbsp; 2025</footer>
-  </div></div>
+    <footer class="docfoot">Iron Software Design System &nbsp;·&nbsp; Input component</footer>
+  </div></main>
 </div>
 <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
 <script>
