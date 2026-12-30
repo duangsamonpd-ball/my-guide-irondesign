@@ -258,6 +258,10 @@ interface Props {
    * the dropdown at every width.
    */
   phoneMenu?: boolean;
+  /** The pink button at the foot of the phone menu. Its `href` defaults to `#`; not drawn when `phoneMenu` is false. */
+  trial?: { label: string; href?: string };
+  /** The outlined button beside `trial` at the foot of the phone menu. Its `href` defaults to `#`. */
+  sales?: { label: string; href?: string };
   /** Extra classes on the outer bar. */
   class?: string;
 }
@@ -289,6 +293,8 @@ const {
   licenseHref = '#',
   loginOpen = false,
   phoneMenu = true,
+  trial = { label: 'Start Free Trial' },
+  sales = { label: 'Contact Sales' },
   class: className,
 } = Astro.props;
 
@@ -507,6 +513,8 @@ const siteContact: ContactContent | undefined = chatHref
         licensing={panels.licensing}
         about={panels.about}
         contact={siteContact}
+        trial={trial}
+        sales={sales}
       />
     </div>
   )}

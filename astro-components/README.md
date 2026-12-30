@@ -1340,6 +1340,7 @@ toggle, and it covers the number too — the node has no separate switch),
 `showLanguage`, `showLogin`, `liveChat` (`{ status?: 'online' | 'offline', href?, label? }`,
 on by default as online; `null` removes it), `ticketHref`, `licenseHref`, `loginOpen`,
 `phoneMenu` (the hamburger opens the full-screen phone menu at 768 and below; `false` keeps the dropdown),
+`trial` and `sales` (the two buttons at that menu's foot, each `{ label, href }`),
 `brandHref`, `brandLabel` (the lockup link's accessible name, default
 `'Iron Software'` — the wordmark has no space, so without it a screen reader
 says "IRONSOFTWARE"), `class`.

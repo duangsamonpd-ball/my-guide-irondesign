@@ -2444,6 +2444,20 @@
           "description": "What the burger opens on a phone (≤768): ProductSiteMenu's full-screen drill menu, the one ProductMenu's # tab opens, fed by the same `panels` (Ball, 2026-12-22, #21: one phone menu for site and product pages). From 769 to 1079 the burger keeps the dropdown of desktop panels. `false` keeps the dropdown at every width."
         },
         {
+          "name": "trial",
+          "type": "{ label: string; href?: string }",
+          "required": false,
+          "default": "{ label: 'Start Free Trial' }",
+          "description": "The pink button at the foot of the phone menu. Its `href` defaults to `#`; not drawn when `phoneMenu` is false."
+        },
+        {
+          "name": "sales",
+          "type": "{ label: string; href?: string }",
+          "required": false,
+          "default": "{ label: 'Contact Sales' }",
+          "description": "The outlined button beside `trial` at the foot of the phone menu. Its `href` defaults to `#`."
+        },
+        {
           "name": "class",
           "type": "string",
           "required": false,
